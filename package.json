@@ -1,0 +1,15 @@
+{
+  "name": "come",
+  "private": true,
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:api": "pnpm --filter @come/api dev",
+    "dev:web": "pnpm --filter @come/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

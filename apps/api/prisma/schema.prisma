@@ -1,0 +1,36 @@
+// Database schema. Full data model: docs/02-model-data.md
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Admin account. Created only by developers through `pnpm admin:create`.
+model Admin {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String    @db.VarChar(100)
+  /// Always stored lower-cased (see emailField in @come/shared).
+  email        String    @unique @db.VarChar(150)
+  passwordHash String    @map("password_hash")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("admins")
+}
+
+/// Session store used by express-session through connect-pg-simple.
+/// Column names must stay exactly sid / sess / expire: connect-pg-simple expects them.
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime @db.Timestamptz(6)
+
+  @@index([expire])
+  @@map("sessions")
+}

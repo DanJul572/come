@@ -1,0 +1,76 @@
+# Full stack: 1 app image (built from ./Dockerfile) + PostgreSQL = 3 containers.
+#
+#   cp .env.example .env        # then fill SESSION_SECRET and POSTGRES_PASSWORD
+#   docker compose up -d --build
+#   docker compose exec api node dist/scripts/admin-create.js
+#   open http://localhost:3000/admin
+#
+# For local development with hot reload use docker-compose.dev.yml (database only).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: come
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
+      POSTGRES_DB: come
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U come -d come"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      # The very first start initializes the data folder, which can take a while on slow disks.
+      start_period: 60s
+    # No "ports": the database is reachable only by the other containers.
+
+  api:
+    # The image is BUILT here once; the web service reuses the same image.
+    image: come-app:latest
+    build:
+      context: .
+      args:
+        API_INTERNAL_URL: http://api:4000
+    restart: unless-stopped
+    working_dir: /app/apps/api
+    # Apply pending migrations, then start the server.
+    command: ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://come:${POSTGRES_PASSWORD}@postgres:5432/come
+      SESSION_SECRET: ${SESSION_SECRET:?Isi SESSION_SECRET di file .env}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      TRUST_PROXY: 1
+      # false = cookie also over plain http. Set true once HTTPS (Nginx + SSL) is in front.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    # No "ports": browsers reach the API through the web container (/api/* is forwarded).
+
+  web:
+    image: come-app:latest
+    pull_policy: never # never look for come-app on Docker Hub: it is the image built by "api"
+    restart: unless-stopped
+    working_dir: /app/apps/web
+    command: ["node_modules/.bin/next", "start", "--port", "3000"]
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

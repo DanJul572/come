@@ -1,0 +1,160 @@
+# Fitur 03 — Template
+
+> Status: Draf v1 · 7 Desember 2026
+
+## 1. Tujuan
+Menyediakan **struktur kode baku** agar developer bisa membuat template baru dengan cepat. Template cukup berisi tampilan, sedangkan logika (toggle section, nama tamu, musik, RSVP, countdown) ditangani oleh inti (`_core`). Admin mengatur harga dan ketersediaan template dari dashboard.
+
+## 2. Ruang Lingkup
+**Termasuk:** struktur folder template, kontrak manifest dan komponen section, registry, renderer inti, sinkronisasi ke database, harga per template, halaman daftar template di dashboard, link demo.
+**Tidak termasuk:** pembuat template visual (builder) di dashboard, kustomisasi warna/font oleh customer.
+
+## 3. User Story
+- Sebagai **developer**, saya ingin menyalin template yang ada lalu cukup mengubah tampilan per section, agar template baru cepat jadi.
+- Sebagai **admin**, saya ingin mengatur harga setiap template dan memilih template mana yang bisa dipakai untuk undangan baru.
+- Sebagai **admin**, saya ingin menyalin link demo setiap template untuk dikirim ke customer.
+
+## 4. Struktur Template
+
+```
+packages/shared/src/templates/registry.ts      # metadata semua template (dipakai web & api)
+
+apps/web/src/templates/
+├── _core/
+│   ├── types.ts                 # SectionProps, TemplateModule, ViewContext
+│   ├── registry.ts              # slug → import() modul template
+│   ├── InvitationRenderer.tsx   # merender section sesuai urutan & toggle
+│   ├── CoverGate.tsx            # kunci scroll sampai "Buka Undangan" ditekan
+│   ├── MusicPlayer.tsx          # tombol putar/jeda musik
+│   ├── hooks/
+│   │   ├── useCountdown.ts
+│   │   ├── useRsvpForm.ts       # kirim RSVP (atau simulasi di demo/preview)
+│   │   └── useCopyToClipboard.ts
+│   └── components/              # komponen tanpa gaya yang bisa dipakai template
+│       ├── GuestGreeting.tsx    # "Kepada Yth. …"
+│       ├── EventDateTime.tsx
+│       ├── MapsButton.tsx
+│       ├── YoutubeEmbed.tsx
+│       └── ...
+└── pernikahan/
+    └── elegan-01/
+        ├── index.ts             # export TemplateModule
+        ├── theme.css            # variabel warna, font, ornamen (scoped)
+        ├── Layout.tsx           # pembungkus halaman (background, ornamen)
+        ├── sections/
+        │   ├── Cover.tsx
+        │   ├── Pembuka.tsx
+        │   ├── Mempelai.tsx
+        │   ├── Acara.tsx
+        │   ├── Countdown.tsx
+        │   ├── Galeri.tsx
+        │   ├── Video.tsx
+        │   ├── LoveStory.tsx
+        │   ├── Rsvp.tsx
+        │   ├── Amplop.tsx
+        │   ├── LiveStreaming.tsx
+        │   └── Penutup.tsx
+        └── assets/              # ornamen, gambar default (og-default.jpg), font
+```
+
+### 4.1 Metadata di registry (shared)
+```ts
+// packages/shared/src/templates/registry.ts
+export const templates = [
+  {
+    slug: "elegan-01",
+    name: "Elegan 01",
+    categoryCode: "pernikahan",
+    sectionOrder: ["cover", "pembuka", "mempelai", "countdown", "acara",
+                   "love_story", "galeri", "video", "live_streaming",
+                   "rsvp", "amplop", "penutup"],
+  },
+] as const;
+```
+
+### 4.2 Modul template (web)
+```ts
+// apps/web/src/templates/pernikahan/elegan-01/index.ts
+const template: TemplateModule<"pernikahan"> = {
+  slug: "elegan-01",
+  Layout,
+  sections: { cover: Cover, pembuka: Pembuka, mempelai: Mempelai, /* … semua section */ },
+  ogDefaultImage: "/templates/elegan-01/og-default.jpg",
+};
+export default template;
+```
+
+### 4.3 Props setiap komponen section
+```ts
+interface SectionProps<K extends SectionKey> {
+  data: SectionData<K>;     // data section, sudah bertipe sesuai skema kategori
+  content: Content;         // seluruh konten (misalnya Cover butuh nama mempelai)
+  ctx: ViewContext;
+}
+
+interface ViewContext {
+  mode: "public" | "demo" | "preview";
+  guest: { name: string | null; code: string | null; registered: boolean };
+  invitation: { slug: string | null; rsvpOpen: boolean; rsvpMaxPax: number };
+}
+```
+
+## 5. Aturan Bisnis
+1. Satu template hanya untuk **satu kategori**.
+2. Template **wajib** punya komponen untuk **semua** section kategorinya. TypeScript menolak build jika ada yang terlewat.
+3. `sectionOrder` wajib memuat semua key section kategori tanpa duplikat, dengan `cover` di posisi pertama. Ini divalidasi oleh unit test registry.
+4. Urutan tampil ditentukan oleh template (bukan admin). Renderer melewati section yang nonaktif.
+5. Komponen section **hanya mengatur tampilan**. Logika bersama memakai hook dan komponen dari `_core`.
+6. CSS template harus di-scope (misalnya kelas pembungkus `.tpl-elegan-01`) agar tidak bocor ke halaman lain.
+7. Modul template dimuat secara dinamis (`import()`) agar halaman undangan hanya mengunduh kode template yang dipakai.
+8. **Harga dan status aktif** disimpan di database dan diatur admin:
+   - `isActive = false`: template tidak bisa dipilih untuk undangan baru, tetapi undangan yang sudah memakainya tetap tampil normal, dan link demo tetap bisa dibuka admin.
+   - Template baru hasil sinkronisasi masuk dengan harga 0 dan nonaktif.
+   - Template tidak bisa diaktifkan jika harganya masih 0.
+9. Template yang dihapus dari kode ditandai `isAvailable = false`. Jika masih dipakai undangan, dashboard menampilkan peringatan.
+
+### Langkah membuat template baru (developer)
+1. Salin folder template yang sudah ada, misalnya `elegan-01` menjadi `rustic-01`.
+2. Ubah `theme.css`, `Layout.tsx`, dan komponen di `sections/`.
+3. Tambahkan metadata di `packages/shared/src/templates/registry.ts`.
+4. Daftarkan di `apps/web/src/templates/_core/registry.ts`.
+5. Deploy. Template muncul di dashboard (nonaktif, harga 0). Admin mengisi harga, lalu mengaktifkannya.
+
+## 6. Struktur Data
+Tabel `templates`. Lihat [02-model-data.md](../02-model-data.md#24-templates).
+
+## 7. API
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/api/admin/templates?category=&active=` | daftar template: `{ slug, name, categoryCode, price, isActive, isAvailable, usedCount, demoUrl }` |
+| PUT | `/api/admin/templates/:slug` | `{ price, isActive }` |
+
+## 8. Halaman / UI
+- **`/admin/template`**: tabel template yang dikelompokkan per kategori. Setiap baris berisi gambar mini, nama, harga (bisa diedit langsung), toggle aktif, jumlah undangan yang memakai, tombol **"Salin Link Demo"**, dan tombol **"Buka Demo"**.
+- Saat membuat undangan, dropdown template hanya menampilkan template yang aktif sesuai kategori, beserta harganya.
+
+## 9. Struktur Kode
+```
+apps/api/src/features/template/
+├── template.routes.ts  template.controller.ts  template.service.ts
+├── template.repository.ts  template.sync.ts  index.ts
+
+apps/web/src/features/template/
+├── api/  queries/ (useTemplates, useUpdateTemplate)
+├── components/ (TemplateTable, PriceInput, DemoLinkButton)  index.ts
+
+apps/web/src/templates/   (lihat §4)
+```
+
+## 10. Kriteria Penerimaan
+- [ ] Template baru di registry otomatis muncul di dashboard dengan harga 0 dan nonaktif setelah deploy.
+- [ ] Build gagal jika template tidak punya komponen untuk salah satu section kategorinya.
+- [ ] Unit test gagal jika `sectionOrder` tidak lengkap, ada duplikat, atau cover bukan yang pertama.
+- [ ] Admin bisa mengubah harga dan mengaktifkan template. Aktivasi ditolak jika harga 0.
+- [ ] Template nonaktif tidak muncul di pilihan undangan baru, tetapi undangan lama tetap tampil.
+- [ ] Tombol "Salin Link Demo" menyalin `https://domain.com/demo/<slug>`.
+- [ ] CSS satu template tidak memengaruhi template lain atau dashboard.
+
+## 11. Pertanyaan Terbuka
+- Apakah link demo template **nonaktif** boleh dibuka publik (misalnya untuk template yang sedang dicoba)? Draf ini: boleh dibuka siapa saja yang punya link.

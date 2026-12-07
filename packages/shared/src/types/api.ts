@@ -1,0 +1,34 @@
+/**
+ * API response contract shared by the API (producer) and the web app (consumer).
+ * See docs/01-arsitektur.md §4.
+ */
+
+export type ApiErrorCode =
+  | "INVALID_JSON"
+  | "VALIDATION_ERROR"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "PAYLOAD_TOO_LARGE"
+  | "UNSUPPORTED_MEDIA_TYPE"
+  | "RATE_LIMITED"
+  | "INTERNAL_ERROR";
+
+export interface ApiErrorDetail {
+  /** Dot-separated path of the invalid field, e.g. "newPassword". */
+  path: string;
+  message: string;
+}
+
+export interface ApiErrorBody {
+  error: {
+    code: ApiErrorCode;
+    message: string;
+    details?: ApiErrorDetail[];
+  };
+}
+
+export interface ApiSuccessBody<T> {
+  data: T;
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+apps/api/src/generated/
+uploads/
+coverage/
+
+# Local Claude Code / editor settings
+.claude/
