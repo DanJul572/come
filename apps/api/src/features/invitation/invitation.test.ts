@@ -70,7 +70,7 @@ async function createInvitation(agent: Agent, overrides: object = {}): Promise<I
   return res.body.data;
 }
 
-/** Content that passes full validation: the demo content without the gallery (no uploads before fitur 05). */
+/** Content that passes full validation: the demo content without the gallery (which needs uploaded media). */
 function completeContent() {
   const content = structuredClone(pernikahan.demoContent);
   content.galeri.enabled = false;

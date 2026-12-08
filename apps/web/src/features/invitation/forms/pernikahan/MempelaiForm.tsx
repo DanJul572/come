@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldGroup, FieldRow, TextField } from "../../components/editor/fields";
-import { ImageFieldPlaceholder } from "../../components/editor/ImageFieldPlaceholder";
+import { ContentImageField } from "../../components/editor/image-fields";
 import { n } from "./path";
 
 export function MempelaiForm() {
@@ -24,7 +24,7 @@ function PersonFields({ side, title, childHint }: { side: "pria" | "wanita"; tit
         required
         hint="Tampil di cover dan menjadi judul undangan."
       />
-      <ImageFieldPlaceholder name={n(`mempelai.data.${side}.foto`)} label="Foto" />
+      <ContentImageField name={n(`mempelai.data.${side}.foto`)} label="Foto" />
       <TextField name={n(`mempelai.data.${side}.keteranganAnak`)} label="Keterangan anak" maxLength={100} placeholder={childHint} />
       <FieldRow>
         <TextField name={n(`mempelai.data.${side}.namaAyah`)} label="Nama ayah" maxLength={100} />

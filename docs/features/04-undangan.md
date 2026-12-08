@@ -20,7 +20,7 @@ Fitur 04 dibangun sebelum fitur 05, 06, dan 07. Sampai fitur itu selesai:
 
 | Bagian | Menunggu | Perilaku sementara |
 |---|---|---|
-| Field gambar (foto cover, foto pembuka, galeri, foto love story, QRIS) | [05 Media](05-media.md) | Tampil nonaktif dengan keterangan "Upload tersedia setelah fitur Media". Undangan hanya bisa diaktifkan jika section **Galeri** dinonaktifkan (galeri wajib minimal 1 foto). Fitur 05 mengganti placeholder ini dengan upload sungguhan (tahap 05b); setelah itu galeri kembali mengikuti aturan normal. Pemeriksaan gambar saat konten disimpan ditambahkan di tahap 05a ([05](05-media.md) aturan 12). |
+| Field gambar (foto cover, foto mempelai, galeri, foto love story, QRIS) | [05 Media](05-media.md) | **Selesai di fitur 05.** Sebelumnya tampil nonaktif dan galeri harus dinonaktifkan agar undangan bisa diaktifkan; sekarang upload berjalan dan galeri mengikuti aturan normal (minimal 1 foto jika aktif). Gambar diperiksa saat konten disimpan ([05](05-media.md) aturan 12). |
 | Pilihan musik di tab Pengaturan | [06 Musik](06-musik.md) | Tampil nonaktif dengan keterangan "Tersedia setelah fitur Musik". Kolom `music_id` dibuat tanpa foreign key. |
 | Tombol "Buka Preview" | [07 Tampilan](07-tampilan-undangan.md) | Tetap tampil; `/preview/<token>` masih 404. |
 | Link demo `/demo/<template>` | [07 Tampilan](07-tampilan-undangan.md) | Masih memakai `demoContent` dari kode. Undangan demo di database baru dipakai di fitur 07. |
@@ -213,7 +213,7 @@ apps/web/src/features/invitation/
 │       ├── ContentEditor.tsx      # merakit panel section dari definisi kategori, validasi, simpan
 │       ├── SectionPanel.tsx       # toggle + form + penanda error
 │       ├── RepeatableItems.tsx    # tambah/hapus/urutkan item (@dnd-kit)
-│       ├── ImageFieldPlaceholder.tsx  # field gambar sementara, diganti ImageField di fitur 05
+│       ├── image-fields.tsx       # ContentImageField / ContentImageListField (upload dari fitur 05)
 │       ├── fields.tsx             # TextField, TextareaField, SelectField
 │       └── issues-context.tsx     # error (merah) & peringatan demo (kuning) per field
 ├── forms/

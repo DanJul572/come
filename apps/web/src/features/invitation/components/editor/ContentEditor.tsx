@@ -12,6 +12,7 @@ import {
 } from "@come/shared";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { MediaUploadScope } from "@/features/media";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
 import { Alert } from "@/shared/ui/alert";
@@ -83,6 +84,8 @@ function Editor({
     () => new Set(category.sections.slice(0, 1).map((section) => section.key)),
   );
   const [status, setStatus] = useState<"idle" | "saved" | "conflict">("idle");
+  // Fitur 05 §8: an image still uploading is not in the form yet, so saving waits for it.
+  const [uploading, setUploading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const scrollTarget = useRef<string | null>(null);
 
@@ -148,6 +151,7 @@ function Editor({
   }, [fullCheckRequest, check, form, reveal]);
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (uploading) return;
     setServerError(null);
     setStatus("idle");
     const blocking = check(values, saveMode);
@@ -206,67 +210,70 @@ function Editor({
 
   return (
     <FormProvider {...form}>
-      <IssuesProvider value={issues}>
-        <form onSubmit={onSubmit} noValidate className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="max-w-2xl text-sm text-muted-foreground">{modeHint(isDemo, saveMode)}</p>
-            <Button
-              variant="outline"
-              onClick={() =>
-                setOpenSections(allOpen ? new Set() : new Set(category.sections.map((section) => section.key)))
-              }
-            >
-              {allOpen ? "Tutup semua" : "Buka semua"}
-            </Button>
-          </div>
-
-          {category.sections.map((section) => {
-            const SectionForm = forms[section.key];
-            return (
-              <SectionPanel
-                key={section.key}
-                section={section}
-                open={openSections.has(section.key)}
-                onOpenChange={(open) =>
-                  setOpenSections((previous) => {
-                    const next = new Set(previous);
-                    if (open) next.add(section.key);
-                    else next.delete(section.key);
-                    return next;
-                  })
+      <MediaUploadScope invitationId={invitation.id} onBusyChange={setUploading}>
+        <IssuesProvider value={issues}>
+          <form onSubmit={onSubmit} noValidate className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p className="max-w-2xl text-sm text-muted-foreground">{modeHint(isDemo, saveMode)}</p>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setOpenSections(allOpen ? new Set() : new Set(category.sections.map((section) => section.key)))
                 }
               >
-                {SectionForm ? <SectionForm /> : <p className="text-sm text-muted-foreground">Form belum tersedia.</p>}
-              </SectionPanel>
-            );
-          })}
+                {allOpen ? "Tutup semua" : "Buka semua"}
+              </Button>
+            </div>
 
-          {/* Sticks to the bottom of the screen (§8), so saving is always one click away. */}
-          <div className="sticky bottom-0 z-20 -mx-4 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] backdrop-blur md:-mx-6 md:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <SaveStatus
-                status={status}
-                serverError={serverError}
-                errorCount={errors.length}
-                activationOnly={checkMode === "full" && saveMode === "draft"}
-                warningSections={warningSections}
-                isDirty={isDirty}
-                onReload={() => void reload()}
-              />
-              <div className="flex flex-wrap gap-2">
-                {isDirty ? (
-                  <Button variant="ghost" onClick={undo} disabled={isSubmitting}>
-                    Batalkan perubahan
+            {category.sections.map((section) => {
+              const SectionForm = forms[section.key];
+              return (
+                <SectionPanel
+                  key={section.key}
+                  section={section}
+                  open={openSections.has(section.key)}
+                  onOpenChange={(open) =>
+                    setOpenSections((previous) => {
+                      const next = new Set(previous);
+                      if (open) next.add(section.key);
+                      else next.delete(section.key);
+                      return next;
+                    })
+                  }
+                >
+                  {SectionForm ? <SectionForm /> : <p className="text-sm text-muted-foreground">Form belum tersedia.</p>}
+                </SectionPanel>
+              );
+            })}
+
+            {/* Sticks to the bottom of the screen (§8), so saving is always one click away. */}
+            <div className="sticky bottom-0 z-20 -mx-4 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] backdrop-blur md:-mx-6 md:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <SaveStatus
+                  status={status}
+                  serverError={serverError}
+                  errorCount={errors.length}
+                  activationOnly={checkMode === "full" && saveMode === "draft"}
+                  warningSections={warningSections}
+                  isDirty={isDirty}
+                  uploading={uploading}
+                  onReload={() => void reload()}
+                />
+                <div className="flex flex-wrap gap-2">
+                  {isDirty ? (
+                    <Button variant="ghost" onClick={undo} disabled={isSubmitting}>
+                      Batalkan perubahan
+                    </Button>
+                  ) : null}
+                  <Button type="submit" disabled={isSubmitting || !isDirty || uploading}>
+                    {isSubmitting ? "Menyimpan…" : uploading ? "Menunggu upload selesai" : "Simpan Konten"}
                   </Button>
-                ) : null}
-                <Button type="submit" disabled={isSubmitting || !isDirty}>
-                  {isSubmitting ? "Menyimpan…" : "Simpan Konten"}
-                </Button>
+                </div>
               </div>
             </div>
-          </div>
-        </form>
-      </IssuesProvider>
+          </form>
+        </IssuesProvider>
+      </MediaUploadScope>
     </FormProvider>
   );
 }
@@ -288,6 +295,7 @@ function SaveStatus({
   activationOnly,
   warningSections,
   isDirty,
+  uploading,
   onReload,
 }: {
   status: "idle" | "saved" | "conflict";
@@ -296,6 +304,7 @@ function SaveStatus({
   activationOnly: boolean;
   warningSections: number;
   isDirty: boolean;
+  uploading: boolean;
   onReload: () => void;
 }) {
   const base = "text-sm";
@@ -320,6 +329,13 @@ function SaveStatus({
     return (
       <p role="status" className={cn(base, "text-destructive")}>
         {errorCount} isian perlu diperbaiki{activationOnly ? " sebelum undangan bisa diaktifkan" : ""}.
+      </p>
+    );
+  }
+  if (uploading) {
+    return (
+      <p role="status" className={cn(base, "text-muted-foreground")}>
+        Menunggu upload selesai…
       </p>
     );
   }

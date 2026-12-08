@@ -23,14 +23,23 @@ export interface FieldIssue {
   severity: "error" | "warning";
 }
 
-/** The problem of one form field (by its form name, e.g. "acara.data.items.0.alamat"). */
-export function useFieldIssue(fieldName: string): FieldIssue | null {
-  const { errors, warnings } = useContext(IssuesContext);
+function lookup({ errors, warnings }: EditorIssues, fieldName: string): FieldIssue | null {
   const path = toIssuePath(fieldName);
   const error = errors.byPath.get(path);
   if (error) return { message: error, severity: "error" };
   const warning = warnings.byPath.get(path);
   return warning ? { message: warning, severity: "warning" } : null;
+}
+
+/** The problem of one form field (by its form name, e.g. "acara.data.items.0.alamat"). */
+export function useFieldIssue(fieldName: string): FieldIssue | null {
+  return lookup(useContext(IssuesContext), fieldName);
+}
+
+/** Looks up problems of fields whose number is not fixed, e.g. each photo of a gallery. */
+export function useIssueLookup(): (fieldName: string) => FieldIssue | null {
+  const issues = useContext(IssuesContext);
+  return (fieldName) => lookup(issues, fieldName);
 }
 
 /** Problems about a whole section (its toggle, or a rule across its fields). */

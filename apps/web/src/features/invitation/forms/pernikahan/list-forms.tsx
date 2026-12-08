@@ -3,7 +3,7 @@
 import { ACCOUNT_TYPES, STREAMING_PLATFORMS, TIME_ZONES, type AccountType, type StreamingPlatform } from "@come/shared";
 import { useFormContext, useWatch } from "react-hook-form";
 import { FieldGroup, FieldRow, SelectField, TextField, TextareaField } from "../../components/editor/fields";
-import { ImageFieldPlaceholder } from "../../components/editor/ImageFieldPlaceholder";
+import { ContentImageField } from "../../components/editor/image-fields";
 import { RepeatableItems } from "../../components/editor/RepeatableItems";
 import { Switch } from "@/shared/ui/switch";
 import { n } from "./path";
@@ -108,7 +108,7 @@ export function LoveStoryForm() {
             />
           </FieldRow>
           <TextareaField name={n(`love_story.data.items.${index}.cerita`)} label="Cerita" maxLength={1000} required />
-          <ImageFieldPlaceholder name={n(`love_story.data.items.${index}.foto`)} label="Foto" />
+          <ContentImageField name={n(`love_story.data.items.${index}.foto`)} label="Foto" />
         </>
       )}
     />
@@ -189,7 +189,7 @@ export function AmplopForm() {
           )}
         />
       </FieldGroup>
-      <ImageFieldPlaceholder name={n("amplop.data.qris")} label="QRIS" />
+      <ContentImageField name={n("amplop.data.qris")} label="QRIS" hint="Gambar kode QRIS yang bisa dipindai tamu." />
       <GiftAddressFields />
     </>
   );

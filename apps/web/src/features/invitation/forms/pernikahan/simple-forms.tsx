@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldRow, TextField, TextareaField } from "../../components/editor/fields";
-import { ImageFieldPlaceholder } from "../../components/editor/ImageFieldPlaceholder";
+import { ContentImageField, ContentImageListField } from "../../components/editor/image-fields";
 import { n } from "./path";
 
 /**
@@ -12,7 +12,12 @@ import { n } from "./path";
 export function CoverForm() {
   return (
     <>
-      <ImageFieldPlaceholder name={n("cover.data.foto")} label="Foto cover" />
+      <ContentImageField
+        name={n("cover.data.foto")}
+        label="Foto cover"
+        og
+        hint="Juga dipakai sebagai gambar saat link undangan dibagikan di WhatsApp."
+      />
       <FieldRow>
         <TextField
           name={n("cover.data.tanggalUtama")}
@@ -62,12 +67,11 @@ export function CountdownForm() {
 
 export function GaleriForm() {
   return (
-    <ImageFieldPlaceholder
+    <ContentImageListField
       name={n("galeri.data.foto")}
       label="Foto galeri (1–10)"
-      multiple
       required
-      hint="Galeri wajib berisi minimal 1 foto saat undangan aktif. Sampai fitur Media selesai, nonaktifkan section ini agar undangan bisa diaktifkan."
+      hint="Galeri wajib berisi minimal 1 foto saat undangan aktif."
     />
   );
 }

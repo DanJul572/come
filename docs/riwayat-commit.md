@@ -6,6 +6,22 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Media tahap 05b: field upload di form konten (fitur 05)
+
+**Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) · **Keputusan:** [`00-kuesioner-fitur-05.md`](00-kuesioner-fitur-05.md)
+
+**Garis besar**
+- **Fitur media di web** (`apps/web/src/features/media/`): `uploadMedia()` lewat XMLHttpRequest (progres upload, error jadi `ApiError`), cek tipe & ukuran di browser, `MediaUploadScope` (undangan pemilik upload + status "masih mengunggah").
+- **`ImageField`**: klik atau seret, pratinjau, progres, batal, ganti, hapus. **`ImageListField`**: banyak file sekaligus (3 berjalan bersamaan, masuk sesuai urutan pilihan, file gagal tidak menahan yang lain), jatah slot dengan pesan, urutkan dengan @dnd-kit (mouse/sentuh/keyboard), hapus per foto, penghitung "n/10", error per foto. Keduanya memakai `value`/`onChange`, jadi bisa dipakai form pembayaran (fitur 12).
+- **Editor konten:** `ContentImageField`/`ContentImageListField` (`editor/image-fields.tsx`) menggantikan `ImageFieldPlaceholder` di cover (dengan versi OG), mempelai, galeri, love story, dan QRIS. Tombol Simpan nonaktif selama upload ("Menunggu upload selesai"). Error 422 per foto dari API menandai foto itu.
+- **Dokumen:** struktur kode di fitur 05, catatan field gambar di fitur 04 (galeri tidak perlu dinonaktifkan lagi).
+
+**Masih terbuka**
+- Dicek di browser lewat image Docker produksi (upload cover & galeri, batas 10 foto, file non-gambar, urutkan dengan mouse & keyboard, hapus, simpan, error per foto), tetapi belum ada test komponen otomatis; logika antrean dan aturan file diuji unit.
+- Nginx (sajikan `/uploads`, `client_max_body_size 6m`) dan rujukan bukti bayar untuk pembersihan masih menunggu tahap deployment dan fitur 12.
+
+---
+
 ## `d541e7f` — Media tahap 05a: upload, pemrosesan, rujukan konten, pembersihan (fitur 05)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) · **Keputusan:** [`00-kuesioner-fitur-05.md`](00-kuesioner-fitur-05.md)

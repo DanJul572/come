@@ -116,10 +116,22 @@ apps/api/src/features/media/
 apps/api/src/scripts/media-cleanup.ts   # pnpm --filter @come/api media:cleanup
 
 apps/web/src/features/media/
-├── api/  queries/ (useUploadMedia)
-├── components/ (ImageField, ImageListField)
+├── api/media.api.ts         # uploadMedia() lewat XMLHttpRequest (progres upload)
+├── queries/useUploadMedia.ts
+├── lib/upload-rules.ts      # cek file di browser, jatah slot galeri
+├── lib/upload-queue.ts      # antrean galeri: 3 sekaligus, urutan sesuai pilihan
+├── components/
+│   ├── MediaUploadScope.tsx # undangan pemilik upload + status "masih mengunggah" untuk form
+│   ├── ImageField.tsx       # satu gambar (value/onChange)
+│   └── ImageListField.tsx   # galeri (value/onChange, urutkan dengan @dnd-kit)
 └── index.ts
+
+apps/web/src/features/invitation/components/editor/image-fields.tsx
+                             # ContentImageField / ContentImageListField: komponen di atas
+                             # yang diikat ke form konten (react-hook-form) dan error per field
 ```
+
+`ImageField` dan `ImageListField` tidak bergantung pada form tertentu, jadi form pembayaran ([12](12-pembayaran.md)) memakai `ImageField` yang sama di dalam `MediaUploadScope`.
 
 Pembangunan dibagi dua commit: **05a** (database, API, pemrosesan, penyajian `/uploads`, cek rujukan konten, hapus file, pembersihan) dan **05b** (komponen form dan penggantian placeholder).
 
