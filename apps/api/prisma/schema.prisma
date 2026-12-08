@@ -1,8 +1,10 @@
 // Database schema. Full data model: docs/02-model-data.md
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  /// partialIndexes: "one demo invitation per category" (@@unique ... where) on Invitation.
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -20,8 +22,10 @@ model Admin {
   lastLoginAt      DateTime?         @map("last_login_at") @db.Timestamptz(6)
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
-  /// Back-relation of CategorySetting.updatedBy (required by Prisma, no column).
-  categorySettings CategorySetting[]
+  /// Back-relations (required by Prisma, no columns).
+  categorySettings   CategorySetting[]
+  createdInvitations Invitation[]      @relation("InvitationCreatedBy")
+  updatedInvitations Invitation[]      @relation("InvitationUpdatedBy")
 
   @@map("admins")
 }
@@ -66,10 +70,78 @@ model Template {
   /// Can be chosen for NEW invitations. Invitations that already use it are not affected.
   isActive     Boolean  @default(false) @map("is_active")
   /// false = the template is no longer in the code registry (it is then always inactive).
-  isAvailable  Boolean  @default(true) @map("is_available")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  isAvailable  Boolean      @default(true) @map("is_available")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  invitations  Invitation[]
 
   @@index([categoryCode])
   @@map("templates")
+}
+
+/// Stored status. What the admin sees (DRAF/AKTIF/NONAKTIF/BERAKHIR) is computed from
+/// this and ends_at by getEffectiveStatus() in @come/shared.
+enum InvitationStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+
+  @@map("invitation_status")
+}
+
+/// One invitation (docs/02-model-data.md §2.5), or the demo invitation of a category
+/// (is_demo, exactly one per category, created by the sync at API start).
+/// CHECK constraints in the migration: a non-demo invitation has slug, template and
+/// preview token; rsvp_max_pax is 1–20.
+model Invitation {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  isDemo             Boolean          @default(false) @map("is_demo")
+  categoryCode       String           @map("category_code") @db.VarChar(50)
+  /// null only for the demo invitation (its template comes from the demo URL).
+  templateSlug       String?          @map("template_slug") @db.VarChar(50)
+  template           Template?        @relation(fields: [templateSlug], references: [slug], onDelete: Restrict)
+  /// null only for the demo invitation. Locked once activatedAt is set.
+  slug               String?          @unique @db.VarChar(50)
+  /// Derived from content on every save (category.getTitle / getEventDate).
+  title              String           @default("") @db.VarChar(200)
+  eventDate          DateTime?        @map("event_date") @db.Date
+  /// { <sectionKey>: { enabled, data } } for every section of the category.
+  content            Json
+  status             InvitationStatus @default(DRAFT)
+  /// 23:59:59 WIB of the chosen day. Required for activation.
+  endsAt             DateTime?        @map("ends_at") @db.Timestamptz(6)
+  /// First activation. Also: the slug is locked and the portal link exists.
+  activatedAt        DateTime?        @map("activated_at") @db.Timestamptz(6)
+  rsvpDeadline       DateTime?        @map("rsvp_deadline") @db.Timestamptz(6)
+  rsvpMaxPax         Int              @default(2) @map("rsvp_max_pax") @db.SmallInt
+  /// Foreign key to music is added by fitur 06 (the table does not exist yet).
+  musicId            String?          @map("music_id") @db.Uuid
+  musicEnabled       Boolean          @default(false) @map("music_enabled")
+  /// The customer's own WhatsApp message (fitur 10); null = the category default.
+  waMessage          String?          @map("wa_message")
+  customerName       String?          @map("customer_name") @db.VarChar(100)
+  /// Normalized with normalizePhone(), e.g. 6281234567890.
+  customerPhone      String?          @map("customer_phone") @db.VarChar(20)
+  /// null only for the demo invitation.
+  previewToken       String?          @unique @map("preview_token") @db.VarChar(32)
+  /// Created on the first activation (fitur 11).
+  portalToken        String?          @unique @map("portal_token") @db.VarChar(32)
+  /// AES-256-GCM with APP_KEY, so the admin can read the PIN again.
+  portalPinEncrypted String?          @map("portal_pin_encrypted") @db.VarChar(100)
+  portalPinVersion   Int              @default(1) @map("portal_pin_version")
+  /// null for the demo invitation created by the sync.
+  createdById        String?          @map("created_by") @db.Uuid
+  createdBy          Admin?           @relation("InvitationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById        String?          @map("updated_by") @db.Uuid
+  updatedBy          Admin?           @relation("InvitationUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Also the version for optimistic locking of content/settings saves (rule 26).
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
+  @@index([categoryCode])
+  @@index([templateSlug])
+  @@index([status, endsAt])
+  @@index([createdAt])
+  @@map("invitations")
 }

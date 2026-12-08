@@ -18,6 +18,7 @@ export default defineConfig({
       NODE_ENV: "test",
       DATABASE_URL: TEST_DATABASE_URL,
       SESSION_SECRET: "test-session-secret-at-least-32-characters-long",
+      APP_KEY: "test-app-key-for-pin-encryption-at-least-32-chars",
       APP_URL: "http://localhost:3000",
       TRUST_PROXY: "0",
       // Lowest allowed bcrypt cost: hashing takes ~1 ms instead of ~250 ms.

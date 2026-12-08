@@ -50,6 +50,7 @@ Di mode demo dan preview, `?to=` juga didukung. Jika kosong, ditampilkan "Nama T
 
 - Halaman status memakai tampilan netral (bukan template), dan **tidak** menampilkan konten undangan.
 - Demo: 404 jika slug template tidak ada di registry.
+- Sampai fitur ini dibangun, `/demo/<template>` masih memakai `demoContent` dari kode. Fitur ini mengalihkannya ke undangan demo di database (dibuat dan diedit di [04](04-undangan.md)).
 
 ## 7. Alur Render
 ```

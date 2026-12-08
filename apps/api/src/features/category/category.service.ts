@@ -8,6 +8,7 @@ import {
   type UpdateCategoryWaMessageInput,
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
+import { invitationService } from "../invitation";
 import { categoryRepository, type CategorySettingWithEditor } from "./category.repository";
 
 /**
@@ -22,20 +23,25 @@ function requireCategory(code: string): AnyCategoryDefinition {
   return category;
 }
 
-function toSummary(category: AnyCategoryDefinition): CategorySummary {
+function toSummary(category: AnyCategoryDefinition, demoIds: Map<string, string>): CategorySummary {
   return {
     code: category.code,
     label: category.label,
     sectionCount: category.sections.length,
     // Templates in the code registry, i.e. the available ones (inactive included).
     templateCount: getTemplatesOfCategory(category.code).length,
-    demoInvitationId: null, // fitur 04: id of the demo invitation created by the sync
+    // Created by the sync at API start; null only if that has not run yet.
+    demoInvitationId: demoIds.get(category.code) ?? null,
   };
 }
 
-function toDetail(category: AnyCategoryDefinition, setting: CategorySettingWithEditor | null): CategoryDetail {
+function toDetail(
+  category: AnyCategoryDefinition,
+  setting: CategorySettingWithEditor | null,
+  demoIds: Map<string, string>,
+): CategoryDetail {
   return {
-    ...toSummary(category),
+    ...toSummary(category, demoIds),
     sections: category.sections.map((section) => ({
       key: section.key,
       label: section.label,
@@ -52,13 +58,15 @@ function toDetail(category: AnyCategoryDefinition, setting: CategorySettingWithE
 }
 
 export const categoryService = {
-  list(): CategorySummary[] {
-    return categories.map(toSummary);
+  async list(): Promise<CategorySummary[]> {
+    const demoIds = await invitationService.getDemoIds();
+    return categories.map((category) => toSummary(category, demoIds));
   },
 
   async getDetail(code: string): Promise<CategoryDetail> {
     const category = requireCategory(code);
-    return toDetail(category, await categoryRepository.findByCode(code));
+    const [setting, demoIds] = await Promise.all([categoryRepository.findByCode(code), invitationService.getDemoIds()]);
+    return toDetail(category, setting, demoIds);
   },
 
   /**
@@ -69,7 +77,7 @@ export const categoryService = {
   async updateWaMessage(code: string, input: UpdateCategoryWaMessageInput, adminId: string): Promise<CategoryDetail> {
     const category = requireCategory(code);
     const setting = await categoryRepository.saveWaMessage(code, input.defaultWaMessage, adminId);
-    return toDetail(category, setting);
+    return toDetail(category, setting, await invitationService.getDemoIds());
   },
 
   /** The default message used by invitations without their own message (for fitur 10). */

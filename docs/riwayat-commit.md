@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Undangan tahap 04a: data, API, daftar, buat, pengaturan, aktivasi (fitur 04)
+
+**Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-04.md`](00-kuesioner-fitur-04.md)
+
+**Garis besar**
+- **Dokumen:** spesifikasi 04 v2 (aturan 1–26), model data `invitations` diperbarui, catatan di fitur 05/06/07/08/11 tentang bagian yang sudah dibuat di fitur 04.
+- **Shared** (`packages/shared/src/`): `invitation/` (status efektif + mode validasi, aturan & saran slug, tanggal → 23:59:59 WIB), `guest/phone.ts` (`normalizePhone`, `formatPhone`), skema request & tipe respons undangan, kode error `EDIT_CONFLICT`.
+- **Database:** tabel `invitations` + enum `invitation_status`; partial unique index satu demo per kategori (preview feature Prisma `partialIndexes`); CHECK: undangan non-demo wajib punya slug/template/token preview, `ACTIVE` wajib punya `ends_at`, `rsvp_max_pax` 1–20; `music_id` belum ber-FK (fitur 06). Migrasi `20261208141336_invitations`.
+- **API** (`apps/api/src/features/invitation/`): daftar (filter status efektif di SQL, kategori, cari, halaman), buat, detail, simpan konten (validasi sesuai status, kunci optimistik `updatedAt`), pengaturan, cek slug, aktivasi (semua masalah dilaporkan sekaligus; link kelola + PIN hanya di aktivasi pertama), nonaktifkan, hapus (konfirmasi slug), akses portal, demo per kategori. Demo dibuat oleh sync kategori; `usedCount` template dan `demoInvitationId` kategori kini terisi.
+- **Keamanan:** `shared/lib/crypto.ts` (token acak 24 karakter, PIN 6 digit, AES-256-GCM dengan kunci HKDF dari env baru `APP_KEY`). `APP_KEY` ditambahkan ke config, `.env.example`, `docker-compose.yml`, README.
+- **Web** (`apps/web/src/features/invitation/`): `/admin/undangan` (tabel, filter, cari, halaman), `/admin/undangan/baru` (wizard 3 langkah), `/admin/undangan/[id]` (header status + aksi, tab Konten sementara, Pengaturan, Akses Customer), dialog aktivasi (error per section / link + PIN + "Salin Semua"), dialog nonaktifkan & hapus. Komponen baru `Dialog`, `Select`, `CopyButton`, Alert `warning`, hook `useDebouncedValue`, `formatDay`. Menu sidebar "Undangan".
+
+**Masih terbuka**
+- Editor konten per section dan editor demo (tahap 04b); tombol "Edit Demo" masih nonaktif dan tab Konten hanya menampilkan status section.
+- Field gambar dan musik menunggu fitur 05 dan 06; galeri harus dinonaktifkan agar undangan bisa diaktifkan.
+- `/preview/<token>` dan `/kelola/<token>` belum ada (fitur 07 dan 11).
+- Halaman admin undangan sudah dicek manual di browser (buat, pengaturan, aktivasi, berakhir, nonaktifkan, hapus, filter), tetapi belum ada test komponen otomatis.
+
+---
+
 ## `f7e0044` — Template & template pertama Elegan 01 (fitur 03)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

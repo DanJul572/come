@@ -77,6 +77,12 @@ describe("syncCategories", () => {
     expect(row.defaultWaMessage).toBe(dummyCategory.defaultWaMessage);
   });
 
+  it("creates the demo invitation of each category once", async () => {
+    expect((await syncCategories()).demoCreated).toEqual(["pernikahan"]);
+    expect((await syncCategories()).demoCreated).toEqual([]);
+    expect(await prisma.invitation.count({ where: { isDemo: true, categoryCode: "pernikahan" } })).toBe(1);
+  });
+
   it("keeps rows of categories that were removed from code and reports them", async () => {
     await syncCategories([...categories, dummyCategory]);
     const result = await syncCategories();
@@ -99,6 +105,17 @@ describe("GET /api/admin/categories", () => {
     expect(res.body.data).toEqual([
       { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: 1, demoInvitationId: null },
     ]);
+  });
+});
+
+describe("GET /api/admin/categories (after the sync)", () => {
+  it("links the demo invitation of each category", async () => {
+    await syncCategories();
+    const demo = await prisma.invitation.findFirstOrThrow({ where: { isDemo: true, categoryCode: "pernikahan" } });
+    const agent = await loggedInAgent();
+
+    const res = await agent.get("/api/admin/categories").expect(200);
+    expect(res.body.data[0].demoInvitationId).toBe(demo.id);
   });
 });
 

@@ -10,6 +10,11 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1),
   SESSION_SECRET: z.string().min(32, { error: "SESSION_SECRET minimal 32 karakter" }),
+  /**
+   * Key for encrypting the customer portal PIN (docs/features/11-portal-customer.md §5).
+   * Changing it makes every stored PIN unreadable, so it must stay the same once set.
+   */
+  APP_KEY: z.string().min(32, { error: "APP_KEY minimal 32 karakter" }),
   APP_URL: z.url(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),

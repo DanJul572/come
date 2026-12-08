@@ -1,5 +1,6 @@
 import { categories, type AnyCategoryDefinition } from "@come/shared";
 import { logger } from "../../shared/lib/logger";
+import { ensureDemoInvitations } from "../invitation";
 import { categoryRepository } from "./category.repository";
 
 export interface CategorySyncResult {
@@ -7,6 +8,8 @@ export interface CategorySyncResult {
   created: string[];
   /** Codes in the database that no longer exist in code (rows are kept, see below). */
   unknown: string[];
+  /** Codes whose demo invitation was created by this run. */
+  demoCreated: string[];
 }
 
 /**
@@ -19,7 +22,8 @@ export interface CategorySyncResult {
  * - Rows of categories removed from code are kept (invitations still reference the
  *   code) and only logged as a warning.
  *
- * Fitur 04 adds here: create the demo invitation of each category that has none.
+ * - A category without a demo invitation gets one, from demoContent in code
+ *   (docs/features/04-undangan.md rule 23). An existing demo is never overwritten.
  *
  * @param registry the categories to sync; tests pass a list with a dummy category.
  */
@@ -41,7 +45,9 @@ export async function syncCategories(
     logger.warn("category_settings has categories that are not in the code registry", { codes: unknown });
   }
 
+  const demoCreated = await ensureDemoInvitations(registry);
+
   const created = missing.map((category) => category.code);
-  logger.info("Categories synced", { created, total: registry.length });
-  return { created, unknown };
+  logger.info("Categories synced", { created, demoCreated, total: registry.length });
+  return { created, unknown, demoCreated };
 }

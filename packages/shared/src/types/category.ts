@@ -7,7 +7,7 @@ export interface CategorySummary {
   sectionCount: number;
   /** Templates of this category in the code registry (inactive ones included). */
   templateCount: number;
-  /** The category's demo invitation. Always null until fitur 04 (invitations) exists. */
+  /** The category's demo invitation, created at API start; null only before that ran. */
   demoInvitationId: string | null;
 }
 

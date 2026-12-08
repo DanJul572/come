@@ -13,7 +13,7 @@ export interface TemplateSummary {
   isActive: boolean;
   /** false = the template was removed from code; invitations using it need attention. */
   isAvailable: boolean;
-  /** Invitations that use this template. Always 0 until fitur 04 (invitations) exists. */
+  /** Invitations (not the demo) that use this template. */
   usedCount: number;
   /** Full link of the demo page, e.g. https://domain.com/demo/elegan-01. */
   demoUrl: string;

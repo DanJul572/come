@@ -7,6 +7,8 @@ Admin mengunggah gambar (foto cover, mempelai, galeri, love story, QRIS, bukti b
 
 ## 2. Ruang Lingkup
 **Termasuk:** upload, validasi, kompres ke WebP, versi Open Graph (JPEG), penghapusan EXIF, penyajian file lewat Nginx, pembersihan file yatim.
+**Sudah ada dari fitur 04:** form konten menampilkan field gambar sebagai placeholder nonaktif (`ImageFieldPlaceholder`). Fitur ini menggantinya dengan `ImageField` / `ImageListField`, dan melengkapi penghapusan file gambar saat undangan dihapus ([04](04-undangan.md) aturan 22).
+
 **Tidak termasuk:** upload video (video cukup link YouTube), upload oleh customer, crop manual di browser.
 
 ## 3. User Story

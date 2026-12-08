@@ -37,6 +37,8 @@ Halaman undangan ──▶ tamu klik "Buka Undangan" ──▶ musik mulai diput
 ## 6. Struktur Data
 Tabel `music`, serta kolom `music_id` dan `music_enabled` di `invitations`. Lihat [02-model-data.md](../02-model-data.md#27-music).
 
+Kolom `music_id` dan `music_enabled` sudah dibuat di fitur 04 tanpa foreign key. Migrasi fitur ini menambahkan foreign key `music_id → music`, dan mengaktifkan dropdown musik di tab Pengaturan undangan yang sebelumnya nonaktif.
+
 ## 7. API
 
 | Method | Endpoint | Keterangan |

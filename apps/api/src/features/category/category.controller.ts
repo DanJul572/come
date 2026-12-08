@@ -8,8 +8,8 @@ type CodeParams = { code: string };
 
 /** HTTP <-> service only. Endpoint list: docs/features/02-kategori-section.md §8. */
 export const categoryController = {
-  list(_req: Request, res: Response<ApiSuccessBody<CategorySummary[]>>) {
-    res.json({ data: categoryService.list() });
+  async list(_req: Request, res: Response<ApiSuccessBody<CategorySummary[]>>) {
+    res.json({ data: await categoryService.list() });
   },
 
   async detail(req: Request<CodeParams>, res: Response<ApiSuccessBody<CategoryDetail>>) {

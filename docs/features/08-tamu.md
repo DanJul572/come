@@ -96,7 +96,7 @@ Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin dan di **po
 
 ## 9. Struktur Kode
 ```
-packages/shared/src/guest/phone.ts            # normalizePhone(), formatPhone()
+packages/shared/src/guest/phone.ts            # normalizePhone(), formatPhone() — sudah dibuat di fitur 04
 
 apps/api/src/features/guest/
 ├── guest.admin.routes.ts  guest.portal.routes.ts

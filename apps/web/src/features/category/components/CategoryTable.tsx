@@ -49,12 +49,8 @@ export function CategoryTable() {
                     <TableCell className="text-right tabular-nums">{category.templateCount}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
-                        {/* Fitur 04 makes this a link to the demo invitation editor. */}
-                        <Button
-                          variant="outline"
-                          disabled={category.demoInvitationId === null}
-                          title={category.demoInvitationId === null ? "Tersedia setelah fitur Undangan dibuat" : undefined}
-                        >
+                        {/* Becomes a link to the demo content editor once it exists (fitur 04, tahap 04b). */}
+                        <Button variant="outline" disabled title="Tersedia setelah editor konten selesai">
                           Edit Demo
                         </Button>
                         <Link

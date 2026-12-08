@@ -42,6 +42,7 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://come:${POSTGRES_PASSWORD}@postgres:5432/come
       SESSION_SECRET: ${SESSION_SECRET:?Isi SESSION_SECRET di file .env}
+      APP_KEY: ${APP_KEY:?Isi APP_KEY di file .env}
       APP_URL: ${APP_URL:-http://localhost:3000}
       TRUST_PROXY: 1
       # false = cookie also over plain http. Set true once HTTPS (Nginx + SSL) is in front.

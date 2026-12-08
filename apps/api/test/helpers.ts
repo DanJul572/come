@@ -3,7 +3,7 @@ import { prisma } from "../src/shared/lib/database";
 
 /** Empties every table touched by the tests. Call in beforeEach so tests never depend on each other. */
 export async function resetDatabase(): Promise<void> {
-  await prisma.$executeRawUnsafe("TRUNCATE TABLE admins, sessions, category_settings, templates RESTART IDENTITY CASCADE");
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE admins, sessions, category_settings, templates, invitations RESTART IDENTITY CASCADE");
 }
 
 export const TEST_ADMIN = {

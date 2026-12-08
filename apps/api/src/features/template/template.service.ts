@@ -13,6 +13,7 @@ import {
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
 import { config } from "../../shared/lib/config";
+import { invitationService } from "../invitation";
 import { templateRepository, type TemplateRow } from "./template.repository";
 
 /**
@@ -20,7 +21,7 @@ import { templateRepository, type TemplateRow } from "./template.repository";
  * database holds what the admin can change: price and active status (§5.8).
  */
 
-function toSummary(row: TemplateRow): TemplateSummary {
+function toSummary(row: TemplateRow, usedCounts: Map<string, number>): TemplateSummary {
   return {
     slug: row.slug,
     name: row.name,
@@ -29,7 +30,7 @@ function toSummary(row: TemplateRow): TemplateSummary {
     price: row.price,
     isActive: row.isActive,
     isAvailable: row.isAvailable,
-    usedCount: 0, // fitur 04: count invitations with this template_slug
+    usedCount: usedCounts.get(row.slug) ?? 0,
     // The public address of the web app (APP_URL), e.g. https://domain.com/demo/elegan-01.
     demoUrl: new URL(getTemplateDemoPath(row.slug), config.appOrigin).toString(),
     // The image files are removed together with the template's code.
@@ -73,8 +74,11 @@ function assertCanUpdate(row: TemplateRow, input: UpdateTemplateInput): void {
 
 export const templateService = {
   async list(query: ListTemplatesQuery): Promise<TemplateSummary[]> {
-    const rows = await templateRepository.findMany({ categoryCode: query.category, isActive: query.active });
-    return rows.sort(compareRows).map(toSummary);
+    const [rows, usedCounts] = await Promise.all([
+      templateRepository.findMany({ categoryCode: query.category, isActive: query.active }),
+      invitationService.countByTemplate(),
+    ]);
+    return rows.sort(compareRows).map((row) => toSummary(row, usedCounts));
   },
 
   /** Changes price and/or active status. Invitations that already use the template are not affected. */
@@ -82,6 +86,10 @@ export const templateService = {
     const row = await templateRepository.findBySlug(slug);
     if (!row) throw AppError.notFound("Template tidak ditemukan");
     assertCanUpdate(row, input);
-    return toSummary(await templateRepository.update(slug, input));
+    const [updated, usedCounts] = await Promise.all([
+      templateRepository.update(slug, input),
+      invitationService.countByTemplate(),
+    ]);
+    return toSummary(updated, usedCounts);
   },
 };

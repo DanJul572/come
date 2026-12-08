@@ -1,0 +1,157 @@
+"use client";
+
+import { toWibDate } from "@come/shared";
+import Link from "next/link";
+import { useState } from "react";
+import { formatDay } from "@/shared/lib/format";
+import { isApiError } from "@/shared/lib/http";
+import { cn } from "@/shared/lib/utils";
+import { Alert } from "@/shared/ui/alert";
+import { buttonClassName } from "@/shared/ui/button";
+import { CopyButton } from "@/shared/ui/copy-button";
+import { LoadError } from "@/shared/ui/load-error";
+import { useInvitation } from "../queries/useInvitation";
+import { ContentOverview } from "./ContentOverview";
+import { CustomerAccessPanel } from "./CustomerAccessPanel";
+import { DeleteInvitationCard } from "./DeleteInvitationCard";
+import { SettingsForm } from "./SettingsForm";
+import { StatusActions } from "./StatusActions";
+import { StatusBadge } from "./StatusBadge";
+
+const TABS = [
+  { key: "konten", label: "Konten" },
+  { key: "pengaturan", label: "Pengaturan" },
+  { key: "akses", label: "Akses Customer" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
+/**
+ * /admin/undangan/[id] (§8): header with status and actions, and the tabs. Tamu, RSVP
+ * and Pembayaran tabs are added by fitur 08, 09 and 12.
+ */
+export function InvitationDetailView({ id }: { id: string }) {
+  const invitation = useInvitation(id);
+  const [tab, setTab] = useState<TabKey>("konten");
+
+  if (invitation.isPending) return <p className="text-sm text-muted-foreground">Memuat…</p>;
+  if (isApiError(invitation.error, 404)) {
+    return (
+      <div className="space-y-4">
+        <BackLink />
+        <p className="text-sm text-muted-foreground">Undangan tidak ditemukan.</p>
+      </div>
+    );
+  }
+  if (invitation.isError) {
+    return <LoadError message={invitation.error.message} onRetry={() => void invitation.refetch()} />;
+  }
+
+  const data = invitation.data;
+  if (data.isDemo) {
+    return (
+      <div className="space-y-4">
+        <BackLink />
+        <p className="text-sm text-muted-foreground">
+          Ini undangan demo kategori {data.categoryLabel}. Undangan demo diedit dari halaman{" "}
+          <Link href="/admin/kategori" className="underline">
+            Kategori
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <BackLink />
+
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold">
+                {data.title || <span className="text-muted-foreground italic">Belum ada judul</span>}
+              </h1>
+              <StatusBadge status={data.effectiveStatus} />
+            </div>
+            <p className="text-sm text-muted-foreground">
+              <span className="font-mono">/{data.slug}</span> · {data.categoryLabel} · {data.templateName}
+              {data.endsAt ? ` · berakhir ${formatDay(toWibDate(data.endsAt))}` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            {data.previewUrl ? (
+              <a
+                href={data.previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClassName({ variant: "outline" })}
+              >
+                Buka Preview
+              </a>
+            ) : null}
+            {data.publicUrl ? <CopyButton text={data.publicUrl} label="Salin Link Undangan" /> : null}
+            <StatusActions invitation={data} onGoToTab={setTab} />
+          </div>
+        </div>
+
+        {data.templateAvailable ? null : (
+          <Alert variant="error">
+            Template {data.templateName} sudah dihapus dari kode, sehingga undangan ini tidak bisa ditampilkan. Ganti
+            template di tab Pengaturan.
+          </Alert>
+        )}
+        {data.effectiveStatus === "BERAKHIR" ? (
+          <Alert variant="warning">
+            Undangan sudah berakhir. Ubah tanggal berakhir ke masa depan di tab Pengaturan untuk mengaktifkannya kembali.
+          </Alert>
+        ) : null}
+      </header>
+
+      <div role="tablist" aria-label="Bagian undangan" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            id={`tab-${item.key}`}
+            aria-selected={tab === item.key}
+            aria-controls={`panel-${item.key}`}
+            onClick={() => setTab(item.key)}
+            className={cn(
+              "border-b-2 px-4 py-2 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              tab === item.key
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === "konten" ? <ContentOverview invitation={data} /> : null}
+        {tab === "pengaturan" ? (
+          <div className="space-y-6">
+            <SettingsForm
+              invitation={data}
+              onReload={async () => (await invitation.refetch()).data}
+            />
+            <DeleteInvitationCard invitation={data} />
+          </div>
+        ) : null}
+        {tab === "akses" ? <CustomerAccessPanel invitation={data} /> : null}
+      </div>
+    </div>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link href="/admin/undangan" className="text-sm text-muted-foreground hover:text-foreground">
+      ← Kembali ke daftar undangan
+    </Link>
+  );
+}

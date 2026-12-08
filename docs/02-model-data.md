@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v1 · 7 Desember 2026
+> Status: Draf v2 · 8 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -63,28 +63,35 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid PK | |
-| is_demo | boolean, default false | maksimal satu demo per kategori |
+| is_demo | boolean, default false | maksimal satu demo per kategori (indeks unik parsial `(category_code) WHERE is_demo`) |
 | category_code | varchar | |
-| template_slug | varchar FK → templates | demo: null (template dipilih dari URL) |
-| slug | varchar unik, null | wajib untuk non-demo |
+| template_slug | varchar FK → templates, null | wajib untuk non-demo; demo: null (template dipilih dari URL) |
+| slug | varchar unik, null | wajib untuk non-demo; demo: null |
 | title | varchar | dihitung dari konten (`getTitle`), contoh "Budi & Ani" |
 | event_date | date null | dihitung dari konten (`getEventDate`) |
 | content | jsonb | konten semua section, lihat §3 |
-| status | enum `DRAFT`, `ACTIVE`, `INACTIVE` | status tersimpan |
+| status | enum `DRAFT`, `ACTIVE`, `INACTIVE` | status tersimpan; demo selalu `DRAFT` (tidak bermakna) |
 | ends_at | timestamptz null | tanggal berakhir (23:59:59 WIB); wajib sebelum aktivasi |
 | activated_at | timestamptz null | pertama kali diaktifkan |
 | rsvp_deadline | timestamptz null | batas RSVP (23:59:59 WIB), opsional |
 | rsvp_max_pax | smallint, default 2 | maksimal jumlah orang per RSVP (1–20) |
-| music_id | uuid FK → music, null | |
+| music_id | uuid FK → music, null | foreign key ditambahkan di migrasi fitur 06 (kolomnya sudah dibuat di fitur 04) |
 | music_enabled | boolean, default false | |
 | wa_message | text null | pesan WA versi customer; null berarti memakai default kategori |
 | customer_name | varchar(100) null | pemesan |
 | customer_phone | varchar(20) null | pemesan, sudah dinormalisasi |
-| preview_token | varchar(32) unik | dibuat saat undangan dibuat |
+| preview_token | varchar(32) unik, null | dibuat saat undangan dibuat; demo: null |
 | portal_token | varchar(32) unik, null | dibuat saat aktivasi pertama |
 | portal_pin_encrypted | varchar null | PIN dienkripsi (AES-256-GCM, kunci `APP_KEY`) agar admin bisa melihatnya |
 | portal_pin_version | integer, default 1 | naik setiap PIN dibuat ulang; membatalkan session portal lama |
 | created_by / updated_by | uuid FK → admins | |
+
+**Aturan database** (CHECK constraint di migrasi):
+- Undangan bukan demo wajib punya `slug`, `template_slug`, dan `preview_token`: `is_demo OR (slug IS NOT NULL AND template_slug IS NOT NULL AND preview_token IS NOT NULL)`.
+- Undangan berstatus `ACTIVE` wajib punya `ends_at`.
+- `rsvp_max_pax` antara 1 dan 20.
+
+`updated_at` juga dipakai untuk mendeteksi perubahan bersamaan: form mengirim `updatedAt` yang terakhir diketahuinya, dan simpan ditolak jika berbeda ([04](features/04-undangan.md) aturan 26).
 
 **Status efektif** (dihitung, tidak disimpan) — `getEffectiveStatus(invitation, now)`:
 
