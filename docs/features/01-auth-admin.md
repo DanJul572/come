@@ -85,7 +85,7 @@ apps/web/src/features/auth/
 └── index.ts
 ```
 
-Penjelasan teknis per baris: [docs/teknis/01-auth-admin](../teknis/01-auth-admin/).
+Gambaran implementasi: commit `b623970` di [`docs/riwayat-commit.md`](../riwayat-commit.md).
 
 ## 10. Kriteria Penerimaan
 - [ ] Admin aktif dapat login dan diarahkan ke dashboard.

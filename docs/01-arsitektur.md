@@ -193,7 +193,7 @@ apps/web/src/
 - Respons gagal: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...] } }`.
 - Kode error umum: `INVALID_JSON` (400), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `PAYLOAD_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415), `VALIDATION_ERROR` (422), `RATE_LIMITED` (429), `INTERNAL_ERROR` (500).
 - Middleware yang bergantung pada fitur tertentu (misalnya `requireAdmin` yang memakai `authService`) tinggal di folder fitur itu, bukan di `shared/`. Kode `shared/` tidak boleh mengimpor dari `features/`.
-- Detail implementasi: `docs/teknis/`.
+- Gambaran tiap commit: [`docs/riwayat-commit.md`](riwayat-commit.md). Detail implementasi dibaca langsung dari kode.
 - Waktu disimpan sebagai `timestamptz` (UTC) dan ditampilkan dalam zona **Asia/Jakarta**.
 - Nominal uang disimpan sebagai **integer rupiah** (tanpa desimal).
 
@@ -211,7 +211,7 @@ apps/web/src/
 
 ## 6. Deployment
 
-> **Kondisi saat ini (fondasi v1.1):** `docker-compose.yml` menjalankan 3 container dari 1 image aplikasi: `web` (dibuka di port 3000, meneruskan `/api/*` ke `api`), `api`, dan `postgres`. Nginx + SSL dan backup otomatis di bawah ini belum dibuat. Detail: `docs/teknis/00-fondasi/v1.1.md` §12.
+> **Kondisi saat ini:** `docker-compose.yml` menjalankan 3 container dari 1 image aplikasi: `web` (dibuka di port 3000, meneruskan `/api/*` ke `api`), `api`, dan `postgres`. Nginx + SSL dan backup otomatis di bawah ini belum dibuat. File: `Dockerfile`, `docker-compose.yml`.
 
 ```yaml
 # docker-compose.yml (gambaran)

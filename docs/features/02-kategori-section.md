@@ -43,7 +43,7 @@ interface CategoryDefinition {
 }
 ```
 
-> **Catatan implementasi (v1.0, 8 Desember 2026):** kontrak di kode menambahkan `validateContent?(content, mode)` untuk aturan lintas section (contoh: countdown ↔ acara), memakai tipe kuat (`defineCategory`, `ContentOf`) alih-alih `any`, dan membuat `draftSchema`/`schema` dari satu fungsi `build(mode)`. Detail: [`docs/teknis/02-kategori-section`](../teknis/02-kategori-section/v1.0.md#11-penyesuaian-dari-spesifikasi).
+> **Catatan implementasi (v1.0, 8 Desember 2026):** kontrak di kode menambahkan `validateContent?(content, mode)` untuk aturan lintas section (contoh: countdown ↔ acara), memakai tipe kuat (`defineCategory`, `ContentOf`) alih-alih `any`, dan membuat `draftSchema`/`schema` dari satu fungsi `build(mode)`. Lihat commit `2f77928` di [`docs/riwayat-commit.md`](../riwayat-commit.md).
 
 ### Menambah kategori baru (developer)
 1. Buat folder `packages/shared/src/categories/<kode>/` berisi `sections.ts`, `defaults.ts`, `summary.ts`, `index.ts`.

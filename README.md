@@ -27,4 +27,4 @@ docker compose exec api node dist/scripts/admin-create.js
 ## Dokumentasi
 
 - Kebutuhan bisnis: [`docs/00-overview.md`](docs/00-overview.md)
-- Penjelasan teknis kode (per fitur, berversi): [`docs/teknis/`](docs/teknis/README.md)
+- Gambaran garis besar tiap commit: [`docs/riwayat-commit.md`](docs/riwayat-commit.md)

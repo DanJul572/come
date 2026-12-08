@@ -99,7 +99,7 @@ interface ViewContext {
 }
 ```
 
-> **Catatan implementasi (v1.0, 8 Desember 2026):** gambar mini dan gambar preview link disimpan di `apps/web/public/templates/<slug>/` (`thumbnail.jpg`, `og-default.jpg`), bukan di `assets/`, karena URL `/templates/...` adalah file statis Next.js. Props section ditulis `SectionProps<"pernikahan", "cover">` (kategori ikut menjadi parameter), dan `content` hanya berisi section yang aktif. Detail: [`docs/teknis/03-template`](../teknis/03-template/v1.0.md#12-penyesuaian-dari-spesifikasi).
+> **Catatan implementasi (v1.0, 8 Desember 2026):** gambar mini dan gambar preview link disimpan di `apps/web/public/templates/<slug>/` (`thumbnail.jpg`, `og-default.jpg`), bukan di `assets/`, karena URL `/templates/...` adalah file statis Next.js. Props section ditulis `SectionProps<"pernikahan", "cover">` (kategori ikut menjadi parameter), dan `content` hanya berisi section yang aktif. Lihat commit `f7e0044` di [`docs/riwayat-commit.md`](../riwayat-commit.md).
 
 ## 5. Aturan Bisnis
 1. Satu template hanya untuk **satu kategori**.

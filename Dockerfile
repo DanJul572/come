@@ -2,7 +2,6 @@
 #
 # ONE image for the whole app. docker-compose.yml starts it twice with different
 # commands: once as the API (Express) and once as the web (Next.js).
-# Explained in docs/teknis/00-fondasi (section "Docker").
 
 ARG NODE_VERSION=24
 

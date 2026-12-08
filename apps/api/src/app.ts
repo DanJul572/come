@@ -10,8 +10,7 @@ import { apiNotFoundHandler, errorHandler } from "./shared/middlewares/errorHand
 
 /**
  * Builds the Express app WITHOUT starting a server. server.ts calls listen();
- * tests pass the app straight to supertest. Middleware order matters and is
- * explained in docs/teknis/00-fondasi.
+ * tests pass the app straight to supertest. Middleware order matters.
  */
 export function createApp(): Express {
   const app = express();
