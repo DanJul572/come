@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
  * store problems, which are exactly the bugs auth code tends to have.
  */
 export const TEST_DATABASE_URL =
-  process.env["TEST_DATABASE_URL"] ?? "postgresql://come:come@localhost:5432/come_test";
+  process.env["TEST_DATABASE_URL"] ?? "postgresql://come:come@localhost:5433/come_test";
 
 export default defineConfig({
   test: {

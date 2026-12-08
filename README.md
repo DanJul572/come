@@ -6,7 +6,7 @@ Monorepo: `apps/web` (Next.js), `apps/api` (Express + Prisma + PostgreSQL), `pac
 
 ```bash
 pnpm install
-pnpm dev:db                                    # PostgreSQL (Docker)
+pnpm dev:db                                    # PostgreSQL (Docker, port host 5433)
 cp apps/api/.env.example apps/api/.env         # isi SESSION_SECRET
 cp apps/web/.env.example apps/web/.env
 pnpm --filter @come/api db:deploy
