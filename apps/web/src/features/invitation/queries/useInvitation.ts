@@ -11,3 +11,8 @@ export function useInvitation(id: string) {
 export function usePortalAccess(id: string, enabled = true) {
   return useQuery({ queryKey: invitationKeys.portal(id), queryFn: () => invitationApi.portalAccess(id), enabled });
 }
+
+/** The demo invitation of a category (rule 24). An unknown category fails with ApiError 404. */
+export function useDemoInvitation(categoryCode: string) {
+  return useQuery({ queryKey: invitationKeys.demo(categoryCode), queryFn: () => invitationApi.demo(categoryCode) });
+}

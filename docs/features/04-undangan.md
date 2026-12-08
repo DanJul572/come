@@ -131,6 +131,7 @@ Lalu, pada setiap aktivasi:
 
 ### Perubahan bersamaan
 26. Form Konten dan Pengaturan mengirim `updatedAt` terakhir yang diketahuinya. Jika data di server sudah berubah, simpan ditolak (409 `EDIT_CONFLICT`) dengan pesan "Undangan sudah diubah oleh admin lain. Muat ulang halaman untuk melihat perubahan terbaru."
+    - Jika data di server berubah saat form tidak punya perubahan, form langsung memakai data baru. Jika form punya perubahan yang belum disimpan, perubahan itu tidak ditimpa dan simpan berikutnya ditolak, kecuali perubahan di server berasal dari simpanan admin yang sama di tab browser itu (misalnya menyimpan Konten saat Pengaturan sedang diubah).
 
 ## 6. Struktur Data
 Tabel `invitations`, kolom `content` (jsonb). Lihat [02-model-data.md](../02-model-data.md#25-invitations).
@@ -169,7 +170,7 @@ Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah
 
 | Tab | Isi |
 |---|---|
-| Konten | Accordion per section: toggle + form. Section yang punya error ditandai merah. Tombol simpan menempel di bawah layar. Peringatan jika keluar halaman saat ada perubahan yang belum disimpan. |
+| Konten | Accordion per section: toggle + form. Section yang punya error ditandai merah. Tombol simpan menempel di bawah layar. Peringatan jika keluar halaman saat ada perubahan yang belum disimpan (link di aplikasi, tutup/reload tab; tombol back/forward browser tidak bisa dicegah). Pindah tab tidak menghilangkan perubahan. Jika aktivasi gagal, "Buka Konten" menandai semua isian yang masih kurang. "Aktifkan" saat konten belum disimpan meminta konten disimpan dulu. |
 | Pengaturan | Template, slug, tanggal berakhir, RSVP (batas waktu, maks. orang), musik (nonaktif sampai fitur 06), data pemesan |
 | Akses Customer | Link preview, link kelola, PIN (disembunyikan, tombol tampilkan), tombol "Salin pesan untuk customer". Tombol "Buat PIN Baru" ditambahkan di fitur [11](11-portal-customer.md). |
 | Tamu, RSVP, Pembayaran | Ditambahkan bersama fitur [08](08-tamu.md), [09](09-rsvp.md), dan [12](12-pembayaran.md). |
@@ -197,25 +198,29 @@ apps/api/src/shared/lib/crypto.ts  # token acak, enkripsi/dekripsi PIN (dipakai 
 
 apps/web/src/features/invitation/
 ├── api/
-├── queries/       useInvitations, useInvitation, useSaveContent, useSaveSettings,
-│                  useActivate, useDeactivate, useDeleteInvitation, useCheckSlug, usePortalAccess
-├── hooks/         useUnsavedChangesGuard, useSectionErrors
+├── queries/       useInvitations, useInvitation, useDemoInvitation, useSaveContent, useSaveSettings,
+│                  useActivate, useDeactivate, useDeleteInvitation, useSlugCheck, usePortalAccess
+├── hooks/         useUnsavedChangesGuard, useEditBase (versi updatedAt yang dikirim form)
+├── lib/           content-paths (nama field ↔ path error), own-versions (versi hasil simpan tab ini),
+│                  issues (error aktivasi per section), access-message
 ├── components/
-│   ├── InvitationTable.tsx
-│   ├── CreateInvitationWizard.tsx
-│   ├── ContentEditor.tsx          # merakit panel section dari definisi kategori
-│   ├── SectionPanel.tsx           # toggle + form + penanda error
-│   ├── RepeatableItems.tsx        # tambah/hapus/urutkan item (@dnd-kit)
-│   ├── ImageFieldPlaceholder.tsx  # field gambar sementara, diganti ImageField di fitur 05
-│   ├── SettingsForm.tsx
+│   ├── InvitationTable.tsx  CreateInvitationWizard.tsx  InvitationDetailView.tsx
+│   ├── DemoEditorView.tsx         # /admin/kategori/[code]/demo
+│   ├── SettingsForm.tsx  StatusActions.tsx  ActivationDialog.tsx  DeleteInvitationCard.tsx
 │   ├── CustomerAccessPanel.tsx    # tab Akses Customer (dilengkapi di fitur 11)
-│   ├── StatusBadge.tsx
-│   └── ActivationDialog.tsx
+│   ├── UnsavedChangesDialog.tsx
+│   └── editor/
+│       ├── ContentEditor.tsx      # merakit panel section dari definisi kategori, validasi, simpan
+│       ├── SectionPanel.tsx       # toggle + form + penanda error
+│       ├── RepeatableItems.tsx    # tambah/hapus/urutkan item (@dnd-kit)
+│       ├── ImageFieldPlaceholder.tsx  # field gambar sementara, diganti ImageField di fitur 05
+│       ├── fields.tsx             # TextField, TextareaField, SelectField
+│       └── issues-context.tsx     # error (merah) & peringatan demo (kuning) per field
 ├── forms/
+│   ├── index.ts                   # map kategori → form section
 │   └── pernikahan/                # satu komponen form per section
-│       ├── CoverForm.tsx  MempelaiForm.tsx  AcaraForm.tsx  ...
+│       ├── simple-forms.tsx  MempelaiForm.tsx  list-forms.tsx
 │       └── index.ts               # map sectionKey → komponen form
-├── schemas/
 └── index.ts
 ```
 

@@ -5,6 +5,7 @@ import type {
   InvitationDetail,
   InvitationListPage,
   InvitationPortalAccess,
+  SaveInvitationContentInput,
   SlugAvailability,
   UpdateInvitationSettingsInput,
 } from "@come/shared";
@@ -33,12 +34,17 @@ export const invitationApi = {
   get: (id: string) => apiRequest<InvitationDetail>(byId(id)),
   create: (input: CreateInvitationInput) =>
     apiRequest<InvitationDetail>("/admin/invitations", { method: "POST", body: input }),
+  /** Also used for demo invitations (rule 24). */
+  saveContent: (id: string, input: SaveInvitationContentInput) =>
+    apiRequest<InvitationDetail>(`${byId(id)}/content`, { method: "PUT", body: input }),
   saveSettings: (id: string, input: UpdateInvitationSettingsInput) =>
     apiRequest<InvitationDetail>(`${byId(id)}/settings`, { method: "PUT", body: input }),
   activate: (id: string) => apiRequest<InvitationActivation>(`${byId(id)}/activate`, { method: "POST" }),
   deactivate: (id: string) => apiRequest<InvitationDetail>(`${byId(id)}/deactivate`, { method: "POST" }),
   remove: (id: string, confirmSlug: string) =>
     apiRequest<void>(byId(id), { method: "DELETE", body: { confirmSlug } }),
+  demo: (categoryCode: string) =>
+    apiRequest<InvitationDetail>(`/admin/categories/${encodeURIComponent(categoryCode)}/demo`),
   portalAccess: (id: string) => apiRequest<InvitationPortalAccess>(`${byId(id)}/portal`),
   checkSlug: (slug: string, invitationId?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams({ slug });

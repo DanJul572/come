@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Undangan tahap 04b: editor konten & editor demo (fitur 04)
+
+**Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md)
+
+**Garis besar**
+- **Editor konten** (`apps/web/src/features/invitation/components/editor/`): satu form untuk seluruh `content`, panel per section (toggle, buka/tutup, tanda merah + jumlah masalah), tombol simpan menempel di bawah layar. Validasi memakai `validateContent` dari shared sebelum dikirim; error 422 dari API dipetakan ke field yang sama. Setelah simpan gagal, error diperbarui langsung saat admin mengetik.
+- **Form 12 section Pernikahan** (`forms/pernikahan/`): nama field dicek tipe `PernikahanContent`. Item berulang (acara, love story, rekening, live streaming) bisa ditambah, dihapus, diurutkan dengan drag & drop (`@dnd-kit`) atau tombol panah. Alamat kado bisa dinyalakan/dimatikan. Field gambar memakai placeholder sampai fitur 05.
+- **Halaman detail:** tab Konten memakai editor (menggantikan `ContentOverview`); tab Konten dan Pengaturan tetap terpasang saat berpindah tab; tanda ● pada tab yang punya perubahan; peringatan saat meninggalkan halaman; "Buka Konten" dari dialog aktivasi menandai semua isian yang kurang; "Aktifkan" meminta konten disimpan dulu.
+- **Perubahan bersamaan:** form menyimpan versi `updatedAt` yang sedang diedit (`useEditBase`, `lib/own-versions.ts`), sehingga refetch di latar belakang tidak lagi membuat simpanan menimpa perubahan admin lain tanpa 409. Berlaku juga untuk tab Pengaturan.
+- **Editor demo:** `/admin/kategori/[code]/demo`, tombol "Edit Demo" di daftar kategori kini aktif. Demo disimpan dengan validasi draf; section aktif yang belum lengkap ditandai kuning (aturan 25).
+
+**Masih terbuka**
+- Field gambar menunggu fitur 05; galeri harus dinonaktifkan agar undangan bisa diaktifkan.
+- Tombol back/forward browser tidak memicu peringatan perubahan belum disimpan.
+- Editor konten dan editor demo sudah dicek manual di browser, tetapi belum ada test komponen otomatis.
+
+---
+
 ## `fd4f083` — Undangan tahap 04a: data, API, daftar, buat, pengaturan, aktivasi (fitur 04)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-04.md`](00-kuesioner-fitur-04.md)

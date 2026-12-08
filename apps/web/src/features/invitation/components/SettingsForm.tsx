@@ -12,7 +12,7 @@ import {
   type InvitationDetail,
   type UpdateInvitationSettingsInput,
 } from "@come/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
 import { useTemplates } from "@/features/template";
 import { applyApiError } from "@/shared/lib/form-errors";
@@ -24,6 +24,7 @@ import { Dialog, DialogFooter } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form-field";
 import { Input } from "@/shared/ui/input";
 import { Select } from "@/shared/ui/select";
+import { useEditBase } from "../hooks/useEditBase";
 import { useSaveSettings } from "../queries/mutations";
 import { SlugStatus } from "./SlugStatus";
 
@@ -64,7 +65,15 @@ function valuesOf(invitation: InvitationDetail): SettingsValues {
  * Tab "Pengaturan" (§8): template, slug, end date, RSVP, music (after fitur 06) and
  * customer data. The same shared schema as the API runs before sending.
  */
-export function SettingsForm({ invitation, onReload }: { invitation: InvitationDetail; onReload: () => Promise<InvitationDetail | undefined> }) {
+export function SettingsForm({
+  invitation,
+  onReload,
+  onDirtyChange,
+}: {
+  invitation: InvitationDetail;
+  onReload: () => Promise<InvitationDetail | undefined>;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const save = useSaveSettings(invitation.id);
   const templates = useTemplates({ category: invitation.categoryCode });
   const [saved, setSaved] = useState(false);
@@ -80,6 +89,11 @@ export function SettingsForm({ invitation, onReload }: { invitation: InvitationD
     formState: { errors, isSubmitting, isDirty },
   } = useForm<SettingsValues>({ defaultValues: valuesOf(invitation) });
   const [slug, endsAt] = useWatch({ control, name: ["slug", "endsAt"] });
+  const edit = useEditBase(invitation.updatedAt, isDirty, () => reset(valuesOf(invitation)));
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const today = todayWib();
   const suggestion = invitation.slugLocked ? "" : suggestSlug(invitation.title);
@@ -92,6 +106,7 @@ export function SettingsForm({ invitation, onReload }: { invitation: InvitationD
     try {
       const updated = await save.mutateAsync(input);
       reset(valuesOf(updated));
+      edit.setBase(updated.updatedAt);
       setSaved(true);
     } catch (error) {
       if (isApiError(error) && error.code === "EDIT_CONFLICT") {
@@ -115,7 +130,7 @@ export function SettingsForm({ invitation, onReload }: { invitation: InvitationD
       musicEnabled: invitation.musicEnabled,
       customerName: values.customerName,
       customerPhone: values.customerPhone,
-      updatedAt: invitation.updatedAt,
+      updatedAt: edit.base,
     };
     const parsed = updateInvitationSettingsSchema.safeParse(input);
     if (!parsed.success) {
@@ -134,9 +149,22 @@ export function SettingsForm({ invitation, onReload }: { invitation: InvitationD
     await send(input);
   });
 
+  function undo() {
+    // If the server moved on meanwhile, go back to ITS version, not the stale one.
+    if (edit.isStale) {
+      reset(valuesOf(invitation));
+      edit.setBase(invitation.updatedAt);
+    } else {
+      reset();
+    }
+  }
+
   async function reload() {
     const fresh = await onReload();
-    if (fresh) reset(valuesOf(fresh));
+    if (fresh) {
+      reset(valuesOf(fresh));
+      edit.setBase(fresh.updatedAt);
+    }
     setConflict(false);
   }
 
@@ -292,7 +320,7 @@ export function SettingsForm({ invitation, onReload }: { invitation: InvitationD
           {isSubmitting ? "Menyimpan…" : "Simpan Pengaturan"}
         </Button>
         {isDirty ? (
-          <Button variant="ghost" onClick={() => reset()} disabled={isSubmitting}>
+          <Button variant="ghost" onClick={undo} disabled={isSubmitting}>
             Batalkan perubahan
           </Button>
         ) : null}

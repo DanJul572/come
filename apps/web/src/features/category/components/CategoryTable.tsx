@@ -49,10 +49,19 @@ export function CategoryTable() {
                     <TableCell className="text-right tabular-nums">{category.templateCount}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-2">
-                        {/* Becomes a link to the demo content editor once it exists (fitur 04, tahap 04b). */}
-                        <Button variant="outline" disabled title="Tersedia setelah editor konten selesai">
-                          Edit Demo
-                        </Button>
+                        {category.demoInvitationId ? (
+                          <Link
+                            href={`/admin/kategori/${category.code}/demo`}
+                            className={buttonClassName({ variant: "outline" })}
+                          >
+                            Edit Demo
+                          </Link>
+                        ) : (
+                          // Demos are created when the API starts; missing only if that failed.
+                          <Button variant="outline" disabled title="Undangan demo belum dibuat. Restart API.">
+                            Edit Demo
+                          </Button>
+                        )}
                         <Link
                           href={`/admin/kategori/${category.code}#pesan-wa`}
                           className={buttonClassName({ variant: "outline" })}

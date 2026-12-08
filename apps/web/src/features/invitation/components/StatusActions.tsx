@@ -11,14 +11,18 @@ import { ActivationDialog } from "./ActivationDialog";
 /** "Aktifkan" for DRAF/NONAKTIF, "Nonaktifkan" (with confirmation) for AKTIF/BERAKHIR (§4.3). */
 export function StatusActions({
   invitation,
+  hasUnsavedContent,
   onGoToTab,
 }: {
   invitation: InvitationDetail;
+  /** Activation checks the SAVED content, so unsaved edits would be ignored. */
+  hasUnsavedContent: boolean;
   onGoToTab: (tab: "konten" | "pengaturan") => void;
 }) {
   const activate = useActivateInvitation(invitation.id);
   const deactivate = useDeactivateInvitation(invitation.id);
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const [unsavedNotice, setUnsavedNotice] = useState(false);
   const live = invitation.status === "ACTIVE";
 
   return (
@@ -28,12 +32,36 @@ export function StatusActions({
           Nonaktifkan
         </Button>
       ) : (
-        <Button onClick={() => activate.mutate()} disabled={activate.isPending}>
+        <Button
+          onClick={() => (hasUnsavedContent ? setUnsavedNotice(true) : activate.mutate())}
+          disabled={activate.isPending}
+        >
           Aktifkan
         </Button>
       )}
 
       <ActivationDialog invitation={invitation} mutation={activate} onGoToTab={onGoToTab} />
+
+      <Dialog
+        open={unsavedNotice}
+        onClose={() => setUnsavedNotice(false)}
+        title="Simpan konten dulu"
+        description="Ada perubahan konten yang belum disimpan. Aktivasi memeriksa konten yang tersimpan, jadi simpan perubahan itu terlebih dahulu."
+      >
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setUnsavedNotice(false)}>
+            Tutup
+          </Button>
+          <Button
+            onClick={() => {
+              setUnsavedNotice(false);
+              onGoToTab("konten");
+            }}
+          >
+            Buka Konten
+          </Button>
+        </DialogFooter>
+      </Dialog>
 
       <Dialog
         open={confirmDeactivate}

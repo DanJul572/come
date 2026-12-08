@@ -2,7 +2,7 @@
 
 import { toWibDate } from "@come/shared";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
@@ -10,13 +10,15 @@ import { Alert } from "@/shared/ui/alert";
 import { buttonClassName } from "@/shared/ui/button";
 import { CopyButton } from "@/shared/ui/copy-button";
 import { LoadError } from "@/shared/ui/load-error";
+import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 import { useInvitation } from "../queries/useInvitation";
-import { ContentOverview } from "./ContentOverview";
 import { CustomerAccessPanel } from "./CustomerAccessPanel";
 import { DeleteInvitationCard } from "./DeleteInvitationCard";
 import { SettingsForm } from "./SettingsForm";
 import { StatusActions } from "./StatusActions";
 import { StatusBadge } from "./StatusBadge";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+import { ContentEditor } from "./editor/ContentEditor";
 
 const TABS = [
   { key: "konten", label: "Konten" },
@@ -32,6 +34,18 @@ type TabKey = (typeof TABS)[number]["key"];
 export function InvitationDetailView({ id }: { id: string }) {
   const invitation = useInvitation(id);
   const [tab, setTab] = useState<TabKey>("konten");
+  const [contentDirty, setContentDirty] = useState(false);
+  const [settingsDirty, setSettingsDirty] = useState(false);
+  const [fullCheckRequest, setFullCheckRequest] = useState(0);
+  const guard = useUnsavedChangesGuard(contentDirty || settingsDirty);
+  const { refetch } = invitation;
+  const reload = useCallback(async () => (await refetch()).data, [refetch]);
+
+  /** From the failed-activation dialog: open the tab, and mark what is missing in Konten. */
+  const fixActivationProblems = useCallback((target: "konten" | "pengaturan") => {
+    setTab(target);
+    if (target === "konten") setFullCheckRequest((count) => count + 1);
+  }, []);
 
   if (invitation.isPending) return <p className="text-sm text-muted-foreground">Memuat…</p>;
   if (isApiError(invitation.error, 404)) {
@@ -92,7 +106,11 @@ export function InvitationDetailView({ id }: { id: string }) {
               </a>
             ) : null}
             {data.publicUrl ? <CopyButton text={data.publicUrl} label="Salin Link Undangan" /> : null}
-            <StatusActions invitation={data} onGoToTab={setTab} />
+            <StatusActions
+              invitation={data}
+              hasUnsavedContent={contentDirty}
+              onGoToTab={fixActivationProblems}
+            />
           </div>
         </div>
 
@@ -127,23 +145,37 @@ export function InvitationDetailView({ id }: { id: string }) {
             )}
           >
             {item.label}
+            {(item.key === "konten" && contentDirty) || (item.key === "pengaturan" && settingsDirty) ? (
+              <span className="ml-1.5 text-amber-600" title="Ada perubahan yang belum disimpan">
+                ●<span className="sr-only"> (belum disimpan)</span>
+              </span>
+            ) : null}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === "konten" ? <ContentOverview invitation={data} /> : null}
-        {tab === "pengaturan" ? (
-          <div className="space-y-6">
-            <SettingsForm
-              invitation={data}
-              onReload={async () => (await invitation.refetch()).data}
-            />
-            <DeleteInvitationCard invitation={data} />
-          </div>
-        ) : null}
-        {tab === "akses" ? <CustomerAccessPanel invitation={data} /> : null}
+      {/* Konten and Pengaturan stay mounted while hidden, so switching tabs keeps unsaved edits. */}
+      <div role="tabpanel" id="panel-konten" aria-labelledby="tab-konten" hidden={tab !== "konten"}>
+        <ContentEditor
+          invitation={data}
+          fullCheckRequest={fullCheckRequest}
+          onDirtyChange={setContentDirty}
+          onReload={reload}
+        />
       </div>
+      <div role="tabpanel" id="panel-pengaturan" aria-labelledby="tab-pengaturan" hidden={tab !== "pengaturan"}>
+        <div className="space-y-6">
+          <SettingsForm invitation={data} onReload={reload} onDirtyChange={setSettingsDirty} />
+          <DeleteInvitationCard invitation={data} />
+        </div>
+      </div>
+      {tab === "akses" ? (
+        <div role="tabpanel" id="panel-akses" aria-labelledby="tab-akses">
+          <CustomerAccessPanel invitation={data} />
+        </div>
+      ) : null}
+
+      <UnsavedChangesDialog guard={guard} />
     </div>
   );
 }
