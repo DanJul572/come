@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Undangan tahap 04b: editor konten & editor demo (fitur 04)
+## `1b57357` — Undangan tahap 04b: editor konten & editor demo (fitur 04)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md)
 
