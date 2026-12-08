@@ -47,6 +47,8 @@ COPY --chown=node:node packages/shared packages/shared
 COPY --chown=node:node apps/api/package.json apps/api/prisma.config.ts apps/api/
 COPY --chown=node:node apps/api/prisma apps/api/prisma
 COPY --chown=node:node apps/web/package.json apps/web/next.config.ts apps/web/
+# Static files served by Next.js as they are, e.g. /templates/<slug>/thumbnail.jpg (fitur 03).
+COPY --chown=node:node apps/web/public apps/web/public
 RUN pnpm install --frozen-lockfile --prod && chown -R node:node /app
 
 COPY --from=build --chown=node:node /app/apps/api/dist apps/api/dist

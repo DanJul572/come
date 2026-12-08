@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { waMessageField } from "../whatsapp/variables";
-import { categories, createDefaultContent, getCategory, isCategoryCode, validateContent } from "./index";
+import { categories, createDefaultContent, getCategory, isCategoryCode, pernikahan, pickEnabledSections, validateContent } from "./index";
 
 /**
  * Contract checks that run for EVERY category in the registry, so a newly added
@@ -62,5 +62,16 @@ describe("createDefaultContent", () => {
     const content = createDefaultContent(category) as Record<string, { data: { items: unknown[] } }>;
     content["acara"]!.data.items.push({});
     expect(createDefaultContent(category)).not.toEqual(content);
+  });
+});
+
+describe("pickEnabledSections", () => {
+  it("keeps the data of enabled sections and leaves disabled sections out", () => {
+    const view = pickEnabledSections(pernikahan.demoContent);
+
+    expect(view.cover).toEqual(pernikahan.demoContent.cover.data);
+    expect(view.countdown).toEqual({});
+    expect("video" in view).toBe(false); // disabled in the demo content
+    expect("live_streaming" in view).toBe(false);
   });
 });

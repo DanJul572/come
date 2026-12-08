@@ -1,0 +1,277 @@
+import {
+  ACTIVATE_UNAVAILABLE_MESSAGE,
+  ACTIVATE_WITHOUT_PRICE_MESSAGE,
+  ZERO_PRICE_WHILE_ACTIVE_MESSAGE,
+  templates,
+  type TemplateMeta,
+} from "@come/shared";
+import request from "supertest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { FRONTEND_ORIGIN, TEST_ADMIN, createTestAdmin, resetDatabase } from "../../../test/helpers";
+import { createApp } from "../../app";
+import { closeDatabase, prisma } from "../../shared/lib/database";
+import { syncTemplates } from "./template.sync";
+
+async function loggedInAgent() {
+  await createTestAdmin();
+  const agent = request.agent(createApp());
+  await agent
+    .post("/api/auth/login")
+    .set("Origin", FRONTEND_ORIGIN)
+    .send({ email: TEST_ADMIN.email, password: TEST_ADMIN.password })
+    .expect(200);
+  return agent;
+}
+
+/** A throwaway template that exists only in this test (acceptance criterion §10, first item). */
+const dummyTemplate = {
+  ...templates[0]!,
+  slug: "dummy-uji",
+  name: "Dummy Uji",
+} satisfies TemplateMeta;
+
+function setTemplate(slug: string, data: { price?: number; isActive?: boolean; isAvailable?: boolean }) {
+  return prisma.template.update({ where: { slug }, data });
+}
+
+function putTemplate(agent: Awaited<ReturnType<typeof loggedInAgent>>, slug: string, body: unknown) {
+  return agent.put(`/api/admin/templates/${slug}`).set("Origin", FRONTEND_ORIGIN).send(body as object);
+}
+
+beforeEach(resetDatabase);
+afterAll(closeDatabase);
+
+describe("syncTemplates", () => {
+  it("creates every template in code with price 0, inactive and available", async () => {
+    const result = await syncTemplates();
+
+    expect(result.created).toEqual(templates.map((template) => template.slug));
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "elegan-01" } });
+    expect(row).toMatchObject({
+      categoryCode: "pernikahan",
+      name: "Elegan 01",
+      price: 0,
+      isActive: false,
+      isAvailable: true,
+    });
+  });
+
+  it("is idempotent and never overwrites price or active status", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+
+    const second = await syncTemplates();
+
+    expect(second).toEqual({ created: [], restored: [], removed: [], categoryMismatch: [] });
+    expect(await prisma.template.count()).toBe(templates.length);
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "elegan-01" } });
+    expect(row).toMatchObject({ price: 150_000, isActive: true });
+  });
+
+  it("adds a new template from code as inactive with price 0", async () => {
+    await syncTemplates();
+    const result = await syncTemplates([...templates, dummyTemplate]);
+
+    expect(result.created).toEqual(["dummy-uji"]);
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "dummy-uji" } });
+    expect(row).toMatchObject({ price: 0, isActive: false, isAvailable: true });
+  });
+
+  it("marks a template removed from code as unavailable and inactive, and keeps the row", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await setTemplate("dummy-uji", { price: 100_000, isActive: true });
+
+    const result = await syncTemplates();
+
+    expect(result.removed).toEqual(["dummy-uji"]);
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "dummy-uji" } });
+    expect(row).toMatchObject({ price: 100_000, isActive: false, isAvailable: false });
+    // Reported once: the next run does not touch it again.
+    expect((await syncTemplates()).removed).toEqual([]);
+  });
+
+  it("makes a template that comes back to code available again, still inactive", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await syncTemplates();
+
+    const result = await syncTemplates([...templates, dummyTemplate]);
+
+    expect(result.restored).toEqual(["dummy-uji"]);
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "dummy-uji" } });
+    expect(row).toMatchObject({ isActive: false, isAvailable: true });
+  });
+
+  it("takes the name from code but keeps the category of the database", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    const renamed = { ...dummyTemplate, name: "Dummy Baru", categoryCode: "khitanan" } as unknown as TemplateMeta;
+
+    const result = await syncTemplates([...templates, renamed]);
+
+    expect(result.categoryMismatch).toEqual(["dummy-uji"]);
+    const row = await prisma.template.findUniqueOrThrow({ where: { slug: "dummy-uji" } });
+    expect(row).toMatchObject({ name: "Dummy Baru", categoryCode: "pernikahan" });
+  });
+});
+
+describe("database constraints", () => {
+  it("rejects an active template with price 0 even when written directly", async () => {
+    await syncTemplates();
+    await expect(setTemplate("elegan-01", { isActive: true })).rejects.toThrow();
+  });
+
+  it("rejects an active template that is unavailable", async () => {
+    await syncTemplates();
+    await expect(setTemplate("elegan-01", { price: 1000, isActive: true, isAvailable: false })).rejects.toThrow();
+  });
+});
+
+describe("GET /api/admin/templates", () => {
+  it("requires a logged-in admin", async () => {
+    const res = await request(createApp()).get("/api/admin/templates").expect(401);
+    expect(res.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("lists the templates with category, price, status, demo link and thumbnail", async () => {
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await agent.get("/api/admin/templates").expect(200);
+
+    expect(res.body.data).toEqual([
+      {
+        slug: "elegan-01",
+        name: "Elegan 01",
+        categoryCode: "pernikahan",
+        categoryLabel: "Pernikahan",
+        price: 0,
+        isActive: false,
+        isAvailable: true,
+        usedCount: 0,
+        demoUrl: "http://localhost:3000/demo/elegan-01",
+        thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
+      },
+    ]);
+  });
+
+  it("lists templates removed from code last, without a thumbnail", async () => {
+    await syncTemplates([dummyTemplate, ...templates]);
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await agent.get("/api/admin/templates").expect(200);
+
+    expect(res.body.data.map((row: { slug: string }) => row.slug)).toEqual(["elegan-01", "dummy-uji"]);
+    expect(res.body.data[1]).toMatchObject({ isAvailable: false, isActive: false, thumbnailUrl: null });
+  });
+
+  it("filters by category and active status", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+    const agent = await loggedInAgent();
+
+    const slugs = async (query: string) =>
+      (await agent.get(`/api/admin/templates${query}`).expect(200)).body.data.map((row: { slug: string }) => row.slug);
+
+    expect(await slugs("?active=true")).toEqual(["elegan-01"]);
+    expect(await slugs("?active=false")).toEqual(["dummy-uji"]);
+    expect(await slugs("?category=pernikahan&active=true")).toEqual(["elegan-01"]);
+    expect(await slugs("?category=khitanan")).toEqual([]);
+  });
+
+  it("rejects an invalid active filter", async () => {
+    const agent = await loggedInAgent();
+    const res = await agent.get("/api/admin/templates?active=ya").expect(422);
+    expect(res.body.error.details).toEqual([{ path: "active", message: "active harus true atau false" }]);
+  });
+});
+
+describe("PUT /api/admin/templates/:slug", () => {
+  it("requires a logged-in admin", async () => {
+    await request(createApp())
+      .put("/api/admin/templates/elegan-01")
+      .set("Origin", FRONTEND_ORIGIN)
+      .send({ price: 150_000 })
+      .expect(401);
+  });
+
+  it("changes the price, then activates the template", async () => {
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const priced = await putTemplate(agent, "elegan-01", { price: 150_000 }).expect(200);
+    expect(priced.body.data).toMatchObject({ slug: "elegan-01", price: 150_000, isActive: false });
+
+    const activated = await putTemplate(agent, "elegan-01", { isActive: true }).expect(200);
+    expect(activated.body.data).toMatchObject({ price: 150_000, isActive: true });
+  });
+
+  it("sets price and active status in one request", async () => {
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "elegan-01", { price: 99_000, isActive: true }).expect(200);
+    expect(res.body.data).toMatchObject({ price: 99_000, isActive: true });
+  });
+
+  it("refuses to activate a template whose price is still 0", async () => {
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    for (const body of [{ isActive: true }, { isActive: true, price: 0 }]) {
+      const res = await putTemplate(agent, "elegan-01", body).expect(422);
+      expect(res.body.error.details).toEqual([{ path: "isActive", message: ACTIVATE_WITHOUT_PRICE_MESSAGE }]);
+    }
+    expect((await prisma.template.findUniqueOrThrow({ where: { slug: "elegan-01" } })).isActive).toBe(false);
+  });
+
+  it("refuses to set the price of an active template to 0", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "elegan-01", { price: 0 }).expect(422);
+
+    expect(res.body.error.details).toEqual([{ path: "price", message: ZERO_PRICE_WHILE_ACTIVE_MESSAGE }]);
+  });
+
+  it("allows price 0 together with deactivation", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "elegan-01", { price: 0, isActive: false }).expect(200);
+    expect(res.body.data).toMatchObject({ price: 0, isActive: false });
+  });
+
+  it("refuses to activate a template removed from code", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await setTemplate("dummy-uji", { price: 100_000 });
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "dummy-uji", { isActive: true }).expect(409);
+    expect(res.body.error).toEqual({ code: "CONFLICT", message: ACTIVATE_UNAVAILABLE_MESSAGE });
+  });
+
+  it.each([
+    ["an empty body", {}, [{ path: "", message: "Isi harga atau status aktif" }]],
+    ["a negative price", { price: -1 }, [{ path: "price", message: "Harga tidak boleh negatif" }]],
+    ["a decimal price", { price: 1000.5 }, [{ path: "price", message: "Harga harus bilangan bulat" }]],
+    ["a price as text", { price: "150000" }, [{ path: "price", message: "Harga harus berupa angka" }]],
+    ["a price that is too high", { price: 100_000_001 }, [{ path: "price", message: "Harga maksimal Rp100.000.000" }]],
+    ["isActive as text", { isActive: "true" }, [{ path: "isActive", message: "Status aktif harus true atau false" }]],
+  ])("rejects %s", async (_case, body, details) => {
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "elegan-01", body).expect(422);
+
+    expect(res.body.error.details).toEqual(details);
+  });
+
+  it("returns 404 for an unknown template", async () => {
+    const agent = await loggedInAgent();
+    const res = await putTemplate(agent, "tidak-ada", { price: 1000 }).expect(404);
+    expect(res.body.error).toEqual({ code: "NOT_FOUND", message: "Template tidak ditemukan" });
+  });
+});

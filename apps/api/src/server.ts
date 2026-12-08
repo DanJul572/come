@@ -1,5 +1,6 @@
 import { createApp } from "./app";
 import { syncCategories } from "./features/category";
+import { syncTemplates } from "./features/template";
 import { config } from "./shared/lib/config";
 import { closeDatabase } from "./shared/lib/database";
 import { logger, serializeError } from "./shared/lib/logger";
@@ -9,6 +10,7 @@ import { logger, serializeError } from "./shared/lib/logger";
 // admin pages would miss data they need.
 try {
   await syncCategories();
+  await syncTemplates();
 } catch (error) {
   logger.error("Startup sync failed", serializeError(error));
   await closeDatabase().catch(() => undefined);

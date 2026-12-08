@@ -5,10 +5,11 @@ export interface NavItem {
 
 /**
  * Sidebar menu (docs/features/13-dashboard-admin.md §6). Only pages that already exist
- * are listed; Undangan, Template and Musik are added together with their features.
+ * are listed; Undangan and Musik are added together with their features.
  */
 export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Ringkasan", href: "/admin" },
+  { label: "Template", href: "/admin/template" },
   { label: "Kategori", href: "/admin/kategori" },
   { label: "Akun", href: "/admin/akun" },
 ];

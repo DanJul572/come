@@ -51,3 +51,25 @@ model CategorySetting {
 
   @@map("category_settings")
 }
+
+/// Price and availability of a template. The template itself (slug, name, category,
+/// section order, design) is defined in code (@come/shared templates + apps/web/src/templates).
+/// The sync at API start creates a row (price 0, inactive) for every new template and
+/// marks templates removed from code as unavailable (and inactive). Rows are never deleted.
+/// CHECK constraints in the migration: price >= 0, active => price > 0, active => available.
+model Template {
+  slug         String   @id @db.VarChar(50)
+  categoryCode String   @map("category_code") @db.VarChar(50)
+  name         String   @db.VarChar(100)
+  /// Rupiah. Set by the admin; a template with price 0 cannot be active.
+  price        Int      @default(0)
+  /// Can be chosen for NEW invitations. Invitations that already use it are not affected.
+  isActive     Boolean  @default(false) @map("is_active")
+  /// false = the template is no longer in the code registry (it is then always inactive).
+  isAvailable  Boolean  @default(true) @map("is_available")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([categoryCode])
+  @@map("templates")
+}

@@ -11,9 +11,10 @@ Dokumen ini ditujukan untuk developer baru. Baca berurutan:
 
 | Folder | Versi terbaru | Isi |
 |---|---|---|
-| [00-fondasi](00-fondasi/) | [v1.2](00-fondasi/v1.2.md) | Monorepo, konfigurasi, infrastruktur API & web, Docker, layout admin |
-| [01-auth-admin](01-auth-admin/) | [v1.1](01-auth-admin/v1.1.md) | Login, logout, sesi, ganti password, CLI admin |
-| [02-kategori-section](02-kategori-section/) | [v1.0](02-kategori-section/v1.0.md) | Definisi kategori & section, validasi konten, pesan WA default |
+| [00-fondasi](00-fondasi/) | [v1.3](00-fondasi/v1.3.md) | Monorepo, konfigurasi, infrastruktur API & web, Docker, layout admin |
+| [01-auth-admin](01-auth-admin/) | [v1.2](01-auth-admin/v1.2.md) | Login, logout, sesi, ganti password, CLI admin |
+| [02-kategori-section](02-kategori-section/) | [v1.1](02-kategori-section/v1.1.md) | Definisi kategori & section, validasi konten, pesan WA default |
+| [03-template](03-template/) | [v1.0](03-template/v1.0.md) | Registry & harga template, renderer undangan (`_core`), template Elegan 01, halaman demo |
 
 ## Aturan Bahasa
 

@@ -1,0 +1,87 @@
+import {
+  ACTIVATE_UNAVAILABLE_MESSAGE,
+  ACTIVATE_WITHOUT_PRICE_MESSAGE,
+  ZERO_PRICE_WHILE_ACTIVE_MESSAGE,
+  categories,
+  getCategory,
+  getTemplateAssetUrl,
+  getTemplateDemoPath,
+  templates,
+  type ListTemplatesQuery,
+  type TemplateSummary,
+  type UpdateTemplateInput,
+} from "@come/shared";
+import { AppError } from "../../shared/errors/AppError";
+import { config } from "../../shared/lib/config";
+import { templateRepository, type TemplateRow } from "./template.repository";
+
+/**
+ * Templates themselves live in code (@come/shared + apps/web/src/templates); the
+ * database holds what the admin can change: price and active status (§5.8).
+ */
+
+function toSummary(row: TemplateRow): TemplateSummary {
+  return {
+    slug: row.slug,
+    name: row.name,
+    categoryCode: row.categoryCode,
+    categoryLabel: getCategory(row.categoryCode)?.label ?? row.categoryCode,
+    price: row.price,
+    isActive: row.isActive,
+    isAvailable: row.isAvailable,
+    usedCount: 0, // fitur 04: count invitations with this template_slug
+    // The public address of the web app (APP_URL), e.g. https://domain.com/demo/elegan-01.
+    demoUrl: new URL(getTemplateDemoPath(row.slug), config.appOrigin).toString(),
+    // The image files are removed together with the template's code.
+    thumbnailUrl: row.isAvailable ? getTemplateAssetUrl(row.slug, "thumbnail") : null,
+  };
+}
+
+/**
+ * Display order: categories in registry order, then templates in registry order;
+ * templates removed from code (not in the registry) last, by name.
+ */
+const categoryRank = new Map(categories.map((category, index) => [category.code, index]));
+const templateRank = new Map(templates.map((template, index) => [template.slug, index]));
+const UNRANKED = Number.MAX_SAFE_INTEGER;
+
+function compareRows(a: TemplateRow, b: TemplateRow): number {
+  const byCategory =
+    (categoryRank.get(a.categoryCode) ?? UNRANKED) - (categoryRank.get(b.categoryCode) ?? UNRANKED) ||
+    a.categoryCode.localeCompare(b.categoryCode);
+  if (byCategory !== 0) return byCategory;
+  return (templateRank.get(a.slug) ?? UNRANKED) - (templateRank.get(b.slug) ?? UNRANKED) || a.name.localeCompare(b.name);
+}
+
+/**
+ * Checks the rules of §5.8 on the values the row WILL have after the update, and
+ * reports the error on the field the admin just changed.
+ */
+function assertCanUpdate(row: TemplateRow, input: UpdateTemplateInput): void {
+  if (input.isActive === true && !row.isAvailable) {
+    throw AppError.conflict(ACTIVATE_UNAVAILABLE_MESSAGE);
+  }
+  const isActive = input.isActive ?? row.isActive;
+  const price = input.price ?? row.price;
+  if (isActive && price === 0) {
+    // Lowering the price of an active template vs. activating a template without a price.
+    throw input.price === 0 && input.isActive === undefined
+      ? AppError.invalidField("price", ZERO_PRICE_WHILE_ACTIVE_MESSAGE)
+      : AppError.invalidField("isActive", ACTIVATE_WITHOUT_PRICE_MESSAGE);
+  }
+}
+
+export const templateService = {
+  async list(query: ListTemplatesQuery): Promise<TemplateSummary[]> {
+    const rows = await templateRepository.findMany({ categoryCode: query.category, isActive: query.active });
+    return rows.sort(compareRows).map(toSummary);
+  },
+
+  /** Changes price and/or active status. Invitations that already use the template are not affected. */
+  async update(slug: string, input: UpdateTemplateInput): Promise<TemplateSummary> {
+    const row = await templateRepository.findBySlug(slug);
+    if (!row) throw AppError.notFound("Template tidak ditemukan");
+    assertCanUpdate(row, input);
+    return toSummary(await templateRepository.update(slug, input));
+  },
+};

@@ -13,3 +13,15 @@ const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
 export function formatDateTime(iso: string): string {
   return `${dateTimeFormat.format(new Date(iso))} WIB`;
 }
+
+const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
+
+/** 150000 → "150.000" (Indonesian thousands separator). */
+export function formatThousands(value: number): string {
+  return numberFormat.format(value);
+}
+
+/** 150000 → "Rp150.000". */
+export function formatRupiah(value: number): string {
+  return `Rp${formatThousands(value)}`;
+}

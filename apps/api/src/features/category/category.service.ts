@@ -1,6 +1,7 @@
 import {
   categories,
   getCategory,
+  getTemplatesOfCategory,
   type AnyCategoryDefinition,
   type CategoryDetail,
   type CategorySummary,
@@ -26,7 +27,8 @@ function toSummary(category: AnyCategoryDefinition): CategorySummary {
     code: category.code,
     label: category.label,
     sectionCount: category.sections.length,
-    templateCount: 0, // fitur 03: count rows of `templates` with this category_code
+    // Templates in the code registry, i.e. the available ones (inactive included).
+    templateCount: getTemplatesOfCategory(category.code).length,
     demoInvitationId: null, // fitur 04: id of the demo invitation created by the sync
   };
 }

@@ -2,6 +2,7 @@ import express, { Router, type Express } from "express";
 import helmet from "helmet";
 import { createAuthRouter, requireAdmin } from "./features/auth";
 import { createCategoryRouter } from "./features/category";
+import { createTemplateRouter } from "./features/template";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
 import { csrfGuard } from "./shared/middlewares/csrfGuard";
@@ -44,5 +45,6 @@ export function createApp(): Express {
 function createAdminRouter(): Router {
   const router = Router();
   router.use("/categories", createCategoryRouter());
+  router.use("/templates", createTemplateRouter());
   return router;
 }

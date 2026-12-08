@@ -99,6 +99,8 @@ interface ViewContext {
 }
 ```
 
+> **Catatan implementasi (v1.0, 8 Desember 2026):** gambar mini dan gambar preview link disimpan di `apps/web/public/templates/<slug>/` (`thumbnail.jpg`, `og-default.jpg`), bukan di `assets/`, karena URL `/templates/...` adalah file statis Next.js. Props section ditulis `SectionProps<"pernikahan", "cover">` (kategori ikut menjadi parameter), dan `content` hanya berisi section yang aktif. Detail: [`docs/teknis/03-template`](../teknis/03-template/v1.0.md#12-penyesuaian-dari-spesifikasi).
+
 ## 5. Aturan Bisnis
 1. Satu template hanya untuk **satu kategori**.
 2. Template **wajib** punya komponen untuk **semua** section kategorinya. TypeScript menolak build jika ada yang terlewat.
@@ -110,8 +112,8 @@ interface ViewContext {
 8. **Harga dan status aktif** disimpan di database dan diatur admin:
    - `isActive = false`: template tidak bisa dipilih untuk undangan baru, tetapi undangan yang sudah memakainya tetap tampil normal, dan link demo tetap bisa dibuka admin.
    - Template baru hasil sinkronisasi masuk dengan harga 0 dan nonaktif.
-   - Template tidak bisa diaktifkan jika harganya masih 0.
-9. Template yang dihapus dari kode ditandai `isAvailable = false`. Jika masih dipakai undangan, dashboard menampilkan peringatan.
+   - Template tidak bisa diaktifkan jika harganya masih 0, dan harga template yang aktif tidak bisa diubah menjadi 0.
+9. Template yang dihapus dari kode ditandai `isAvailable = false` dan otomatis dinonaktifkan. Jika masih dipakai undangan, dashboard menampilkan peringatan. Jika template itu dikembalikan ke kode, statusnya tersedia lagi tetapi tetap nonaktif sampai diaktifkan admin.
 
 ### Langkah membuat template baru (developer)
 1. Salin folder template yang sudah ada, misalnya `elegan-01` menjadi `rustic-01`.
@@ -128,7 +130,7 @@ Tabel `templates`. Lihat [02-model-data.md](../02-model-data.md#24-templates).
 | Method | Endpoint | Keterangan |
 |---|---|---|
 | GET | `/api/admin/templates?category=&active=` | daftar template: `{ slug, name, categoryCode, price, isActive, isAvailable, usedCount, demoUrl }` |
-| PUT | `/api/admin/templates/:slug` | `{ price, isActive }` |
+| PUT | `/api/admin/templates/:slug` | `{ price?, isActive? }`, minimal salah satu. Harga dalam rupiah, 0–100.000.000. |
 
 ## 8. Halaman / UI
 - **`/admin/template`**: tabel template yang dikelompokkan per kategori. Setiap baris berisi gambar mini, nama, harga (bisa diedit langsung), toggle aktif, jumlah undangan yang memakai, tombol **"Salin Link Demo"**, dan tombol **"Buka Demo"**.
@@ -157,4 +159,4 @@ apps/web/src/templates/   (lihat §4)
 - [ ] CSS satu template tidak memengaruhi template lain atau dashboard.
 
 ## 11. Pertanyaan Terbuka
-- Apakah link demo template **nonaktif** boleh dibuka publik (misalnya untuk template yang sedang dicoba)? Draf ini: boleh dibuka siapa saja yang punya link.
+- ~~Apakah link demo template **nonaktif** boleh dibuka publik (misalnya untuk template yang sedang dicoba)?~~ Diputuskan saat implementasi: boleh dibuka siapa saja yang punya link. Template yang tidak ada di kode menghasilkan 404.

@@ -30,6 +30,8 @@ export function isCategoryCode(code: string): code is CategoryCode {
 export { defineCategory, defineSection } from "./define";
 export { REQUIRED_MESSAGE, getYoutubeVideoId, imageSchema, isGoogleMapsUrl } from "./fields";
 export { createDefaultContent, validateContent } from "./validate";
+export { pickEnabledSections } from "./view";
+export type { ViewContentOf } from "./view";
 export type { ContentValidationResult } from "./validate";
 export * from "./pernikahan";
 export type * from "./types";

@@ -97,7 +97,7 @@ describe("GET /api/admin/categories", () => {
     const res = await agent.get("/api/admin/categories").expect(200);
 
     expect(res.body.data).toEqual([
-      { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: 0, demoInvitationId: null },
+      { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: 1, demoInvitationId: null },
     ]);
   });
 });

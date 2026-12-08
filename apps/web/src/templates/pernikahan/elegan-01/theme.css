@@ -1,0 +1,165 @@
+/*
+ * Elegan 01: ivory, champagne gold, Cormorant Garamond + Great Vibes.
+ * EVERY selector starts with .tpl-elegan-01 (rule §5.6): Next.js keeps a stylesheet
+ * loaded after navigating away, so an unscoped rule would leak into other templates
+ * and the dashboard. Keyframe names are global too, hence the prefix.
+ */
+
+.tpl-elegan-01 {
+  --tpl-outer: #e7dfd1;
+  --tpl-bg: #fbf8f2;
+  --tpl-surface: #f3ece0;
+  --tpl-gold: #a8834d;
+  --tpl-gold-soft: #d9c6a3;
+  --tpl-text: #3d3631;
+  --tpl-muted: #7b7066;
+
+  min-height: 100dvh;
+  background: var(--tpl-outer);
+  color: var(--tpl-text);
+  font-family: var(--tpl-elegan-01-serif), Georgia, "Times New Roman", serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+.tpl-elegan-01 .tpl-page {
+  position: relative;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow-x: hidden;
+  background: var(--tpl-bg);
+  box-shadow: 0 0 40px rgb(61 54 49 / 0.12);
+}
+
+.tpl-elegan-01 .tpl-script {
+  font-family: var(--tpl-elegan-01-script), "Brush Script MT", cursive;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--tpl-gold);
+}
+
+.tpl-elegan-01 .tpl-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tpl-muted);
+}
+
+.tpl-elegan-01 .tpl-section {
+  position: relative;
+  padding: 4.5rem 1.75rem;
+  text-align: center;
+}
+
+.tpl-elegan-01 .tpl-section--tinted {
+  background: var(--tpl-surface);
+}
+
+.tpl-elegan-01 .tpl-card {
+  border: 1px solid var(--tpl-gold-soft);
+  border-radius: 1.25rem;
+  background: var(--tpl-bg);
+  padding: 1.75rem 1.25rem;
+}
+
+.tpl-elegan-01 .tpl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--tpl-gold);
+  border-radius: 999px;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--tpl-gold);
+  background: transparent;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  cursor: pointer;
+}
+
+.tpl-elegan-01 .tpl-button:hover,
+.tpl-elegan-01 .tpl-button--solid {
+  background: var(--tpl-gold);
+  color: #fff;
+}
+
+.tpl-elegan-01 .tpl-button--solid:hover {
+  background: #8f6e3d;
+}
+
+.tpl-elegan-01 .tpl-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tpl-elegan-01 .tpl-button:focus-visible,
+.tpl-elegan-01 .tpl-input:focus-visible {
+  outline: 2px solid var(--tpl-gold);
+  outline-offset: 2px;
+}
+
+.tpl-elegan-01 .tpl-input {
+  width: 100%;
+  border: 1px solid var(--tpl-gold-soft);
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--tpl-text);
+}
+
+.tpl-elegan-01 .tpl-input[readonly] {
+  background: var(--tpl-surface);
+}
+
+.tpl-elegan-01 .tpl-error {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #a1392b;
+}
+
+/* Arch-shaped photo frame used for the couple. */
+.tpl-elegan-01 .tpl-arch {
+  border-radius: 999px 999px 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--tpl-gold-soft);
+  padding: 0.375rem;
+  background: var(--tpl-bg);
+}
+
+.tpl-elegan-01 .tpl-arch > * {
+  border-radius: 999px 999px 0.75rem 0.75rem;
+}
+
+.tpl-elegan-01 .tpl-music {
+  background: var(--tpl-gold);
+  color: #fff;
+}
+
+.tpl-elegan-01 .tpl-rise {
+  animation: tpl-elegan-01-rise 1.2s ease-out both;
+}
+
+@keyframes tpl-elegan-01-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-elegan-01 .tpl-rise {
+    animation: none;
+  }
+}

@@ -1,0 +1,85 @@
+import type { CategoryCode } from "../categories";
+import type { TemplateMeta } from "./types";
+
+/**
+ * Identity function that only exists for typing: it keeps the literal slug and category,
+ * and makes TypeScript reject a section key that does not belong to that category.
+ */
+function defineTemplate<const S extends string, const C extends CategoryCode>(
+  template: TemplateMeta<C> & { slug: S },
+): TemplateMeta<C> & { slug: S } {
+  return template;
+}
+
+/**
+ * Registry of every template (docs/features/03-template.md §4.1). To add one, see the
+ * steps in §5 "Langkah membuat template baru". The API creates its `templates` row
+ * (price 0, inactive) on the next start; the web app needs a matching loader in
+ * apps/web/src/templates/_core/registry.ts, which TypeScript enforces.
+ */
+const templateList = [
+  defineTemplate({
+    slug: "elegan-01",
+    name: "Elegan 01",
+    categoryCode: "pernikahan",
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "countdown",
+      "acara",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
+] as const;
+
+export type Template = (typeof templateList)[number];
+export type TemplateSlug = Template["slug"];
+/** The category of one template, e.g. TemplateCategoryOf<"elegan-01"> = "pernikahan". */
+export type TemplateCategoryOf<S extends TemplateSlug> = Extract<Template, { slug: S }>["categoryCode"];
+
+/** All templates, in display order. */
+export const templates: readonly TemplateMeta[] = templateList;
+
+const templatesBySlug = new Map<string, TemplateMeta>(templates.map((template) => [template.slug, template]));
+
+/** The template with this slug, or undefined (slugs come from URLs and the database). */
+export function getTemplateMeta(slug: string): TemplateMeta | undefined {
+  return templatesBySlug.get(slug);
+}
+
+export function isTemplateSlug(slug: string): slug is TemplateSlug {
+  return templatesBySlug.has(slug);
+}
+
+/** Templates of one category, in registry order. */
+export function getTemplatesOfCategory(categoryCode: string): TemplateMeta[] {
+  return templates.filter((template) => template.categoryCode === categoryCode);
+}
+
+/**
+ * Static files of a template are served by Next.js from apps/web/public/templates/<slug>/
+ * under fixed names, so the API and the admin page can build their URLs from the slug
+ * alone (apps/web/src/templates/_core/registry.test.ts checks that the files exist).
+ */
+export const TEMPLATE_ASSET_FILES = {
+  /** Picture of the cover for the admin list, 3:4 (600×800). */
+  thumbnail: "thumbnail.jpg",
+  /** Link preview image when the invitation has no cover photo, 1200×630 JPEG. */
+  ogDefault: "og-default.jpg",
+} as const;
+
+export function getTemplateAssetUrl(slug: string, asset: keyof typeof TEMPLATE_ASSET_FILES): string {
+  return `/templates/${slug}/${TEMPLATE_ASSET_FILES[asset]}`;
+}
+
+/** Path of the demo page of a template (fitur 07). Prefix it with the app's origin for a full link. */
+export function getTemplateDemoPath(slug: string): string {
+  return `/demo/${slug}`;
+}

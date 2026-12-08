@@ -5,7 +5,7 @@ export interface CategorySummary {
   code: string;
   label: string;
   sectionCount: number;
-  /** Templates of this category. Always 0 until fitur 03 (templates) exists. */
+  /** Templates of this category in the code registry (inactive ones included). */
   templateCount: number;
   /** The category's demo invitation. Always null until fitur 04 (invitations) exists. */
   demoInvitationId: string | null;
