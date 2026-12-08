@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Media tahap 05a: upload, pemrosesan, rujukan konten, pembersihan (fitur 05)
+## `d541e7f` — Media tahap 05a: upload, pemrosesan, rujukan konten, pembersihan (fitur 05)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) · **Keputusan:** [`00-kuesioner-fitur-05.md`](00-kuesioner-fitur-05.md)
 
