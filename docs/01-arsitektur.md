@@ -33,7 +33,7 @@
 - **Satu domain** untuk semuanya. Frontend memanggil `/api/...` dari browser tanpa masalah CORS, dan cookie session berlaku di domain yang sama.
 - **Halaman publik undangan dirender di server** (SSR) agar meta tag Open Graph (judul, deskripsi, gambar) muncul saat link dikirim di WhatsApp.
 - **Tanpa cache halaman undangan.** Admin menyimpan, lalu refresh langsung menampilkan data terbaru.
-- **Gambar dilayani langsung oleh Nginx** dari folder `uploads`, tidak lewat Express.
+- **Gambar dilayani langsung oleh Nginx** dari folder `uploads`, tidak lewat Express. Sampai Nginx dibuat, Express menyajikan `/uploads` (env `SERVE_UPLOADS`) dan Next.js meneruskan `/uploads/*` ke API, sama seperti `/api/*` ([fitur 05](features/05-media.md) aturan 10).
 
 ## 3. Struktur Monorepo
 
@@ -204,14 +204,14 @@ apps/web/src/
 | Session admin | Cookie `httpOnly`, `secure`, `sameSite=lax`, berlaku 7 hari |
 | Session portal | Cookie terpisah per undangan, berlaku 30 hari, batal otomatis saat PIN dibuat ulang |
 | CSRF | Endpoint yang mengubah data hanya menerima `application/json` (kecuali upload) dan memeriksa header `Origin` |
-| Rate limit | Login admin, PIN portal, kirim RSVP, upload |
+| Rate limit | Login admin, PIN portal, kirim RSVP, upload (60 per menit per admin) |
 | Input teks | Semua teks dari admin/customer/tamu dirender sebagai teks biasa, tidak sebagai HTML |
-| Gambar | Data EXIF (termasuk lokasi GPS) dihapus saat kompres |
+| Gambar | Tipe dicek dari isi file; maksimal 5 MB dan 50 megapiksel; data EXIF (termasuk lokasi GPS) dihapus saat kompres; nama file UUID acak |
 | Token | Token preview, token portal, dan kode tamu dibuat dengan generator acak yang aman (crypto) |
 
 ## 6. Deployment
 
-> **Kondisi saat ini:** `docker-compose.yml` menjalankan 3 container dari 1 image aplikasi: `web` (dibuka di port 3000, meneruskan `/api/*` ke `api`), `api`, dan `postgres`. Nginx + SSL dan backup otomatis di bawah ini belum dibuat. File: `Dockerfile`, `docker-compose.yml`.
+> **Kondisi saat ini:** `docker-compose.yml` menjalankan 3 container dari 1 image aplikasi: `web` (dibuka di port 3000, meneruskan `/api/*` dan `/uploads/*` ke `api`), `api` (menyimpan dan menyajikan gambar di volume `uploads`), dan `postgres`. Nginx + SSL dan backup otomatis di bawah ini belum dibuat. File: `Dockerfile`, `docker-compose.yml`.
 
 ```yaml
 # docker-compose.yml (gambaran)
@@ -225,11 +225,14 @@ volumes:
   uploads:   # dipakai bersama oleh api (tulis) & nginx (baca)
 ```
 
+- **Nginx (nanti):** `location /uploads/` membaca volume `uploads` dengan header cache panjang, `client_max_body_size 6m` (upload maksimal 5 MB + data form), lalu API dijalankan dengan `SERVE_UPLOADS=false`.
 - **Backup:** `pg_dump` harian lewat cron di VPS, simpan 14 hari terakhir. Folder `uploads` juga ikut di-backup.
-- **Variabel lingkungan:** `DATABASE_URL`, `SESSION_SECRET`, `APP_KEY` (enkripsi PIN), `APP_URL`, `UPLOAD_DIR`, `TZ=Asia/Jakarta`.
+- **Variabel lingkungan:** `DATABASE_URL`, `SESSION_SECRET`, `APP_KEY` (enkripsi PIN), `APP_URL`, `UPLOAD_DIR` (folder gambar, wajib bisa ditulis), `SERVE_UPLOADS` (Express menyajikan `/uploads`, default `true`), `TZ=Asia/Jakarta`.
 
 ## 7. Saat Aplikasi API Dijalankan
 
 1. Menjalankan migrasi database.
 2. **Sinkronisasi template:** membaca `packages/shared/templates/registry.ts`, lalu membuat baris baru di tabel `templates` untuk template yang belum ada (harga 0, nonaktif). Template yang tidak lagi ada di registry ditandai `isAvailable = false`.
 3. **Sinkronisasi kategori:** untuk setiap kategori di registry, membuat baris `category_settings` (pesan WA default) dan **undangan demo** jika belum ada.
+4. **Folder upload:** memastikan `UPLOAD_DIR` ada dan bisa ditulis; jika tidak, API berhenti dengan pesan jelas.
+5. **Pembersihan media yatim:** dijadwalkan 5 menit setelah start, lalu setiap 24 jam ([fitur 05](features/05-media.md) aturan 15).

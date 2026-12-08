@@ -30,6 +30,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../shared/errors/AppError";
 import { config } from "../../shared/lib/config";
 import { decryptPin, encryptPin, generatePin, generateToken } from "../../shared/lib/crypto";
+import { mediaService } from "../media";
 import { invitationRepository, isUniqueViolation, type InvitationRow } from "./invitation.repository";
 
 /**
@@ -291,7 +292,8 @@ export const invitationService = {
       throw new AppError(422, "VALIDATION_ERROR", message, contentIssuesToDetails(result.issues));
     }
 
-    const content = result.content as InvitationContent;
+    // Fitur 05 rule 12: images must be this invitation's media; urls come from the database.
+    const content = await mediaService.resolveContentImages(id, result.content as InvitationContent);
     const saved = await invitationRepository.updateIfUnchanged(id, row.updatedAt, {
       content: toJson(content),
       ...derivedFields(category, content),
@@ -400,14 +402,19 @@ export const invitationService = {
     return toDetail(await requireInvitation(id));
   },
 
-  /** Rules 21–22. Guests, RSVPs, payments and media are removed by their features (cascade). */
+  /**
+   * Rules 21–22. Guests, RSVPs, payments and media rows go with it (cascade); the image
+   * files are deleted afterwards (fitur 05 rule 17), so a failure there never blocks it.
+   */
   async delete(id: string, input: DeleteInvitationInput): Promise<void> {
     const row = await requireInvitation(id);
     if (row.isDemo) throw AppError.conflict("Undangan demo tidak bisa dihapus");
     if (row.status === "ACTIVE") throw AppError.conflict(DELETE_ONLY_DRAFT_OR_INACTIVE_MESSAGE);
     if (input.confirmSlug !== row.slug) throw AppError.invalidField("confirmSlug", DELETE_CONFIRM_MISMATCH_MESSAGE);
+    const files = await mediaService.filesOfInvitation(id);
     const deleted = await invitationRepository.deleteIfStatus(id, ["DRAFT", "INACTIVE"]);
     if (!deleted) throw AppError.conflict(DELETE_ONLY_DRAFT_OR_INACTIVE_MESSAGE);
+    await mediaService.deleteFiles(files, { invitationId: id });
   },
 
   /** Rule 4: checked while the admin types. A format problem is an answer, not an error. */

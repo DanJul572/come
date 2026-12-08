@@ -1,3 +1,4 @@
+import path from "node:path";
 import { z } from "zod";
 
 /**
@@ -25,6 +26,13 @@ const envSchema = z.object({
    */
   // "COOKIE_SECURE=" (empty, as in .env.example) means "not set".
   COOKIE_SECURE: z.preprocess((value) => (value === "" ? undefined : value), z.enum(["true", "false"]).optional()),
+  /**
+   * Folder of uploaded images (docs/features/05-media.md). Relative paths are resolved
+   * from the working directory. Checked to be writable at startup (media.storage.ts).
+   */
+  UPLOAD_DIR: z.string().min(1, { error: "UPLOAD_DIR wajib diisi" }),
+  /** Express serves /uploads until Nginx does (rule 10). Set "false" once Nginx serves it. */
+  SERVE_UPLOADS: z.enum(["true", "false"]).default("true"),
 });
 
 function loadConfig() {
@@ -40,6 +48,8 @@ function loadConfig() {
     cookieSecure: env.COOKIE_SECURE === undefined ? env.NODE_ENV === "production" : env.COOKIE_SECURE === "true",
     /** Only scheme + host + port, the same shape as the browser's Origin header. */
     appOrigin: new URL(env.APP_URL).origin,
+    uploadDir: path.resolve(env.UPLOAD_DIR),
+    serveUploads: env.SERVE_UPLOADS === "true",
   };
 }
 

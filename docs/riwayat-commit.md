@@ -6,6 +6,27 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Media tahap 05a: upload, pemrosesan, rujukan konten, pembersihan (fitur 05)
+
+**Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) · **Keputusan:** [`00-kuesioner-fitur-05.md`](00-kuesioner-fitur-05.md)
+
+**Garis besar**
+- **Dokumen:** spesifikasi 05 v2 (aturan 1–17), tabel `media` di model data, arsitektur (penyajian `/uploads` sebelum Nginx, env baru, langkah start API), catatan di fitur 04, 07, 12, README.
+- **Shared** (`packages/shared/src/media/`): batas & pesan upload (5 MB, 50 MP, 1600 px, OG 1200×630, galeri 10, 60/menit), `collectImages`/`collectMediaIds`/`rewriteImageUrls` yang menelusuri konten secara generik, tipe `MediaUpload`.
+- **Database:** tabel `media` (`invitation_id` wajib & hapus berantai, `og_path` boleh null, `created_at`); migrasi `20261208150121_media`.
+- **API** (`apps/api/src/features/media/`): `POST /api/admin/media` (multer di memori, rate limit per admin, tipe dicek dari isi file, sharp: putar sesuai EXIF, buang EXIF, WebP ≤ 1600 px, versi OG hanya jika `og=true`), file ditulis ke nama sementara lalu di-rename di `UPLOAD_DIR/YYYY/MM/<uuid v4>.webp`. Express menyajikan `/uploads` dengan cache 1 tahun (env `SERVE_UPLOADS`), Next.js meneruskan `/uploads/*` ke API.
+- **Undangan:** simpan konten menolak `mediaId` yang bukan milik undangan itu (error per field) dan menulis ulang `url` dari database; hapus undangan menghapus file gambarnya setelah transaksi.
+- **Pembersihan:** `cleanupOrphanMedia()` menghapus media tak dirujuk dan file tanpa baris yang berumur > 24 jam; dijadwalkan 5 menit setelah start lalu tiap 24 jam, plus skrip `media:cleanup`.
+- **Konfigurasi:** env `UPLOAD_DIR` (dicek bisa ditulis saat start) dan `SERVE_UPLOADS`; volume Docker `uploads` di `/app/uploads` (milik user `node`).
+
+**Masih terbuka**
+- Komponen `ImageField`/`ImageListField` dan penggantian placeholder di form (tahap 05b); sampai itu, galeri masih harus dinonaktifkan agar undangan bisa diaktifkan.
+- Nginx belum ada: saat dibuat, sajikan volume `uploads` di `/uploads`, set `client_max_body_size 6m`, lalu `SERVE_UPLOADS=false`.
+- Bukti bayar belum dihitung sebagai rujukan oleh pembersihan (ditambahkan di fitur 12).
+- Rate limit upload di memori (sama seperti login): tidak cocok untuk banyak proses API.
+
+---
+
 ## `1b57357` — Undangan tahap 04b: editor konten & editor demo (fitur 04)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md)

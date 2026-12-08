@@ -3,6 +3,7 @@ import helmet from "helmet";
 import { createAuthRouter, requireAdmin } from "./features/auth";
 import { createCategoryRouter } from "./features/category";
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
+import { createMediaRouter } from "./features/media";
 import { createTemplateRouter } from "./features/template";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
@@ -23,6 +24,19 @@ export function createApp(): Express {
   app.use(helmet()); // safe default security headers (and removes X-Powered-By)
   app.use(csrfGuard(config.appOrigin)); // before body parsing: reject early, parse less
   app.use(express.json({ limit: "100kb" })); // JSON bodies only; big uploads use multipart (fitur 05)
+
+  // Uploaded images, until Nginx serves them (docs/features/05-media.md rule 10). File
+  // names are unique, so they can be cached forever. Dot-files (unfinished uploads) are
+  // never served; an unknown file is a plain 404, not the JSON API error.
+  if (config.serveUploads) {
+    app.use(
+      "/uploads",
+      express.static(config.uploadDir, { immutable: true, maxAge: "365d", index: false, dotfiles: "ignore" }),
+      (_req: express.Request, res: express.Response) => {
+        res.status(404).end();
+      },
+    );
+  }
 
   app.get("/api/health", (_req, res) => {
     res.json({ data: { status: "ok" } });
@@ -47,5 +61,6 @@ function createAdminRouter(): Router {
   router.use("/categories", createCategoryDemoRouter(), createCategoryRouter());
   router.use("/templates", createTemplateRouter());
   router.use("/invitations", createInvitationRouter());
+  router.use("/media", createMediaRouter());
   return router;
 }

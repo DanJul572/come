@@ -73,7 +73,7 @@ Request /<slug>?g=k7x2p9
 4. Meta tag Open Graph:
    - `og:title` = `getTitle()` dengan awalan dari kategori, contoh "The Wedding of Budi & Ani"
    - `og:description` = `getOgDescription()`
-   - `og:image` = URL absolut versi JPEG 1200×630 dari `getOgImage()`; jika kosong, gambar default template
+   - `og:image` = URL absolut versi JPEG 1200×630 dari `getOgImage()`: API publik mencari `og_path` di tabel `media` berdasarkan `mediaId` foto cover ([05](05-media.md) aturan 6); jika foto cover kosong atau tidak punya versi OG, gambar default template
    - Meta tag ini **tidak** memuat nama tamu, agar preview link sama untuk semua tamu.
 5. Halaman publik memasang `noindex, nofollow`, karena undangan bersifat pribadi.
 6. Tanggal ditampilkan dalam format Indonesia, contoh "Sabtu, 12 Desember 2026".

@@ -24,6 +24,12 @@ docker compose exec api node dist/scripts/admin-create.js
 # buka http://localhost:3000/admin
 ```
 
+Gambar yang diunggah disimpan di volume Docker `uploads` (development: `apps/api/uploads`). Ikutkan volume ini saat backup. Media yatim dibersihkan otomatis setiap 24 jam; untuk menjalankannya sekarang:
+
+```bash
+docker compose exec api node dist/scripts/media-cleanup.js   # development: pnpm --filter @come/api media:cleanup
+```
+
 ## Dokumentasi
 
 - Kebutuhan bisnis: [`docs/00-overview.md`](docs/00-overview.md)

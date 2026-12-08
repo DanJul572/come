@@ -1,0 +1,110 @@
+import { randomUUID } from "node:crypto";
+import {
+  MEDIA_NOT_FOUND_MESSAGE,
+  collectImages,
+  rewriteImageUrls,
+  type ApiErrorDetail,
+  type MediaUpload,
+} from "@come/shared";
+import { AppError } from "../../shared/errors/AppError";
+import { logger } from "../../shared/lib/logger";
+import { processImage } from "./media.image";
+import { filePathsOf, isMissingInvitation, mediaRepository } from "./media.repository";
+import { deleteUploads, monthFolder, uploadUrl, writeUpload } from "./media.storage";
+
+/** Business rules of uploaded images: docs/features/05-media.md §5. */
+
+export interface UploadInput {
+  file: Buffer;
+  invitationId: string;
+  og: boolean;
+  adminId: string;
+}
+
+function invitationNotFound(): AppError {
+  return AppError.notFound("Undangan tidak ditemukan");
+}
+
+export const mediaService = {
+  /** §4: process with sharp, write the files, then insert the row (rules 1–8). */
+  async upload(input: UploadInput): Promise<MediaUpload> {
+    // Checked first: no point in processing an image for an invitation that does not exist.
+    if (!(await mediaRepository.invitationExists(input.invitationId))) throw invitationNotFound();
+
+    const image = await processImage(input.file, { og: input.og });
+
+    // A random v4 UUID (not the time-ordered v7 of other tables): it is also the file
+    // name, and the URL must not be guessable (rule 11).
+    const id = randomUUID();
+    const folder = monthFolder(new Date());
+    const path = `${folder}/${id}.webp`;
+    const ogPath = image.og ? `${folder}/${id}-og.jpg` : null;
+
+    const written: string[] = [];
+    try {
+      await writeUpload(path, image.webp);
+      written.push(path);
+      if (ogPath && image.og) {
+        await writeUpload(ogPath, image.og);
+        written.push(ogPath);
+      }
+      await mediaRepository.create({
+        id,
+        invitationId: input.invitationId,
+        path,
+        ogPath,
+        width: image.width,
+        height: image.height,
+        sizeBytes: image.webp.length,
+        uploadedById: input.adminId,
+      });
+    } catch (error) {
+      // Rule 8: no row → no files.
+      await deleteUploads(written);
+      if (isMissingInvitation(error)) throw invitationNotFound(); // deleted in the meantime
+      throw error;
+    }
+
+    return {
+      id,
+      url: uploadUrl(path),
+      ogUrl: ogPath ? uploadUrl(ogPath) : null,
+      width: image.width,
+      height: image.height,
+    };
+  },
+
+  /**
+   * Rule 12, called when content is saved (after it passed validation): every image must
+   * be a media row of THIS invitation. Returns the content with each url rewritten from
+   * the database, so a stored url always matches its mediaId.
+   */
+  async resolveContentImages<T>(invitationId: string, content: T): Promise<T> {
+    const images = collectImages(content);
+    if (images.length === 0) return content;
+
+    const rows = await mediaRepository.findByIds([...new Set(images.map(({ image }) => image.mediaId))]);
+    const own = new Map(rows.filter((row) => row.invitationId === invitationId).map((row) => [row.id, row]));
+
+    const details: ApiErrorDetail[] = images
+      .filter(({ image }) => !own.has(image.mediaId))
+      .map(({ path, section }) => ({ path, section, message: MEDIA_NOT_FOUND_MESSAGE }));
+    if (details.length > 0) throw new AppError(422, "VALIDATION_ERROR", "Konten tidak valid", details);
+
+    return rewriteImageUrls(content, (mediaId) => uploadUrl(own.get(mediaId)!.path));
+  },
+
+  /** Read BEFORE an invitation is deleted: its rows are gone afterwards (cascade). */
+  async filesOfInvitation(invitationId: string): Promise<string[]> {
+    return filePathsOf(await mediaRepository.findByInvitation(invitationId));
+  },
+
+  /**
+   * Rule 17: after the invitation is deleted. A file that cannot be deleted is only
+   * logged; the daily cleanup removes it later (files without a row).
+   */
+  async deleteFiles(paths: string[], context: Record<string, unknown> = {}): Promise<void> {
+    const { failed } = await deleteUploads(paths);
+    if (failed.length > 0) logger.warn("Some media files could not be deleted", { ...context, failed });
+  },
+};

@@ -26,6 +26,7 @@ model Admin {
   categorySettings   CategorySetting[]
   createdInvitations Invitation[]      @relation("InvitationCreatedBy")
   updatedInvitations Invitation[]      @relation("InvitationUpdatedBy")
+  uploadedMedia      Media[]
 
   @@map("admins")
 }
@@ -137,6 +138,8 @@ model Invitation {
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   /// Also the version for optimistic locking of content/settings saves (rule 26).
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Back-relation (no column).
+  media              Media[]
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -144,4 +147,28 @@ model Invitation {
   @@index([status, endsAt])
   @@index([createdAt])
   @@map("invitations")
+}
+
+/// An uploaded image (docs/02-model-data.md §2.6, docs/features/05-media.md).
+/// Never updated after insert, so there is no updated_at. The files live in UPLOAD_DIR;
+/// deleting a row does NOT delete its files (the media service does that).
+model Media {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  invitationId String     @map("invitation_id") @db.Uuid
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  /// Relative to UPLOAD_DIR, e.g. 2026/12/<id>.webp. Public URL = /uploads/<path>.
+  path         String     @db.VarChar(100)
+  /// JPEG 1200×630 for link previews; only for the cover photo (rule 6).
+  ogPath       String?    @map("og_path") @db.VarChar(100)
+  width        Int
+  height       Int
+  sizeBytes    Int        @map("size_bytes")
+  uploadedById String?    @map("uploaded_by") @db.Uuid
+  uploadedBy   Admin?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  /// Orphan cleanup only removes media older than 24 hours (rule 15).
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([invitationId])
+  @@index([createdAt])
+  @@map("media")
 }

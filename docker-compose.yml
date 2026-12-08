@@ -47,6 +47,12 @@ services:
       TRUST_PROXY: 1
       # false = cookie also over plain http. Set true once HTTPS (Nginx + SSL) is in front.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Uploaded images (fitur 05), on the "uploads" volume. Express serves them at /uploads
+      # until Nginx does; then set SERVE_UPLOADS=false.
+      UPLOAD_DIR: /app/uploads
+      SERVE_UPLOADS: ${SERVE_UPLOADS:-true}
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,3 +81,4 @@ services:
 
 volumes:
   pgdata:
+  uploads: # uploaded images; back it up together with the database

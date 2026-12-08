@@ -10,6 +10,7 @@ export default defineConfig({
     server: "src/server.ts",
     "scripts/admin-create": "src/scripts/admin-create.ts",
     "scripts/admin-deactivate": "src/scripts/admin-deactivate.ts",
+    "scripts/media-cleanup": "src/scripts/media-cleanup.ts",
   },
   format: ["esm"],
   platform: "node",

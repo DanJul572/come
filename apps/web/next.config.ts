@@ -12,9 +12,15 @@ const nextConfig: NextConfig = {
    * API on port 4000. Browser and API therefore look like ONE origin, exactly like in
    * production where Nginx routes /api/* to the API before requests reach Next.js
    * (docs/01-arsitektur.md §2). Same origin = no CORS setup, and the session cookie just works.
+   *
+   * /uploads/* (uploaded images) is served by the API until Nginx does it
+   * (docs/features/05-media.md rule 10). The URLs stay the same once Nginx takes over.
    */
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiInternalUrl}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${apiInternalUrl}/api/:path*` },
+      { source: "/uploads/:path*", destination: `${apiInternalUrl}/uploads/:path*` },
+    ];
   },
 };
 

@@ -28,7 +28,7 @@ Detail undangan → tab "Pembayaran" → "Catat Pembayaran"
 3. `paid_at`: tanggal, tidak boleh di masa depan.
 4. `method`: `TRANSFER`, `TUNAI`, atau `LAINNYA`.
 5. `note`: opsional, maksimal 500 karakter.
-6. Foto bukti diunggah lewat fitur media ([05](05-media.md)) dan hanya terlihat oleh admin.
+6. Foto bukti diunggah lewat fitur media ([05](05-media.md)) dengan `invitationId` undangan yang sama, dan hanya ditampilkan di halaman admin. File-nya tetap berada di `/uploads` dengan nama UUID acak yang tidak bisa ditebak ([05](05-media.md) aturan 11). `proof_media_id` harus media milik undangan itu dan dihitung sebagai rujukan oleh pembersihan media yatim (tambahkan sumber rujukan di `media.cleanup.ts`).
 7. Mencatat pembayaran **tidak wajib** untuk mengaktifkan undangan, dan aktivasi tidak wajib ada catatan pembayaran.
 8. Jika undangan aktif belum punya catatan pembayaran, tampil peringatan kecil "Belum ada catatan pembayaran" di detail undangan.
 9. Catatan pembayaran bisa diubah dan dihapus (dengan konfirmasi).

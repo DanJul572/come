@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v2 · 8 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04)
+> Status: Draf v3 · 8 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -104,15 +104,20 @@ status = ACTIVE dan now <= ends_at                → AKTIF
 
 ### 2.6 `media`
 
+Gambar yang diunggah admin ([fitur 05](features/05-media.md)). Baris tidak pernah diubah setelah dibuat, jadi tidak ada `updated_at`.
+
 | Kolom | Tipe | Keterangan |
 |---|---|---|
-| id | uuid PK | |
-| invitation_id | uuid FK → invitations, null | null untuk bukti pembayaran yang belum ditautkan |
-| path | varchar | contoh `2026/12/<uuid>.webp` |
-| og_path | varchar | versi JPEG 1200×630 untuk preview link |
-| width / height | integer | |
-| size_bytes | integer | |
-| uploaded_by | uuid FK → admins | |
+| id | uuid PK | juga nama file, contoh `<id>.webp` |
+| invitation_id | uuid FK → invitations (hapus berantai) | wajib, termasuk undangan demo dan bukti bayar |
+| path | varchar(100) | relatif terhadap folder upload, contoh `2026/12/<id>.webp`. URL = `/uploads/<path>` |
+| og_path | varchar(100) null | versi JPEG 1200×630 untuk preview link; hanya untuk foto cover |
+| width / height | integer | ukuran versi WebP |
+| size_bytes | integer | ukuran file WebP |
+| uploaded_by | uuid FK → admins, null | `SET NULL` jika admin dihapus |
+| created_at | timestamptz | dipakai pembersihan yatim (umur > 24 jam) |
+
+Index: `invitation_id`, `created_at`.
 
 ### 2.7 `music`
 
@@ -158,7 +163,7 @@ Indeks unik: `(invitation_id, phone)` dan `(invitation_id, code)`.
 | paid_at | date | |
 | method | enum `TRANSFER`, `TUNAI`, `LAINNYA` | |
 | note | text null | |
-| proof_media_id | uuid FK → media, null | |
+| proof_media_id | uuid FK → media, null | media milik undangan yang sama; dihitung sebagai rujukan oleh pembersihan yatim |
 | created_by | uuid FK → admins | |
 
 ### 2.11 `portal_lockouts`
@@ -186,5 +191,5 @@ Bentuknya sama untuk semua kategori. Daftar section dan field-nya ditentukan ole
 
 - Setiap section kategori **selalu ada** di `content` (diisi dari `defaults.ts` saat undangan dibuat), meskipun nonaktif.
 - Data section yang nonaktif tetap disimpan, jadi ketika diaktifkan kembali, isinya tidak hilang.
-- Gambar disimpan sebagai `{ mediaId, url }`.
+- Gambar disimpan sebagai `{ mediaId, url }`. Saat konten disimpan, API memastikan setiap `mediaId` milik undangan itu dan menulis ulang `url` dari tabel `media` ([fitur 05](features/05-media.md) aturan 12).
 - Field per section untuk kategori Pernikahan: lihat [features/02-kategori-section.md](features/02-kategori-section.md).

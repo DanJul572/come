@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -7,6 +9,9 @@ import { defineConfig } from "vitest/config";
  */
 export const TEST_DATABASE_URL =
   process.env["TEST_DATABASE_URL"] ?? "postgresql://come:come@localhost:5433/come_test";
+
+/** Uploaded images of the tests; emptied by global-setup before and after the run. */
+export const TEST_UPLOAD_DIR = path.join(os.tmpdir(), "come-api-test-uploads");
 
 export default defineConfig({
   test: {
@@ -23,6 +28,8 @@ export default defineConfig({
       TRUST_PROXY: "0",
       // Lowest allowed bcrypt cost: hashing takes ~1 ms instead of ~250 ms.
       BCRYPT_COST: "4",
+      UPLOAD_DIR: TEST_UPLOAD_DIR,
+      SERVE_UPLOADS: "true",
     },
   },
 });

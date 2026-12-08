@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineSection } from "../define";
+import { GALLERY_MAX_PHOTOS } from "../../media/constants";
 import { createFields, imageSchema } from "../fields";
 import type { ContentOf } from "../types";
 
@@ -141,7 +142,7 @@ export const galeri = defineSection({
   defaultEnabled: true,
   build: (mode) => {
     const f = createFields(mode);
-    return z.object({ foto: f.list(imageSchema, { min: 1, max: 10, noun: "foto" }) });
+    return z.object({ foto: f.list(imageSchema, { min: 1, max: GALLERY_MAX_PHOTOS, noun: "foto" }) });
   },
   defaultData: { foto: [] },
 });
