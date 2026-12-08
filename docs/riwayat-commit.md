@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Undangan tahap 04a: data, API, daftar, buat, pengaturan, aktivasi (fitur 04)
+## `fd4f083` — Undangan tahap 04a: data, API, daftar, buat, pengaturan, aktivasi (fitur 04)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-04.md`](00-kuesioner-fitur-04.md)
 
