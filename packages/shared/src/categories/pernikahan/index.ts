@@ -1,0 +1,20 @@
+import { defineCategory } from "../define";
+import { defaultWaMessage, demoContent } from "./defaults";
+import { pernikahanSections } from "./sections";
+import { getEventDate, getOgDescription, getOgImage, getTitle, validatePernikahanContent } from "./summary";
+
+export const pernikahan = defineCategory({
+  code: "pernikahan",
+  label: "Pernikahan",
+  sections: pernikahanSections,
+  defaultWaMessage,
+  demoContent,
+  getTitle,
+  getEventDate,
+  getOgDescription,
+  getOgImage,
+  validateContent: validatePernikahanContent,
+});
+
+export { ACCOUNT_TYPES, STREAMING_PLATFORMS, TIME_ZONES } from "./sections";
+export type { AccountType, PernikahanContent, StreamingPlatform, TimeZone } from "./sections";

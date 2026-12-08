@@ -1,7 +1,19 @@
 import { createApp } from "./app";
+import { syncCategories } from "./features/category";
 import { config } from "./shared/lib/config";
 import { closeDatabase } from "./shared/lib/database";
 import { logger, serializeError } from "./shared/lib/logger";
+
+// Bring the database in line with the code registries BEFORE accepting requests
+// (docs/01-arsitektur.md §7). If this fails the API does not start, because the
+// admin pages would miss data they need.
+try {
+  await syncCategories();
+} catch (error) {
+  logger.error("Startup sync failed", serializeError(error));
+  await closeDatabase().catch(() => undefined);
+  process.exit(1);
+}
 
 const app = createApp();
 const server = app.listen(config.PORT, () => {

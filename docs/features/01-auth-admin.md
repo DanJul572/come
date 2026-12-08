@@ -77,8 +77,9 @@ apps/api/src/scripts/admin-create.ts, admin-deactivate.ts
 apps/web/src/features/auth/
 ├── api/          login(), logout(), getMe(), changePassword()
 ├── queries/      useMe(), useLogin(), useLogout(), useChangePassword()
-├── components/   LoginScreen, LoginForm, AdminGuard, AdminHeader, LogoutButton,
+├── components/   LoginScreen, LoginForm, AdminGuard, LogoutButton,
 │                 AccountSettings, ChangePasswordForm
+│                 (header & sidebar admin: features/dashboard, lihat 13-dashboard-admin.md)
 ├── schemas/      loginFormSchema, changePasswordFormSchema
 ├── lib/          redirect.ts (validasi ?next=)
 └── index.ts

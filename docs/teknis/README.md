@@ -11,8 +11,9 @@ Dokumen ini ditujukan untuk developer baru. Baca berurutan:
 
 | Folder | Versi terbaru | Isi |
 |---|---|---|
-| [00-fondasi](00-fondasi/) | [v1.1](00-fondasi/v1.1.md) | Monorepo, konfigurasi, infrastruktur API & web, Docker |
-| [01-auth-admin](01-auth-admin/) | [v1.0](01-auth-admin/v1.0.md) | Login, logout, sesi, ganti password, CLI admin |
+| [00-fondasi](00-fondasi/) | [v1.2](00-fondasi/v1.2.md) | Monorepo, konfigurasi, infrastruktur API & web, Docker, layout admin |
+| [01-auth-admin](01-auth-admin/) | [v1.1](01-auth-admin/v1.1.md) | Login, logout, sesi, ganti password, CLI admin |
+| [02-kategori-section](02-kategori-section/) | [v1.0](02-kategori-section/v1.0.md) | Definisi kategori & section, validasi konten, pesan WA default |
 
 ## Aturan Bahasa
 

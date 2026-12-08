@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { waMessageField } from "../whatsapp/variables";
+import { categories, createDefaultContent, getCategory, isCategoryCode, validateContent } from "./index";
+
+/**
+ * Contract checks that run for EVERY category in the registry, so a newly added
+ * category is tested automatically without writing new tests.
+ */
+describe.each(categories.map((category) => [category.code, category] as const))("category %s", (_code, category) => {
+  it("has a lower-case code", () => {
+    expect(category.code).toMatch(/^[a-z0-9_-]+$/);
+  });
+
+  it("has unique section keys", () => {
+    const keys = category.sections.map((section) => section.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.length).toBeGreaterThan(0);
+  });
+
+  it("enables every required section by default", () => {
+    for (const section of category.sections.filter((s) => s.required)) {
+      expect(section.defaultEnabled, section.key).toBe(true);
+    }
+  });
+
+  it("has default data that passes the draft schema", () => {
+    for (const section of category.sections) {
+      expect(section.draftSchema.safeParse(section.defaultData).success, section.key).toBe(true);
+    }
+  });
+
+  it("creates default content that can be saved as a draft", () => {
+    expect(validateContent(category, createDefaultContent(category), "draft")).toMatchObject({ success: true });
+  });
+
+  it("has demo content that can be saved as a draft", () => {
+    expect(validateContent(category, category.demoContent, "draft")).toMatchObject({ success: true });
+  });
+
+  it("has a default WhatsApp message that passes the message rules", () => {
+    expect(waMessageField.safeParse(category.defaultWaMessage).success).toBe(true);
+  });
+});
+
+describe("registry", () => {
+  it("finds a category by code", () => {
+    expect(getCategory("pernikahan")?.label).toBe("Pernikahan");
+    expect(getCategory("tidak-ada")).toBeUndefined();
+    expect(isCategoryCode("pernikahan")).toBe(true);
+    expect(isCategoryCode("tidak-ada")).toBe(false);
+  });
+
+  it("has unique category codes", () => {
+    const codes = categories.map((category) => category.code);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+});
+
+describe("createDefaultContent", () => {
+  it("returns a copy that does not share objects with the section defaults", () => {
+    const category = getCategory("pernikahan")!;
+    const content = createDefaultContent(category) as Record<string, { data: { items: unknown[] } }>;
+    content["acara"]!.data.items.push({});
+    expect(createDefaultContent(category)).not.toEqual(content);
+  });
+});

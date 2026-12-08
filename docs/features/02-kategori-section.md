@@ -43,6 +43,8 @@ interface CategoryDefinition {
 }
 ```
 
+> **Catatan implementasi (v1.0, 8 Desember 2026):** kontrak di kode menambahkan `validateContent?(content, mode)` untuk aturan lintas section (contoh: countdown ↔ acara), memakai tipe kuat (`defineCategory`, `ContentOf`) alih-alih `any`, dan membuat `draftSchema`/`schema` dari satu fungsi `build(mode)`. Detail: [`docs/teknis/02-kategori-section`](../teknis/02-kategori-section/v1.0.md#11-penyesuaian-dari-spesifikasi).
+
 ### Menambah kategori baru (developer)
 1. Buat folder `packages/shared/src/categories/<kode>/` berisi `sections.ts`, `defaults.ts`, `summary.ts`, `index.ts`.
 2. Daftarkan di `packages/shared/src/categories/index.ts`.
@@ -204,7 +206,7 @@ Tabel `category_settings`. Definisi kategori ada di kode. Lihat [02-model-data.m
 |---|---|---|
 | GET | `/api/admin/categories` | daftar kategori: `{ code, label, sectionCount, templateCount, demoInvitationId }` |
 | GET | `/api/admin/categories/:code` | detail + daftar section + `defaultWaMessage` |
-| PUT | `/api/admin/categories/:code/wa-message` | `{ defaultWaMessage }`, maksimal 1000 karakter |
+| PUT | `/api/admin/categories/:code/wa-message` | `{ defaultWaMessage }`: tidak boleh kosong, maksimal 1000 karakter, wajib berisi `{link_undangan}` (sama dengan aturan pesan di [10-whatsapp.md](10-whatsapp.md)) |
 
 ## 9. Halaman / UI
 - **`/admin/kategori`**: tabel kategori (nama, jumlah section, jumlah template), dengan tombol "Edit Demo" dan "Pesan WA Default".
@@ -234,4 +236,4 @@ apps/web/src/features/category/
 - [ ] Menambah kategori dummy di kode (uji coba) otomatis membuat `category_settings` dan undangan demo saat API dijalankan.
 
 ## 12. Pertanyaan Terbuka
-- `getOgImage`: jika cover tidak punya foto, apakah memakai foto mempelai atau gambar default template? Draf ini memakai gambar default template.
+- ~~`getOgImage`: jika cover tidak punya foto, apakah memakai foto mempelai atau gambar default template?~~ Diputuskan saat implementasi: memakai gambar default template (`getOgImage` mengembalikan `null`).

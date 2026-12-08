@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
-import { AdminGuard, AdminHeader } from "@/features/auth";
+import { AdminGuard } from "@/features/auth";
+import { AdminLayout } from "@/features/dashboard";
 
 /**
  * Every page inside the (protected) route group requires a logged-in admin.
@@ -10,10 +11,7 @@ export default function ProtectedAdminLayout({ children }: { children: ReactNode
   return (
     <Suspense>
       <AdminGuard>
-        <div className="min-h-dvh bg-muted/40">
-          <AdminHeader />
-          <main className="mx-auto w-full max-w-5xl p-4 md:p-6">{children}</main>
-        </div>
+        <AdminLayout>{children}</AdminLayout>
       </AdminGuard>
     </Suspense>
   );

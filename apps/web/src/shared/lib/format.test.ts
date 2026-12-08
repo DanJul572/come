@@ -1,0 +1,9 @@
+import { describe, expect, it } from "vitest";
+import { formatDateTime } from "./format";
+
+describe("formatDateTime", () => {
+  it("shows the time in WIB regardless of the machine's time zone", () => {
+    // 04:05 UTC = 11:05 WIB (UTC+7)
+    expect(formatDateTime("2026-12-08T04:05:00.000Z")).toBe("8 Des 2026, 11.05 WIB");
+  });
+});

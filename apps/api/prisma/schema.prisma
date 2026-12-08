@@ -11,15 +11,17 @@ datasource db {
 
 /// Admin account. Created only by developers through `pnpm admin:create`.
 model Admin {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  name         String    @db.VarChar(100)
+  id               String            @id @default(uuid(7)) @db.Uuid
+  name             String            @db.VarChar(100)
   /// Always stored lower-cased (see emailField in @come/shared).
-  email        String    @unique @db.VarChar(150)
-  passwordHash String    @map("password_hash")
-  isActive     Boolean   @default(true) @map("is_active")
-  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  email            String            @unique @db.VarChar(150)
+  passwordHash     String            @map("password_hash")
+  isActive         Boolean           @default(true) @map("is_active")
+  lastLoginAt      DateTime?         @map("last_login_at") @db.Timestamptz(6)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Back-relation of CategorySetting.updatedBy (required by Prisma, no column).
+  categorySettings CategorySetting[]
 
   @@map("admins")
 }
@@ -33,4 +35,19 @@ model Session {
 
   @@index([expire])
   @@map("sessions")
+}
+
+/// Editable settings of a category. The category itself (sections, fields) is defined
+/// in code (@come/shared categories); one row per category is created by the sync at
+/// API start. Rows are never deleted: the code of a used category must not change.
+model CategorySetting {
+  categoryCode     String   @id @map("category_code") @db.VarChar(50)
+  defaultWaMessage String   @map("default_wa_message")
+  /// Last admin who changed default_wa_message; null = still the initial text from code.
+  updatedById      String?  @map("updated_by") @db.Uuid
+  updatedBy        Admin?   @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("category_settings")
 }

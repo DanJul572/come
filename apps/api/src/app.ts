@@ -1,6 +1,7 @@
-import express, { type Express } from "express";
+import express, { Router, type Express } from "express";
 import helmet from "helmet";
-import { createAuthRouter } from "./features/auth";
+import { createAuthRouter, requireAdmin } from "./features/auth";
+import { createCategoryRouter } from "./features/category";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
 import { csrfGuard } from "./shared/middlewares/csrfGuard";
@@ -28,10 +29,20 @@ export function createApp(): Express {
 
   const adminSession = createAdminSession();
   app.use("/api/auth", adminSession, createAuthRouter());
-  // Next features: app.use("/api/admin", adminSession, requireAdmin, <admin routers>)
+  app.use("/api/admin", adminSession, requireAdmin, createAdminRouter());
 
   app.use("/api", apiNotFoundHandler);
   app.use(errorHandler); // must be registered LAST
 
   return app;
+}
+
+/**
+ * Every endpoint under /api/admin. requireAdmin runs once in front of this router,
+ * so a feature router mounted here can never be left unprotected by mistake.
+ */
+function createAdminRouter(): Router {
+  const router = Router();
+  router.use("/categories", createCategoryRouter());
+  return router;
 }

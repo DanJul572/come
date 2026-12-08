@@ -19,6 +19,8 @@ export interface ApiErrorDetail {
   /** Dot-separated path of the invalid field, e.g. "newPassword". */
   path: string;
   message: string;
+  /** Invitation content only: the section the field belongs to, e.g. "acara". */
+  section?: string;
 }
 
 export interface ApiErrorBody {

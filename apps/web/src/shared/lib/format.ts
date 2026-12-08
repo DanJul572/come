@@ -1,0 +1,15 @@
+// All times are shown in Asia/Jakarta (WIB), whatever the browser's own time zone is
+// (docs/01-arsitektur.md §4).
+const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Jakarta",
+});
+
+/** "2026-12-08T04:05:00.000Z" → "8 Des 2026, 11.05 WIB". */
+export function formatDateTime(iso: string): string {
+  return `${dateTimeFormat.format(new Date(iso))} WIB`;
+}
