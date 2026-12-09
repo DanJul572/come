@@ -205,7 +205,7 @@ apps/web/src/
 | Session admin | Cookie `httpOnly`, `secure`, `sameSite=lax`, berlaku 7 hari |
 | Session portal | Cookie terpisah per undangan, berlaku 30 hari, batal otomatis saat PIN dibuat ulang |
 | CSRF | Endpoint yang mengubah data hanya menerima `application/json` (kecuali upload) dan memeriksa header `Origin` |
-| Rate limit | Login admin, PIN portal, kirim RSVP, upload (60 per menit per admin). Halaman undangan publik (120 per menit per IP) dibatasi di **Nginx**, karena API publik dipanggil server Next.js sehingga di API semua tamu terlihat dengan satu IP ([fitur 07](features/07-tampilan-undangan.md) aturan 11) |
+| Rate limit | Login admin, PIN portal, kirim RSVP (10 per menit per IP + slug), upload (60 per menit per admin). Limiter per IP membaca IP asli dari `X-Forwarded-For`, sehingga env `TRUST_PROXY` (jumlah proxy di depan API, misalnya `1` untuk Nginx) **wajib diisi di server produksi**; jika `0`, semua tamu terbaca memakai IP Nginx dan berbagi satu kuota. Halaman undangan publik (120 per menit per IP) dibatasi di **Nginx**, karena API publik dipanggil server Next.js sehingga di API semua tamu terlihat dengan satu IP ([fitur 07](features/07-tampilan-undangan.md) aturan 11) |
 | Input teks | Semua teks dari admin/customer/tamu dirender sebagai teks biasa, tidak sebagai HTML |
 | Gambar | Tipe dicek dari isi file; maksimal 5 MB dan 50 megapiksel; data EXIF (termasuk lokasi GPS) dihapus saat kompres; nama file UUID acak |
 | Token | Token preview, token portal, dan kode tamu dibuat dengan generator acak yang aman (crypto) |

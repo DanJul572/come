@@ -356,7 +356,7 @@ describe("customer actor (rules 23–24, route in fitur 11)", () => {
     await seedGuests(id, 1);
     const customer = { kind: "customer" } as const;
 
-    const page = await guestService.list(id, { sent: "all", page: 1, pageSize: 50, q: undefined }, customer);
+    const page = await guestService.list(id, { sent: "all", rsvp: "all", page: 1, pageSize: 50, q: undefined }, customer);
     expect(page.total).toBe(1);
     const error = await serviceError(guestService.create(id, { name: "A", phone: "6281234567890" }, customer));
     expect(error).toMatchObject({ status: 403, message: GUEST_READ_ONLY_MESSAGE });
@@ -366,7 +366,7 @@ describe("customer actor (rules 23–24, route in fitur 11)", () => {
   it("cannot see guests of a draft or inactive invitation; the admin can", async () => {
     const agent = await loggedInAgent();
     const id = await invitation(agent);
-    const query = { sent: "all", page: 1, pageSize: 50, q: undefined } as const;
+    const query = { sent: "all", rsvp: "all", page: 1, pageSize: 50, q: undefined } as const;
     expect(await serviceError(guestService.list(id, query, { kind: "customer" }))).toMatchObject({ status: 403 });
     await expect(guestService.list(id, query, { kind: "admin" })).resolves.toMatchObject({ total: 0 });
   });
@@ -381,7 +381,7 @@ describe("personal link ?g= on the invitation page (rule 5)", () => {
     const foreign: GuestItem = (await addGuest(agent, other, "Bu Citra", "081234567891").expect(201)).body.data;
 
     const page = await request(createApp()).get(`/api/public/invitations/budi-ani?g=${guest.code}`).expect(200);
-    expect(page.body.data.guest).toEqual({ name: "Pak Ahmad", code: guest.code });
+    expect(page.body.data.guest).toEqual({ name: "Pak Ahmad", code: guest.code, rsvp: null });
     const wrong = await request(createApp()).get(`/api/public/invitations/budi-ani?g=${foreign.code}`).expect(200);
     expect(wrong.body.data.guest).toBeNull();
   });

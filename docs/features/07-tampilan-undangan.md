@@ -15,7 +15,6 @@ Menampilkan undangan kepada tamu dengan template yang dipilih, menyapa tamu sesu
 
 | Bagian | Menunggu | Perilaku sementara |
 |---|---|---|
-| Kirim RSVP di halaman publik | [09 RSVP](09-rsvp.md) | `rsvp.open` sudah dihitung (aturan 12), tetapi `POST /api/public/invitations/:slug/rsvp` belum ada, sehingga kirim RSVP menampilkan "Gagal mengirim". |
 | Rate limit halaman publik | Deployment (Nginx) | Belum ada limit (lihat aturan 11). |
 
 ## 3. User Story
@@ -110,7 +109,7 @@ Request /<slug>?g=k7x2p9&to=...
 10. Target performa: Largest Contentful Paint < 2,5 detik di jaringan 4G. Foto cover (elemen LCP) dimuat dengan `loading="eager"` + `fetchPriority="high"`; foto lain `loading="lazy"`. Tetap memakai `<img>` biasa karena gambar sudah dikompres WebP saat upload.
 11. **Rate limit** halaman publik (120 request per menit per IP) dipasang di **Nginx** (`limit_req`) saat deployment. API publik dipanggil server Next.js, sehingga di API semua tamu terlihat dengan satu IP; karena itu API publik GET tidak memakai limiter per IP. Endpoint yang dipanggil langsung dari browser (kirim RSVP fitur 09, PIN portal fitur 11) tetap memakai limiter per IP di API.
 12. **`rsvp.open`** ([09](09-rsvp.md) aturan 3):
-    - Publik: section `rsvp` aktif **dan** belum lewat `rsvp_deadline` **dan** status AKTIF.
+    - Publik: section `rsvp` aktif **dan** belum lewat `rsvp_deadline` **dan** status AKTIF. Fungsi `isRsvpOpen` ada di fitur RSVP dan dipakai juga oleh endpoint kirim RSVP.
     - Preview: section `rsvp` aktif **dan** belum lewat `rsvp_deadline` (status tidak dilihat, agar customer bisa melihat form undangan draf). Kirim tetap simulasi.
     - Demo: selalu terbuka. `maxPax` dari kolom `rsvp_max_pax` undangan demo (default 2).
 13. Undangan yang template atau kategorinya sudah tidak ada di kode tampil sebagai halaman "dalam perbaikan" (bukan 404, karena link sudah tersebar), dan API mencatat peringatan di log. Admin sudah melihat tanda merah di daftar undangan ([04](04-undangan.md)).
@@ -138,7 +137,8 @@ Respons publik/preview (`PublicInvitationResult` di `packages/shared/src/types/p
   "content": { "cover": { … }, "mempelai": { … } },   // section aktif saja
   "music": { "url": "https://…" } | null,
   "rsvp": { "open": true, "maxPax": 2 },
-  "guest": { "name": "Pak Ahmad", "code": "k7x2p9" } | null,
+  "guest": { "name": "Pak Ahmad", "code": "k7x2p9",
+             "rsvp": { "attendance": "HADIR", "pax": 2 } | null } | null,   // jawaban sebelumnya (fitur 09 aturan 8)
   "og": { "title": "The Wedding of Budi & Ani", "description": "…", "image": "/uploads/…-og.jpg",
           "imageWidth": 1200, "imageHeight": 630 }
 }
@@ -152,7 +152,7 @@ Semua respons `/api/public/*` memakai `Cache-Control: no-store`. Tanpa rate limi
 ```
 apps/api/src/features/public-invitation/
 ├── public-invitation.routes.ts  public-invitation.controller.ts
-├── public-invitation.service.ts      # daftar putih respons, status, rsvp.open, OG, findGuestByCode (memakai guestService, fitur 08)
+├── public-invitation.service.ts      # daftar putih respons, status, rsvp.open (isRsvpOpen dari fitur 09), OG, findGuestByCode + jawaban RSVP sebelumnya
 ├── public-invitation.repository.ts   # hanya kolom yang dipakai halaman
 └── index.ts
 apps/api/src/features/invitation/      # PUT …/categories/:code/demo/music (updateDemoMusic)

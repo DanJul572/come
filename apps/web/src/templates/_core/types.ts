@@ -1,5 +1,6 @@
 import type {
   AnySectionDefinition,
+  RsvpAttendance,
   CategoryByCode,
   CategoryCode,
   ContentOf,
@@ -47,6 +48,8 @@ export interface ViewContext {
     code: string | null;
     /** true = registered guest: the RSVP name is locked. */
     registered: boolean;
+    /** The registered guest's previous RSVP answer, to fill the form again (fitur 09 rule 8). */
+    rsvp: { attendance: RsvpAttendance; pax: number } | null;
   };
   invitation: {
     /** null in demo mode (the demo has no slug). */

@@ -15,7 +15,7 @@ vi.mock("next/font/google", () => {
 
 const previewCtx: ViewContext = {
   mode: "preview",
-  guest: { name: null, code: null, registered: false },
+  guest: { name: null, code: null, registered: false, rsvp: null },
   invitation: { slug: "budi-ani", rsvpOpen: true, rsvpMaxPax: 2 },
 };
 
@@ -51,7 +51,7 @@ describe.each(templates.map((template) => template.slug))("template %s", (slug) 
     const html = await render(slug, category.demoContent as InvitationContent, {
       ...previewCtx,
       mode: "public",
-      guest: { name: "<b>Pak Ahmad</b>", code: null, registered: false },
+      guest: { name: "<b>Pak Ahmad</b>", code: null, registered: false, rsvp: null },
     });
     expect(html).toContain("&lt;b&gt;Pak Ahmad&lt;/b&gt;");
     expect(html).not.toContain("<b>Pak Ahmad</b>");

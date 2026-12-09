@@ -41,7 +41,7 @@ export type GuestActor = { kind: "admin" } | { kind: "customer" };
 
 const INVITATION_NOT_FOUND_MESSAGE = "Undangan tidak ditemukan";
 /** Rule 24: what the portal shows for a draft or inactive invitation (docs/features/11-portal-customer.md). */
-const PORTAL_CLOSED_MESSAGE = "Halaman kelola sedang tidak tersedia. Hubungi admin.";
+export const PORTAL_CLOSED_MESSAGE = "Halaman kelola sedang tidak tersedia. Hubungi admin.";
 
 function personalLink(slug: string | null, code: string): string {
   const url = new URL(`/${slug ?? ""}`, config.appOrigin);
@@ -59,6 +59,9 @@ function toItem(row: GuestRow, invitation: GuestInvitationRow): GuestItem {
     link: personalLink(invitation.slug, row.code),
     sentAt: row.sentAt?.toISOString() ?? null,
     source: row.source,
+    rsvp: row.rsvp
+      ? { attendance: row.rsvp.attendance, pax: row.rsvp.pax, respondedAt: row.rsvp.respondedAt.toISOString() }
+      : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -104,6 +107,7 @@ export const guestService = {
       nameQuery: query.q,
       phoneQuery: query.q ? normalizePhoneQuery(query.q) : null,
       sent: query.sent === "all" ? undefined : query.sent === "yes",
+      rsvp: query.rsvp === "all" ? undefined : query.rsvp === "responded",
     };
     const { rows, total, counts } = await guestRepository.findPage(
       invitationId,
@@ -144,7 +148,10 @@ export const guestService = {
     }
   },
 
-  /** Rule 4: the code never changes. Rule 7: a new phone number means "not sent yet". */
+  /**
+   * Rule 4: the code never changes. Rule 7: a new phone number means "not sent yet".
+   * docs/features/09-rsvp.md rule 10: a new name is copied to the guest's RSVP.
+   */
   async update(invitationId: string, guestId: string, input: GuestData, actor: GuestActor): Promise<GuestItem> {
     const invitation = await requireInvitation(invitationId, actor, true);
     try {
@@ -154,6 +161,7 @@ export const guestService = {
         if (phoneChanged && (await guestRepository.isPhoneTaken(tx, invitationId, input.phone, guestId))) {
           throw phoneTaken();
         }
+        if (current.name !== input.name) await guestRepository.renameRsvp(tx, guestId, input.name);
         return guestRepository.update(tx, guestId, {
           name: input.name,
           phone: input.phone,
@@ -167,7 +175,7 @@ export const guestService = {
     }
   },
 
-  /** Rule 26: the guest's RSVP stays (foreign key ON DELETE SET NULL, fitur 09). */
+  /** Rule 26: the guest's RSVP stays (foreign key ON DELETE SET NULL, docs/features/09-rsvp.md rule 9). */
   async remove(invitationId: string, guestId: string, actor: GuestActor): Promise<void> {
     await requireInvitation(invitationId, actor, true);
     if (!(await guestRepository.delete(invitationId, guestId))) throw AppError.notFound(GUEST_NOT_FOUND_MESSAGE);
@@ -241,9 +249,9 @@ export const guestService = {
 
   /**
    * The registered guest of ?g= on the invitation page (docs/features/07-tampilan-undangan.md).
-   * A code of another invitation does not match (rule 5).
+   * A code of another invitation does not match (rule 5). The id is for the RSVP (fitur 09).
    */
-  findByCode(invitationId: string, code: string): Promise<{ name: string; code: string } | null> {
+  findByCode(invitationId: string, code: string): Promise<{ id: string; name: string; code: string } | null> {
     return guestRepository.findByCode(invitationId, code);
   },
 };

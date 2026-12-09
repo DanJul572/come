@@ -23,6 +23,7 @@ import { AppError } from "../../shared/errors/AppError";
 import { logger } from "../../shared/lib/logger";
 import { guestService } from "../guest";
 import { mediaService } from "../media";
+import { isRsvpOpen, rsvpService } from "../rsvp";
 import { publicInvitationRepository, type ViewRow } from "./public-invitation.repository";
 
 /**
@@ -30,11 +31,6 @@ import { publicInvitationRepository, type ViewRow } from "./public-invitation.re
  * Every response is built field by field from ViewRow, so only what the page needs
  * leaves the server (rules 1–2).
  */
-
-type ViewMode = "public" | "preview" | "demo";
-
-/** Key of the RSVP section in every category that has one. */
-const RSVP_SECTION_KEY = "rsvp";
 
 /** A preview token is 24 base64url characters (generateToken); anything else cannot exist. */
 const PREVIEW_TOKEN_PATTERN = /^[A-Za-z0-9_-]{1,32}$/;
@@ -49,26 +45,19 @@ function contentOf(row: ViewRow): InvitationContent {
   return row.content as unknown as InvitationContent;
 }
 
-/** The registered guest of ?g= (docs/features/08-tamu.md rule 5): only a guest of this invitation. */
+/**
+ * The registered guest of ?g= (docs/features/08-tamu.md rule 5): only a guest of this
+ * invitation. With the guest's previous RSVP answer (docs/features/09-rsvp.md rule 8).
+ */
 async function findGuestByCode(invitationId: string, code: string): Promise<PublicInvitationView["guest"]> {
-  return guestService.findByCode(invitationId, code);
+  const guest = await guestService.findByCode(invitationId, code);
+  if (!guest) return null;
+  return { name: guest.name, code: guest.code, rsvp: await rsvpService.answerOfGuest(guest.id) };
 }
 
 async function guestOf(row: ViewRow, code: string | undefined): Promise<PublicInvitationView["guest"]> {
   if (!code || !isGuestCodeFormat(code)) return null;
   return findGuestByCode(row.id, code);
-}
-
-/**
- * docs/features/09-rsvp.md rule 3, decided here so the form closes on time even before
- * the RSVP endpoint exists. Preview ignores the status (questionnaire 07 D3): the
- * customer must see the form of a draft. The demo is always open.
- */
-function isRsvpOpen(row: ViewRow, mode: ViewMode, status: EffectiveStatus, now: Date): boolean {
-  if (mode === "demo") return true;
-  if (!contentOf(row)[RSVP_SECTION_KEY]?.enabled) return false;
-  if (row.rsvpDeadline !== null && now.getTime() > row.rsvpDeadline.getTime()) return false;
-  return mode === "preview" || status === "AKTIF";
 }
 
 /** 06 rule 3: an inactive music keeps playing; only the switch and the choice matter. */

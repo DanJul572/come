@@ -156,9 +156,14 @@ Indeks unik: `(invitation_id, phone)` dan `(invitation_id, code)`. Indeks `(invi
 | id | uuid PK | |
 | invitation_id | uuid FK → invitations (hapus berantai) | |
 | guest_id | uuid FK → guests, null, **unik** | null = tamu tidak terdaftar; jika tamu dihapus → di-set null |
-| name | varchar(100) | |
+| name | varchar(100) | nama tamu terdaftar ikut diperbarui saat nama tamu diubah ([09](features/09-rsvp.md) aturan 10) |
 | attendance | enum `HADIR`, `TIDAK_HADIR`, `RAGU` | |
-| pax | smallint | `TIDAK_HADIR` = 0 |
+| pax | smallint | `TIDAK_HADIR` = 0, lainnya 1–20 (CHECK) |
+| responded_at | timestamptz | waktu kirim/perbarui terakhir oleh tamu; "waktu respons" di daftar & CSV |
+| created_at | timestamptz | |
+| updated_at | timestamptz | |
+
+Indeks `(invitation_id, responded_at)` untuk daftar (jawaban terbaru di atas). RSVP tamu terdaftar disimpan dengan upsert pada indeks unik `guest_id`.
 
 ### 2.10 `payments`
 

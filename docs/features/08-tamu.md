@@ -1,6 +1,6 @@
 # Fitur 08 — Manajemen Tamu
 
-> Status: Draf v2 · 9 Desember 2026
+> Status: Draf v3 · 9 Desember 2026 (kolom & filter RSVP dari fitur 09)
 > Keputusan tambahan: [00-kuesioner-fitur-08.md](../00-kuesioner-fitur-08.md)
 > Nama folder fitur: `guest` (API dan web).
 
@@ -16,7 +16,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
 | Bagian | Fitur | Yang sudah disiapkan fitur 08 |
 |---|---|---|
 | API portal `/api/portal/:token/guests` dan tab Tamu di `/kelola/[token]` | [11 Portal](11-portal-customer.md) | `guest.service.ts` menerima aktor `admin`/`customer` dan memeriksa aturan 15–16 di service (sudah diuji). `GuestManager` menerima `scope` (`admin`/`portal`) dan `readOnly`. Fitur 11 cukup menambah `guest.portal.routes.ts` dan memasang komponen. |
-| Kolom status RSVP, filter `rsvp`, aturan 17 | [09 RSVP](09-rsvp.md) | Belum ada field RSVP di respons daftar tamu. Fitur 09 menambah kolom/filter dan foreign key `rsvps.guest_id → guests ON DELETE SET NULL`. |
+| Kolom status RSVP, filter `rsvp`, aturan 26 | [09 RSVP](09-rsvp.md) | **Sudah dibangun fitur 09**: field `rsvp` di setiap item, filter `rsvp`, kolom RSVP, foreign key `rsvps.guest_id → guests ON DELETE SET NULL`, dan nama RSVP ikut berubah saat nama tamu diubah. |
 | Tombol "Kirim WA", endpoint `/guests/:id/sent` | [10 WhatsApp](10-whatsapp.md) | Kolom `sent_at`, filter `sent`, penghitung "sudah dikirim", dan reset `sent_at` saat nomor berubah sudah ada. |
 
 ## 3. User Story
@@ -53,7 +53,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
    - Awalan `+` dengan kode negara lain (misalnya `+60…`) disimpan tanpa `+`.
    - Hasil akhir harus 10–15 digit. Untuk nomor Indonesia harus diawali `628`.
 3. Nomor yang sama dalam satu undangan dianggap **duplikat** dan ditolak (409 dengan error field `phone`: "Nomor sudah terdaftar"). Nomor yang sama di undangan berbeda tidak masalah. Duplikat yang lolos karena simpanan bersamaan tetap ditolak oleh indeks unik `(invitation_id, phone)` dengan pesan yang sama.
-4. **Kode tamu**: 6 karakter acak dari `23456789abcdefghjkmnpqrstuvwxyz` (tanpa karakter yang mirip seperti `0/o`, `1/l/i`), dibuat dengan `crypto.randomInt`, unik per undangan, dan tidak berubah meskipun nama/nomor diubah. Jika insert bertabrakan dengan indeks unik `(invitation_id, code)`, dicoba lagi sampai 5 kali. Kode bukan rahasia: yang bisa dilihat dengan menebak kode hanya nama tamu di sapaan.
+4. **Kode tamu**: 6 karakter acak dari `23456789abcdefghjkmnpqrstuvwxyz` (tanpa karakter yang mirip seperti `0/o`, `1/l/i`), dibuat dengan `crypto.randomInt`, unik per undangan, dan tidak berubah meskipun nama/nomor diubah. Jika insert bertabrakan dengan indeks unik `(invitation_id, code)`, dicoba lagi sampai 5 kali. Kode bukan rahasia kuat: menebak kode membuka nama tamu di sapaan **dan** jawaban RSVP-nya, serta memungkinkan memperbarui jawaban itu ([09](09-rsvp.md) aturan 8). Menebak dibatasi rate limit halaman publik di Nginx ([07](07-tampilan-undangan.md) aturan 11) dan rate limit kirim RSVP di API ([09](09-rsvp.md) aturan 6).
 5. Link personal: `https://domain.com/<slug>?g=<kode>`, dikirim API di setiap baris daftar (`link`). `findGuestByCode` di `public-invitation.service.ts` mencari tamu di tabel `guests`; kode tamu undangan A tidak berlaku di undangan B. Format kode ada di `packages/shared/src/guest/code.ts`.
 6. Maksimal **1.000 tamu** per undangan. Tambah tamu dan import berjalan dalam satu transaksi yang mengunci baris undangan (`SELECT … FOR UPDATE`) sebelum menghitung jumlah tamu, sehingga simpanan bersamaan tidak bisa melewati batas.
 7. **Mengubah nomor** tamu mengosongkan `sent_at` (kembali "belum dikirim"), karena pesan sebelumnya terkirim ke nomor lama. Dialog edit menampilkan pemberitahuan *"Status kirim akan direset karena nomor berubah."* Mengubah nama saja tidak mengubah `sent_at`.
@@ -96,7 +96,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
 23. Admin bisa mengelola tamu di undangan dengan status apa pun. Semua endpoint tamu untuk **undangan demo** mengembalikan 404, dan editor demo tidak punya tab Tamu.
 24. Customer hanya bisa mengelola tamu jika undangan **AKTIF**. Saat **BERAKHIR**, daftar tamu hanya bisa dilihat. Saat DRAF/NONAKTIF, portal tertutup ([11](11-portal-customer.md)).
 25. Tombol "Salin Link" ada di semua status. Saat status bukan AKTIF, tab Tamu menampilkan info *"Link personal baru bisa dibuka tamu setelah undangan aktif."*
-26. Menghapus tamu: RSVP miliknya tetap tersimpan sebagai "tamu tidak terdaftar" (dibangun di [09](09-rsvp.md)). Konfirmasi hapus satu tamu menyebut namanya.
+26. Menghapus tamu: RSVP miliknya tetap tersimpan sebagai "tamu tidak terdaftar" ([09](09-rsvp.md) aturan 9). Mengubah nama tamu ikut mengubah nama di RSVP-nya ([09](09-rsvp.md) aturan 10). Konfirmasi hapus satu tamu menyebut namanya.
 27. Hapus beberapa tamu sekaligus lewat checkbox, dengan konfirmasi jumlah. `bulk-delete` menerima maksimal 1.000 id; id yang bukan milik undangan itu diabaikan.
 
 ## 6. Struktur Data
@@ -109,7 +109,7 @@ Endpoint yang sama tersedia untuk dua jenis akses:
 
 | Method | Path (setelah prefix) | Keterangan |
 |---|---|---|
-| GET | `/` | query: `q`, `sent` (all/yes/no), `page`, `pageSize` → `{ items, total, page, pageSize, counts: { total, sent }, limit }`. Setiap item: `id, name, phone, phoneDisplay, code, link, sentAt, source, createdAt, updatedAt` |
+| GET | `/` | query: `q`, `sent` (all/yes/no), `rsvp` (all/responded/none), `page`, `pageSize` → `{ items, total, page, pageSize, counts: { total, sent }, limit }`. Setiap item: `id, name, phone, phoneDisplay, code, link, sentAt, source, rsvp, createdAt, updatedAt` (`rsvp`: `{ attendance, pax, respondedAt } \| null`, fitur 09) |
 | POST | `/` | `{ name, phone }` → 201 tamu |
 | PUT | `/:guestId` | `{ name, phone }` → tamu |
 | DELETE | `/:guestId` | 204 |
@@ -117,12 +117,12 @@ Endpoint yang sama tersedia untuk dua jenis akses:
 | POST | `/import` | multipart `file` → `{ imported, failed: [{ row, name, phone, reason }] }` |
 | GET | `/import-template.csv` | contoh CSV |
 
-Kolom/filter RSVP ditambahkan [fitur 09](09-rsvp.md); `POST/DELETE /:guestId/sent` ditambahkan [fitur 10](10-whatsapp.md).
+`POST/DELETE /:guestId/sent` ditambahkan [fitur 10](10-whatsapp.md).
 
 ## 8. Halaman / UI
-Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab: Konten · Pengaturan · Tamu · Akses Customer) dan nanti di **portal customer**:
-- Toolbar: pencarian, filter status kirim, tombol "Tambah Tamu", tombol "Import CSV".
-- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim, aksi (Salin Link, Edit, Hapus). Kolom status RSVP dan tombol Kirim WA ditambahkan fitur 09 dan 10.
+Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab: Konten · Pengaturan · Tamu · RSVP · Akses Customer) dan nanti di **portal customer**:
+- Toolbar: pencarian, filter status kirim, filter RSVP (Semua/Sudah merespons/Belum merespons), tombol "Tambah Tamu", tombol "Import CSV".
+- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim, RSVP (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "—"), aksi (Salin Link, Edit, Hapus). Tombol Kirim WA ditambahkan fitur 10.
 - Penghitung: "Total 300 tamu · 120 sudah dikirim".
 - Di layar di bawah 1024 px (ponsel, tablet, atau jendela sempit, karena sidebar admin memakan tempat), tabel berganti menjadi daftar kartu dengan tombol "Muat lebih banyak"; mulai 1024 px memakai tabel dengan nomor halaman.
 - Dialog import: unduh contoh, tips format kolom nomor di Excel, laporan hasil, tombol "Unduh baris gagal".
@@ -167,7 +167,7 @@ apps/web/src/features/guest/
 - [ ] Mengubah nomor tamu mengembalikan status kirim menjadi "belum dikirim".
 - [ ] Endpoint tamu undangan demo mengembalikan 404.
 - [ ] Aktor customer tidak bisa menambah/mengubah tamu jika undangan berakhir, tetapi masih bisa melihat daftar (diuji di service; route portal di fitur 11).
-- [ ] *(fitur 09)* Menghapus tamu yang sudah RSVP tetap menyimpan RSVP-nya.
+- [ ] *(fitur 09)* Menghapus tamu yang sudah RSVP tetap menyimpan RSVP-nya; daftar tamu menampilkan dan memfilter status RSVP.
 
 ## 11. Pertanyaan Terbuka
 - Tidak ada.

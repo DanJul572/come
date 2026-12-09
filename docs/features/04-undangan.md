@@ -174,7 +174,8 @@ Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah
 | Pengaturan | Template, slug, tanggal berakhir, RSVP (batas waktu, maks. orang), musik (dropdown + toggle "Musik aktif", [06](06-musik.md)), data pemesan |
 | Akses Customer | Link preview, link kelola, PIN (disembunyikan, tombol tampilkan), tombol "Salin pesan untuk customer". Tombol "Buat PIN Baru" ditambahkan di fitur [11](11-portal-customer.md). |
 | Tamu | Ditambahkan fitur [08](08-tamu.md), di antara Pengaturan dan Akses Customer: `GuestManager` (daftar, cari, filter status kirim, tambah, ubah, hapus, hapus massal, import CSV, salin link personal). Tidak ada tab Tamu di editor demo. |
-| RSVP, Pembayaran | Ditambahkan bersama fitur [09](09-rsvp.md) dan [12](12-pembayaran.md). |
+| RSVP | Ditambahkan fitur [09](09-rsvp.md), di antara Tamu dan Akses Customer: `RsvpManager` (rekap, daftar respons, cari, filter, hapus, Unduh CSV). Tidak ada tab RSVP di editor demo. |
+| Pembayaran | Ditambahkan bersama fitur [12](12-pembayaran.md). |
 
 **`/admin/kategori/[code]/demo`** (dari tombol "Edit Demo"): editor konten yang sama dengan tab Konten, dengan judul "Undangan Demo — <kategori>".
 

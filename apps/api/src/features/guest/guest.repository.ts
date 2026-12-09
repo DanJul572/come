@@ -9,11 +9,19 @@ export interface GuestListFilter {
   nameQuery?: string | undefined;
   phoneQuery?: string | null | undefined;
   sent?: boolean | undefined;
+  /** true = has an RSVP, false = has none (docs/features/09-rsvp.md rule 18). */
+  rsvp?: boolean | undefined;
 }
+
+/** The guest's RSVP, shown in the list (docs/features/09-rsvp.md rule 18). */
+const withRsvp = {
+  rsvp: { select: { attendance: true, pax: true, respondedAt: true } },
+} as const satisfies Prisma.GuestInclude;
 
 function listWhere(invitationId: string, filter: GuestListFilter): Prisma.GuestWhereInput {
   const where: Prisma.GuestWhereInput = { invitationId };
   if (filter.sent !== undefined) where.sentAt = filter.sent ? { not: null } : null;
+  if (filter.rsvp !== undefined) where.rsvp = filter.rsvp ? { isNot: null } : { is: null };
   if (filter.nameQuery) {
     const or: Prisma.GuestWhereInput[] = [{ name: { contains: filter.nameQuery, mode: "insensitive" } }];
     if (filter.phoneQuery) or.push({ phone: { contains: filter.phoneQuery } });
@@ -46,7 +54,7 @@ export const guestRepository = {
   async findPage(invitationId: string, filter: GuestListFilter, skip: number, take: number) {
     const where = listWhere(invitationId, filter);
     const [rows, total, all, sent] = await prisma.$transaction([
-      prisma.guest.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip, take }),
+      prisma.guest.findMany({ where, include: withRsvp, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip, take }),
       prisma.guest.count({ where }),
       prisma.guest.count({ where: { invitationId } }),
       prisma.guest.count({ where: { invitationId, sentAt: { not: null } } }),
@@ -55,13 +63,13 @@ export const guestRepository = {
   },
 
   findById(invitationId: string, id: string, tx: Tx = prisma) {
-    return tx.guest.findFirst({ where: { id, invitationId } });
+    return tx.guest.findFirst({ where: { id, invitationId }, include: withRsvp });
   },
 
   findByCode(invitationId: string, code: string) {
     return prisma.guest.findUnique({
       where: { invitationId_code: { invitationId, code } },
-      select: { name: true, code: true },
+      select: { id: true, name: true, code: true },
     });
   },
 
@@ -82,7 +90,7 @@ export const guestRepository = {
   },
 
   create(tx: Tx, data: { invitationId: string; name: string; phone: string; code: string; source: GuestSource }) {
-    return tx.guest.create({ data });
+    return tx.guest.create({ data, include: withRsvp });
   },
 
   createMany(tx: Tx, data: Prisma.GuestCreateManyInput[]) {
@@ -90,7 +98,12 @@ export const guestRepository = {
   },
 
   update(tx: Tx, id: string, data: Prisma.GuestUpdateInput) {
-    return tx.guest.update({ where: { id }, data });
+    return tx.guest.update({ where: { id }, data, include: withRsvp });
+  },
+
+  /** docs/features/09-rsvp.md rule 10: the RSVP keeps the guest's current name. */
+  renameRsvp(tx: Tx, guestId: string, name: string) {
+    return tx.rsvp.updateMany({ where: { guestId }, data: { name } });
   },
 
   async delete(invitationId: string, id: string): Promise<boolean> {

@@ -1,0 +1,5 @@
+// Public surface of the RSVP feature. Other features and app.ts import ONLY from here.
+export { createRsvpAdminRouter } from "./rsvp.admin.routes";
+export { createRsvpPublicRouter } from "./rsvp.public.routes";
+export { isRsvpOpen } from "./rsvp.rules";
+export { rsvpService, type RsvpActor } from "./rsvp.service";

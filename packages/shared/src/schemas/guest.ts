@@ -44,7 +44,11 @@ export type GuestData = z.output<typeof guestInputSchema>;
 export const GUEST_SENT_FILTERS = ["all", "yes", "no"] as const;
 export type GuestSentFilter = (typeof GUEST_SENT_FILTERS)[number];
 
-/** GET …/guests?q=&sent=&page=&pageSize= (rules 20–22). */
+/** docs/features/09-rsvp.md rule 18. */
+export const GUEST_RSVP_FILTERS = ["all", "responded", "none"] as const;
+export type GuestRsvpFilter = (typeof GUEST_RSVP_FILTERS)[number];
+
+/** GET …/guests?q=&sent=&rsvp=&page=&pageSize= (rules 20–22). */
 export const listGuestsQuerySchema = z.object({
   q: z
     .string()
@@ -54,6 +58,7 @@ export const listGuestsQuerySchema = z.object({
     // Rule 21: one character would match nearly everyone; treat it as no search.
     .transform((value) => (value && value.length >= GUEST_SEARCH_MIN_LENGTH ? value : undefined)),
   sent: z.enum(GUEST_SENT_FILTERS, { error: "Filter status kirim tidak valid" }).default("all"),
+  rsvp: z.enum(GUEST_RSVP_FILTERS, { error: "Filter RSVP tidak valid" }).default("all"),
   page: z.coerce.number({ error: "Halaman tidak valid" }).int().min(1, { error: "Halaman tidak valid" }).default(1),
   pageSize: z.coerce
     .number({ error: "Ukuran halaman tidak valid" })

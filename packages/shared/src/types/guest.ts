@@ -1,3 +1,5 @@
+import type { GuestRsvp } from "./rsvp";
+
 /** Response shapes of the guest endpoints (docs/features/08-tamu.md §7). */
 
 export type GuestSource = "ADMIN" | "CUSTOMER" | "CSV_ADMIN" | "CSV_CUSTOMER";
@@ -15,6 +17,8 @@ export interface GuestItem {
   /** null = not sent yet (fitur 10). */
   sentAt: string | null;
   source: GuestSource;
+  /** The guest's RSVP; null = not answered yet (docs/features/09-rsvp.md rule 18). */
+  rsvp: GuestRsvp | null;
   createdAt: string;
   updatedAt: string;
 }

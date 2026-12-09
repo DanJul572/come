@@ -7,6 +7,7 @@ import { createCategoryDemoRouter, createInvitationRouter } from "./features/inv
 import { createMediaRouter } from "./features/media";
 import { createMusicRouter } from "./features/music";
 import { createPublicInvitationRouter } from "./features/public-invitation";
+import { createRsvpAdminRouter, createRsvpPublicRouter } from "./features/rsvp";
 import { createTemplateRouter } from "./features/template";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
@@ -45,8 +46,8 @@ export function createApp(): Express {
     res.json({ data: { status: "ok" } });
   });
 
-  // Invitation pages (fitur 07): no login, no session.
-  app.use("/api/public", createPublicInvitationRouter());
+  // Invitation pages (fitur 07) and the RSVP form (fitur 09): no login, no session.
+  app.use("/api/public", createPublicInvitationRouter(), createRsvpPublicRouter());
 
   const adminSession = createAdminSession();
   app.use("/api/auth", adminSession, createAuthRouter());
@@ -67,6 +68,7 @@ function createAdminRouter(): Router {
   router.use("/categories", createCategoryDemoRouter(), createCategoryRouter());
   router.use("/templates", createTemplateRouter());
   router.use("/invitations/:id/guests", createGuestAdminRouter());
+  router.use("/invitations/:id/rsvps", createRsvpAdminRouter());
   router.use("/invitations", createInvitationRouter());
   router.use("/media", createMediaRouter());
   router.use("/music", createMusicRouter());

@@ -28,13 +28,14 @@ apps/web/src/templates/
 │   ├── MusicPlayer.tsx          # tombol putar/jeda musik
 │   ├── hooks/
 │   │   ├── useCountdown.ts
-│   │   ├── useRsvpForm.ts       # kirim RSVP (atau simulasi di demo/preview)
+│   │   ├── useRsvpForm.ts       # isi ulang, kirim RSVP (atau simulasi di demo/preview), canEdit, submitLabel
 │   │   └── useCopyToClipboard.ts
 │   └── components/              # komponen tanpa gaya yang bisa dipakai template
 │       ├── GuestGreeting.tsx    # "Kepada Yth. …"
 │       ├── EventDateTime.tsx
 │       ├── MapsButton.tsx
 │       ├── YoutubeEmbed.tsx
+│       ├── RsvpHoneypot.tsx     # field jebakan spam, wajib dipasang di form RSVP (fitur 09 aturan 7)
 │       └── ...
 └── pernikahan/
     └── elegan-01/
@@ -94,7 +95,8 @@ interface SectionProps<K extends SectionKey> {
 
 interface ViewContext {
   mode: "public" | "demo" | "preview";
-  guest: { name: string | null; code: string | null; registered: boolean };
+  guest: { name: string | null; code: string | null; registered: boolean;
+           rsvp: { attendance; pax } | null };   // jawaban sebelumnya (fitur 09)
   invitation: { slug: string | null; rsvpOpen: boolean; rsvpMaxPax: number };
 }
 ```

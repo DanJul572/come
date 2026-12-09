@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `PENDING` — RSVP tahap 09a: data, API kirim & admin, status RSVP di daftar tamu (fitur 09)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/09-rsvp.md`](features/09-rsvp.md) · **Keputusan:** [`00-kuesioner-fitur-09.md`](00-kuesioner-fitur-09.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 09, spesifikasi 09 v2 (aturan 1–22), tabel `rsvps` di model data (dengan `responded_at`), catatan di 03 (`ViewContext.guest.rsvp`, `RsvpHoneypot`), 04 (tab RSVP), 07 (`guest.rsvp`, `isRsvpOpen` pindah ke fitur RSVP), 08 v3 (aturan 4 kode tamu kini membuka jawaban RSVP, kolom/filter RSVP), 11 (route portal RSVP yang tinggal dipasang), arsitektur (`TRUST_PROXY` wajib di produksi).
+- **Shared:** `rsvp/constants.ts` (batas, pesan, nama field honeypot), `createRsvpSchema` + field `website`, `listRsvpsQuerySchema`, `types/rsvp.ts`, field `rsvp` di `GuestItem` dan filter `rsvp` di daftar tamu, `guest.rsvp` di respons halaman publik.
+- **Database:** tabel `rsvps` + enum `rsvp_attendance`, `guest_id` unik dengan FK `ON DELETE SET NULL`, CHECK `pax` (TIDAK_HADIR = 0, lainnya 1–20), index `(invitation_id, responded_at)`; migrasi `20261209150421_rsvps`.
+- **API** (`apps/api/src/features/rsvp/`): `POST /api/public/invitations/:slug/rsvp` (404 DRAF/demo, 403 tertutup, upsert satu baris per tamu terdaftar, entri baru untuk link bebas atau kode yang tidak ditemukan, honeypot, rate limit 10/menit per IP + slug); `/api/admin/invitations/:id/rsvps` daftar (filter kehadiran/terdaftar, cari nama/nomor, terbaru di atas), `/summary`, `/export.csv` (BOM, nomor format tampilan, label, waktu WIB), hapus. Service menerima aktor `admin`/`customer` untuk fitur 11; undangan demo 404.
+- **Fitur lain:** `isRsvpOpen` dipakai bersama halaman publik dan endpoint kirim; `?g=` mengirim jawaban sebelumnya; daftar tamu memuat `rsvp` dan filter `rsvp`; mengubah nama tamu ikut mengubah nama RSVP tanpa mengubah waktu respons. Web: `ViewContext.guest.rsvp` diteruskan ke template.
+- **Test:** unit (skema, ekspor CSV), integrasi API (dua kiriman & kiriman bersamaan, link bebas, kode tak dikenal, pax, tertutup/404, honeypot, rate limit, jawaban sebelumnya di `?g=`, daftar/filter/cari, rekap, CSV, hapus, demo, aktor customer, hapus & ganti nama tamu, kolom/filter RSVP tamu).
+
+**Masih terbuka**
+- Form RSVP (isi ulang, "Perbarui Konfirmasi", honeypot, `canEdit`), tab RSVP, dan kolom RSVP di tab Tamu (tahap 09b).
+- Route portal `/api/portal/:token/rsvps` menunggu `requirePortal` di fitur 11.
+
+---
+
 ## `1fedc59` — Tamu: kartu di bawah 1024 px (perbaikan fitur 08)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) §8

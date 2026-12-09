@@ -142,6 +142,7 @@ model Invitation {
   /// Back-relations (no column).
   media              Media[]
   guests             Guest[]
+  rsvps              Rsvp[]
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -219,9 +220,43 @@ model Guest {
   source       GuestSource
   createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Back-relation (no column): the guest's RSVP, if any (fitur 09).
+  rsvp         Rsvp?
 
   @@unique([invitationId, phone])
   @@unique([invitationId, code])
   @@index([invitationId, createdAt])
   @@map("guests")
+}
+
+/// docs/features/09-rsvp.md rule 1.
+enum RsvpAttendance {
+  HADIR
+  TIDAK_HADIR
+  RAGU
+
+  @@map("rsvp_attendance")
+}
+
+/// One answer to the RSVP form (docs/02-model-data.md §2.9, docs/features/09-rsvp.md).
+/// guest_id set = registered guest (one RSVP, upserted on the unique index, rule 2);
+/// null = free link, or the guest was deleted later (rule 9).
+/// CHECK constraint in the migration: TIDAK_HADIR has pax 0, the others 1–20.
+model Rsvp {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  invitationId String         @map("invitation_id") @db.Uuid
+  invitation   Invitation     @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  guestId      String?        @unique @map("guest_id") @db.Uuid
+  guest        Guest?         @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  /// For a registered guest, kept equal to the guest's name (rule 10).
+  name         String         @db.VarChar(100)
+  attendance   RsvpAttendance
+  pax          Int            @db.SmallInt
+  /// Last time the guest sent or updated the answer (rule 11); renaming the guest leaves it alone.
+  respondedAt  DateTime       @default(now()) @map("responded_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([invitationId, respondedAt])
+  @@map("rsvps")
 }

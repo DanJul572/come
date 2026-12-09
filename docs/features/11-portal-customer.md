@@ -79,13 +79,17 @@ Kolom `portal_token`, `portal_pin_encrypted`, `portal_pin_version` di `invitatio
 
 Fitur tamu, RSVP, dan WhatsApp untuk portal ada di `/api/portal/:token/...` dan dijelaskan di dokumen masing-masing. Semuanya dilindungi middleware `requirePortal`.
 
+Yang sudah disiapkan fitur lain dan tinggal dipasang di fitur ini:
+- **Tamu** ([08](08-tamu.md)): `guestService` dengan aktor `customer`; tambah `guest.portal.routes.ts`, pasang `GuestManager` dengan `scope` portal dan `readOnly` saat BERAKHIR.
+- **RSVP** ([09](09-rsvp.md)): `rsvpService` dengan aktor `customer` (lihat saat AKTIF/BERAKHIR, tidak bisa hapus); tambah `rsvp.portal.routes.ts` (`/rsvps`, `/rsvps/summary`, `/rsvps/export.csv`, tanpa DELETE), pasang `RsvpManager` dengan `scope` portal dan `canDelete={false}`.
+
 ## 8. Halaman / UI
 **`/kelola/[token]`** (dioptimalkan untuk ponsel):
 - **Header:** judul undangan, badge status, tanggal berakhir, tombol "Lihat Undangan", tombol "Keluar".
 - **Tab:**
   - **Tamu**: `GuestManager` + tombol Kirim WA ([08](08-tamu.md), [10](10-whatsapp.md))
   - **Pesan WA**: editor pesan ([10](10-whatsapp.md))
-  - **Kehadiran**: rekap + tabel RSVP ([09](09-rsvp.md))
+  - **Kehadiran**: `RsvpManager` (rekap, tabel, Unduh CSV, info "hubungi admin" untuk entri tak dikenal) ([09](09-rsvp.md))
 - Saat BERAKHIR, tampil banner "Undangan sudah berakhir. Data hanya bisa dilihat."
 - **Form PIN**: 6 kotak angka, otomatis pindah ke kotak berikut, keyboard angka di ponsel.
 

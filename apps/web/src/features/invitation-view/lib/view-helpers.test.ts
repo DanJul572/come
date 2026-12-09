@@ -28,16 +28,18 @@ const view: PublicInvitationView = {
 
 describe("resolveGuest (questionnaire 07 A4)", () => {
   it("prefers the registered guest of ?g=, whose name is locked", () => {
-    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9" }, "Nama Bebas")).toEqual({
+    const rsvp = { attendance: "HADIR", pax: 2 } as const;
+    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9", rsvp }, "Nama Bebas")).toEqual({
       name: "Pak Ahmad",
       code: "k7x2p9",
       registered: true,
+      rsvp,
     });
   });
 
   it("falls back to ?to=, then to nobody", () => {
-    expect(resolveGuest(null, "Nama Bebas")).toEqual({ name: "Nama Bebas", code: null, registered: false });
-    expect(resolveGuest(null, null)).toEqual({ name: null, code: null, registered: false });
+    expect(resolveGuest(null, "Nama Bebas")).toEqual({ name: "Nama Bebas", code: null, registered: false, rsvp: null });
+    expect(resolveGuest(null, null)).toEqual({ name: null, code: null, registered: false, rsvp: null });
   });
 
   it("reads the first value of a repeated parameter", () => {

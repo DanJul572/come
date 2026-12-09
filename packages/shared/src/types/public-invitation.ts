@@ -1,3 +1,4 @@
+import type { RsvpAttendance } from "../schemas/rsvp";
 import type { EffectiveStatus } from "../invitation/status";
 
 /**
@@ -39,8 +40,11 @@ export interface PublicInvitationView {
     open: boolean;
     maxPax: number;
   };
-  /** The registered guest of ?g= (fitur 08); null when there is no valid code. */
-  guest: { name: string; code: string } | null;
+  /**
+   * The registered guest of ?g= (fitur 08); null when there is no valid code. `rsvp` is
+   * the guest's previous answer, to fill the form again (docs/features/09-rsvp.md rule 8).
+   */
+  guest: { name: string; code: string; rsvp: { attendance: RsvpAttendance; pax: number } | null } | null;
   og: PublicOg;
 }
 
