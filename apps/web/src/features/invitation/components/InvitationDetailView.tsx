@@ -4,6 +4,7 @@ import { toWibDate } from "@come/shared";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { GuestManager, type GuestScope } from "@/features/guest";
+import { RsvpManager, type RsvpScope } from "@/features/rsvp";
 import { formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
@@ -25,13 +26,14 @@ const TABS = [
   { key: "konten", label: "Konten" },
   { key: "pengaturan", label: "Pengaturan" },
   { key: "tamu", label: "Tamu" },
+  { key: "rsvp", label: "RSVP" },
   { key: "akses", label: "Akses Customer" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 /**
- * /admin/undangan/[id] (§8): header with status and actions, and the tabs. RSVP and
- * Pembayaran tabs are added by fitur 09 and 12.
+ * /admin/undangan/[id] (§8): header with status and actions, and the tabs. The
+ * Pembayaran tab is added by fitur 12.
  */
 export function InvitationDetailView({ id }: { id: string }) {
   const invitation = useInvitation(id);
@@ -43,6 +45,7 @@ export function InvitationDetailView({ id }: { id: string }) {
   const { refetch } = invitation;
   const reload = useCallback(async () => (await refetch()).data, [refetch]);
   const guestScope = useMemo<GuestScope>(() => ({ kind: "admin", invitationId: id }), [id]);
+  const rsvpScope = useMemo<RsvpScope>(() => ({ kind: "admin", invitationId: id }), [id]);
 
   /** From the failed-activation dialog: open the tab, and mark what is missing in Konten. */
   const fixActivationProblems = useCallback((target: "konten" | "pengaturan") => {
@@ -186,6 +189,11 @@ export function InvitationDetailView({ id }: { id: string }) {
       {tab === "tamu" ? (
         <div role="tabpanel" id="panel-tamu" aria-labelledby="tab-tamu">
           <GuestManager scope={guestScope} invitationActive={data.effectiveStatus === "AKTIF"} />
+        </div>
+      ) : null}
+      {tab === "rsvp" ? (
+        <div role="tabpanel" id="panel-rsvp" aria-labelledby="tab-rsvp">
+          <RsvpManager scope={rsvpScope} canDelete />
         </div>
       ) : null}
       {tab === "akses" ? (

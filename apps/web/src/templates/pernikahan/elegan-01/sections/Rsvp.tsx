@@ -1,7 +1,7 @@
 "use client";
 
 import { RSVP_ATTENDANCES, RSVP_ATTENDANCE_LABELS } from "@come/shared";
-import { useRsvpForm, type SectionProps } from "@/templates/_core";
+import { RsvpHoneypot, useRsvpForm, type SectionProps } from "@/templates/_core";
 import { SectionHeading } from "../components/SectionHeading";
 
 export function Rsvp({ data, ctx }: SectionProps<"pernikahan", "rsvp">) {
@@ -18,12 +18,17 @@ export function Rsvp({ data, ctx }: SectionProps<"pernikahan", "rsvp">) {
         <div className="tpl-card" role="status">
           <p className="tpl-script text-4xl">Terima kasih</p>
           <p className="mt-2 text-(--tpl-muted)">Terima kasih atas konfirmasinya.</p>
-          <button type="button" className="tpl-button mt-6" onClick={form.reset}>
-            Ubah Jawaban
-          </button>
+          {form.canEdit ? (
+            <button type="button" className="tpl-button mt-6" onClick={form.reset}>
+              Ubah Jawaban
+            </button>
+          ) : (
+            <p className="mt-2 text-sm text-(--tpl-muted)">{form.editHint}</p>
+          )}
         </div>
       ) : (
-        <form className="tpl-card space-y-5 text-left" onSubmit={form.submit} noValidate>
+        <form className="tpl-card relative space-y-5 text-left" onSubmit={form.submit} noValidate>
+          <RsvpHoneypot {...form.honeypot} />
           <div>
             <label htmlFor="rsvp-name" className="mb-1.5 block text-sm font-semibold">
               Nama
@@ -100,7 +105,7 @@ export function Rsvp({ data, ctx }: SectionProps<"pernikahan", "rsvp">) {
           ) : null}
 
           <button type="submit" className="tpl-button tpl-button--solid w-full" disabled={form.status === "submitting"}>
-            {form.status === "submitting" ? "Mengirim…" : "Kirim Konfirmasi"}
+            {form.status === "submitting" ? "Mengirim…" : form.submitLabel}
           </button>
         </form>
       )}

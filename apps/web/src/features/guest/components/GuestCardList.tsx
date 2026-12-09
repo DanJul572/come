@@ -2,6 +2,7 @@
 
 import { Button } from "@/shared/ui/button";
 import { CopyButton } from "@/shared/ui/copy-button";
+import { GuestRsvpStatus } from "./GuestRsvpStatus";
 import type { GuestListProps } from "./GuestTable";
 import { SentStatus } from "./SentStatus";
 
@@ -24,7 +25,10 @@ export function GuestCardList({ items, readOnly, selected, onToggle, onEdit, onD
             <div className="min-w-0 flex-1 space-y-1">
               <p className="font-medium break-words">{guest.name}</p>
               <p className="text-sm text-muted-foreground tabular-nums">{guest.phoneDisplay}</p>
-              <SentStatus sentAt={guest.sentAt} />
+              <div className="flex flex-wrap items-start gap-2">
+                <SentStatus sentAt={guest.sentAt} />
+                <GuestRsvpStatus rsvp={guest.rsvp} />
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

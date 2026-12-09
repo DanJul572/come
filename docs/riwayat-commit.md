@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `PENDING` — RSVP tahap 09b: form RSVP, tab RSVP, status RSVP di tab Tamu (fitur 09)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/09-rsvp.md`](features/09-rsvp.md) · **Keputusan:** [`00-kuesioner-fitur-09.md`](00-kuesioner-fitur-09.md)
+
+**Garis besar**
+- **Form RSVP** (`apps/web/src/templates/_core/`): `useRsvpForm` mengisi ulang jawaban tamu terdaftar dari `ctx.guest.rsvp`, memberi `submitLabel` ("Perbarui Konfirmasi"), `canEdit`/`editHint` (link bebas tanpa "Ubah Jawaban"), dan state honeypot; komponen baru `RsvpHoneypot`. Section `Rsvp` elegan-01 memakainya.
+- **Web RSVP** (`apps/web/src/features/rsvp/`): `rsvpApi` dengan `scope` admin/portal, query daftar per halaman & "Muat lebih banyak", rekap, hapus. `RsvpManager`: total respons, 4 kartu rekap, Unduh CSV, cari, filter kehadiran & terdaftar, tabel (≥ 1024 px) atau kartu, dialog hapus (prop `canDelete`, info "hubungi admin" untuk portal). `AttendanceBadge` dipakai juga di daftar tamu.
+- **Detail undangan:** tab "RSVP" di antara Tamu dan Akses Customer.
+- **Tab Tamu:** filter RSVP; status RSVP ("Hadir · 2", "Belum RSVP") di bawah status kirim dalam satu kolom "Status", agar tabel tetap muat di 1024 px. `useMediaQuery` pindah ke `shared/hooks`.
+- **Test:** render template (isi ulang jawaban, tombol, honeypot).
+
+**Masih terbuka**
+- Dicek di browser (server dev): kirim lewat link personal, isi ulang + "Perbarui Konfirmasi", link bebas tanpa "Ubah Jawaban", tab RSVP (rekap, filter, hapus, BOM CSV), kolom & filter RSVP tab Tamu di 1024 px, kartu ponsel 375 px. Data uji sudah dihapus. Belum ada test komponen otomatis untuk tab RSVP.
+- CSV belum dibuka di Excel customer (pemisah koma, aturan 22).
+- Tab Kehadiran portal menunggu fitur 11.
+
+---
+
 ## `580c5e8` — RSVP tahap 09a: data, API kirim & admin, status RSVP di daftar tamu (fitur 09)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/09-rsvp.md`](features/09-rsvp.md) · **Keputusan:** [`00-kuesioner-fitur-09.md`](00-kuesioner-fitur-09.md)

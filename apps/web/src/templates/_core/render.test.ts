@@ -56,4 +56,25 @@ describe.each(templates.map((template) => template.slug))("template %s", (slug) 
     expect(html).toContain("&lt;b&gt;Pak Ahmad&lt;/b&gt;");
     expect(html).not.toContain("<b>Pak Ahmad</b>");
   });
+
+  it("fills the RSVP form with a registered guest's previous answer (docs/features/09-rsvp.md rule 8)", async () => {
+    const html = await render(slug, category.demoContent as InvitationContent, {
+      ...previewCtx,
+      mode: "public",
+      guest: { name: "Pak Ahmad", code: "k7x2p9", registered: true, rsvp: { attendance: "RAGU", pax: 2 } },
+    });
+    expect(html).toContain("Perbarui Konfirmasi");
+    // Lookaheads: React decides the order of the attributes.
+    expect(html).toMatch(/<input(?=[^>]*value="RAGU")(?=[^>]*checked)[^>]*>/);
+    expect(html).toMatch(/<option(?=[^>]*value="2")(?=[^>]*selected)[^>]*>/);
+    // Rule 7: the honeypot is in every form, out of the tab order.
+    expect(html).toMatch(/<input(?=[^>]*name="website")(?=[^>]*tabindex="-1")[^>]*>/);
+  });
+
+  it("a guest without an answer gets an empty choice and Kirim Konfirmasi", async () => {
+    const html = await render(slug, category.demoContent as InvitationContent);
+    expect(html).toContain("Kirim Konfirmasi");
+    expect(html).not.toContain("Perbarui Konfirmasi");
+    expect(html).not.toMatch(/<input(?=[^>]*name="rsvp-attendance")(?=[^>]*checked)[^>]*>/);
+  });
 });

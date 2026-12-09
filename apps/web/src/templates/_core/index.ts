@@ -4,6 +4,7 @@ export { CopyButton } from "./components/CopyButton";
 export { EventDateTime } from "./components/EventDateTime";
 export { GuestGreeting } from "./components/GuestGreeting";
 export { MapsButton } from "./components/MapsButton";
+export { RsvpHoneypot } from "./components/RsvpHoneypot";
 export { YoutubeEmbed } from "./components/YoutubeEmbed";
 export { OpenInvitationButton, useInvitationOpen } from "./CoverGate";
 export { useCountdown } from "./hooks/useCountdown";

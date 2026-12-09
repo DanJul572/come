@@ -122,7 +122,7 @@ Endpoint yang sama tersedia untuk dua jenis akses:
 ## 8. Halaman / UI
 Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab: Konten · Pengaturan · Tamu · RSVP · Akses Customer) dan nanti di **portal customer**:
 - Toolbar: pencarian, filter status kirim, filter RSVP (Semua/Sudah merespons/Belum merespons), tombol "Tambah Tamu", tombol "Import CSV".
-- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim, RSVP (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "—"), aksi (Salin Link, Edit, Hapus). Tombol Kirim WA ditambahkan fitur 10.
+- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim dan RSVP dalam satu kolom (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "Belum RSVP"), aksi (Salin Link, Edit, Hapus). Tombol Kirim WA ditambahkan fitur 10.
 - Penghitung: "Total 300 tamu · 120 sudah dikirim".
 - Di layar di bawah 1024 px (ponsel, tablet, atau jendela sempit, karena sidebar admin memakan tempat), tabel berganti menjadi daftar kartu dengan tombol "Muat lebih banyak"; mulai 1024 px memakai tabel dengan nomor halaman.
 - Dialog import: unduh contoh, tips format kolom nomor di Excel, laporan hasil, tombol "Unduh baris gagal".

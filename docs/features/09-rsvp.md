@@ -80,7 +80,7 @@ Pilih kehadiran ──▶ (jika Hadir/Ragu) pilih jumlah orang ──▶ Kirim
 14. Filter `attendance`: `all`/`HADIR`/`TIDAK_HADIR`/`RAGU`. Filter `registered`: `all`/`yes`/`no`.
 15. `q` minimal 2 karakter, mencari di **nama** (tidak peka huruf besar/kecil) dan **nomor HP** tamu terdaftar (dinormalisasi seperti aturan 21 fitur 08).
 16. `pageSize` default 50, maksimal 100. Urutan: **jawaban terbaru di atas** (`responded_at DESC`, lalu `id`).
-17. Setiap baris: nama, terdaftar/tidak, nomor HP (jika terdaftar), kehadiran, jumlah orang, waktu respons, dan tombol Hapus (admin saja, konfirmasi menyebut nama). Di bawah 1024 px tabel berganti menjadi kartu dengan "Muat lebih banyak", sama seperti daftar tamu.
+17. Setiap baris: nama (dengan keterangan "Tidak terdaftar" bila bukan tamu terdaftar), nomor HP (jika terdaftar), kehadiran dan jumlah orang (badge "Hadir · 2"), waktu respons, dan tombol Hapus (admin saja, konfirmasi menyebut nama). Di bawah 1024 px tabel berganti menjadi kartu dengan "Muat lebih banyak", sama seperti daftar tamu.
 
 ### Rekap
 | Angka | Cara hitung | Tampilan |
@@ -95,7 +95,7 @@ Rekap selalu menghitung semua RSVP undangan, bukan hasil filter.
 
 ### Status RSVP di daftar tamu
 18. Setiap item `GET …/guests` mendapat `rsvp: { attendance, pax, respondedAt } | null`. Filter `rsvp`: `all`/`responded`/`none`.
-19. Kolom "RSVP" di tabel dan kartu ponsel: badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "—". Penghitung "Total X tamu · Y sudah dikirim" tidak berubah.
+19. Status RSVP tampil di bawah status kirim (satu kolom "Status" di tabel, agar tabel tetap muat di 1024 px; juga di kartu ponsel): badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "Belum RSVP". Penghitung "Total X tamu · Y sudah dikirim" tidak berubah.
 
 ### Ekspor CSV
 20. Header: `nama,terdaftar,nomor_hp,kehadiran,jumlah_orang,waktu_respons`.

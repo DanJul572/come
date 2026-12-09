@@ -5,6 +5,7 @@ import {
   GUEST_LIMIT_REACHED_MESSAGE,
   GUEST_PAGE_SIZE_DEFAULT,
   type GuestItem,
+  type GuestRsvpFilter,
   type GuestSentFilter,
 } from "@come/shared";
 import { useEffect, useState } from "react";
@@ -17,7 +18,7 @@ import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
 import { Select } from "@/shared/ui/select";
 import type { GuestScope } from "../api/guest.api";
-import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { useGuests, useGuestsInfinite } from "../queries/useGuests";
 import { DeleteGuestsDialog } from "./DeleteGuestsDialog";
 import { GuestCardList } from "./GuestCardList";
@@ -42,6 +43,7 @@ const PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
 export function GuestManager({ scope, readOnly = false, invitationActive }: GuestManagerProps) {
   const [search, setSearch] = useState("");
   const [sent, setSent] = useState<GuestSentFilter>("all");
+  const [rsvp, setRsvp] = useState<GuestRsvpFilter>("all");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
@@ -52,8 +54,8 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
   // The admin sidebar takes ~230 px: below 1024 px the table gets too narrow, so cards are used.
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
-  const paged = useGuests(scope, { q, sent, page, pageSize: PAGE_SIZE }, isDesktop);
-  const infinite = useGuestsInfinite(scope, { q, sent, pageSize: PAGE_SIZE }, !isDesktop);
+  const paged = useGuests(scope, { q, sent, rsvp, page, pageSize: PAGE_SIZE }, isDesktop);
+  const infinite = useGuestsInfinite(scope, { q, sent, rsvp, pageSize: PAGE_SIZE }, !isDesktop);
   const query = isDesktop ? paged : infinite;
   const first = isDesktop ? paged.data : infinite.data?.pages[0];
   const items = (isDesktop ? paged.data?.items : infinite.data?.pages.flatMap((p) => p.items)) ?? [];
@@ -61,7 +63,7 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const counts = first?.counts;
   const atLimit = !!first && first.counts.total >= first.limit;
-  const filtered = q.length >= 2 || sent !== "all";
+  const filtered = q.length >= 2 || sent !== "all" || rsvp !== "all";
   const selectedItems = items.filter((guest) => selected.has(guest.id));
 
   // Deleting the last guests of the last page: go back to the page that still exists.
@@ -131,7 +133,7 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="space-y-1.5">
           <Label htmlFor="guest-search">Cari</Label>
           <Input
@@ -158,6 +160,21 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
             <option value="all">Semua</option>
             <option value="no">Belum dikirim</option>
             <option value="yes">Sudah dikirim</option>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="guest-rsvp">RSVP</Label>
+          <Select
+            id="guest-rsvp"
+            value={rsvp}
+            onChange={(event) => {
+              setRsvp(event.target.value as GuestRsvpFilter);
+              resetView();
+            }}
+          >
+            <option value="all">Semua</option>
+            <option value="responded">Sudah merespons</option>
+            <option value="none">Belum merespons</option>
           </Select>
         </div>
       </div>

@@ -5,6 +5,7 @@ import type {
   GuestInput,
   GuestItem,
   GuestListPage,
+  GuestRsvpFilter,
   GuestSentFilter,
 } from "@come/shared";
 import { apiRequest } from "@/shared/lib/http";
@@ -18,6 +19,7 @@ export type GuestScope = { kind: "admin"; invitationId: string } | { kind: "port
 export interface GuestListParams {
   q?: string;
   sent?: GuestSentFilter;
+  rsvp?: GuestRsvpFilter;
   page: number;
   pageSize: number;
 }
@@ -28,10 +30,11 @@ export function guestBasePath(scope: GuestScope): string {
     : `/portal/${encodeURIComponent(scope.token)}/guests`;
 }
 
-function listQuery({ q, sent, page, pageSize }: GuestListParams): string {
+function listQuery({ q, sent, rsvp, page, pageSize }: GuestListParams): string {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (q) params.set("q", q);
   if (sent && sent !== "all") params.set("sent", sent);
+  if (rsvp && rsvp !== "all") params.set("rsvp", rsvp);
   return `?${params}`;
 }
 

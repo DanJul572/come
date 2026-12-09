@@ -4,6 +4,7 @@ import type { GuestItem } from "@come/shared";
 import { Button } from "@/shared/ui/button";
 import { CopyButton } from "@/shared/ui/copy-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { GuestRsvpStatus } from "./GuestRsvpStatus";
 import { SentStatus } from "./SentStatus";
 
 export interface GuestListProps {
@@ -18,7 +19,7 @@ export interface GuestListProps {
 
 const checkboxClass = "size-4 accent-primary";
 
-/** Desktop list (docs/features/08-tamu.md §8). The RSVP column and Kirim WA come with fitur 09 and 10. */
+/** Desktop list (docs/features/08-tamu.md §8). Kirim WA comes with fitur 10. */
 export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, onEdit, onDelete }: GuestListProps) {
   const allChecked = items.length > 0 && items.every((guest) => selected.has(guest.id));
 
@@ -39,7 +40,7 @@ export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, o
           )}
           <TableHead>Nama</TableHead>
           <TableHead>Nomor WA</TableHead>
-          <TableHead>Status kirim</TableHead>
+          <TableHead>Status</TableHead>
           <TableHead className="text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -60,7 +61,11 @@ export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, o
             <TableCell className="min-w-40 font-medium">{guest.name}</TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">{guest.phoneDisplay}</TableCell>
             <TableCell>
-              <SentStatus sentAt={guest.sentAt} />
+              {/* One column for both, so the table still fits at 1024 px next to the sidebar. */}
+              <div className="flex flex-col items-start gap-1.5">
+                <SentStatus sentAt={guest.sentAt} />
+                <GuestRsvpStatus rsvp={guest.rsvp} />
+              </div>
             </TableCell>
             <TableCell>
               <div className="flex items-start justify-end gap-2">
