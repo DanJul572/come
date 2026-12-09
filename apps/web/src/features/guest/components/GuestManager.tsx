@@ -49,7 +49,8 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
   const [deleting, setDeleting] = useState<GuestItem[] | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const q = useDebouncedValue(search.trim(), 300);
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  // The admin sidebar takes ~230 px: below 1024 px the table gets too narrow, so cards are used.
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const paged = useGuests(scope, { q, sent, page, pageSize: PAGE_SIZE }, isDesktop);
   const infinite = useGuestsInfinite(scope, { q, sent, pageSize: PAGE_SIZE }, !isDesktop);

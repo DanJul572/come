@@ -124,7 +124,7 @@ Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab
 - Toolbar: pencarian, filter status kirim, tombol "Tambah Tamu", tombol "Import CSV".
 - Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim, aksi (Salin Link, Edit, Hapus). Kolom status RSVP dan tombol Kirim WA ditambahkan fitur 09 dan 10.
 - Penghitung: "Total 300 tamu · 120 sudah dikirim".
-- Di ponsel, tabel berganti menjadi daftar kartu dengan tombol "Muat lebih banyak"; di desktop memakai nomor halaman.
+- Di layar di bawah 1024 px (ponsel, tablet, atau jendela sempit, karena sidebar admin memakan tempat), tabel berganti menjadi daftar kartu dengan tombol "Muat lebih banyak"; mulai 1024 px memakai tabel dengan nomor halaman.
 - Dialog import: unduh contoh, tips format kolom nomor di Excel, laporan hasil, tombol "Unduh baris gagal".
 - Tab Tamu tidak ikut tanda ● "perubahan belum disimpan", karena setiap aksi tamu langsung tersimpan.
 

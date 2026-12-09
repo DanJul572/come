@@ -57,7 +57,7 @@ export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, o
                 />
               </TableCell>
             )}
-            <TableCell className="font-medium">{guest.name}</TableCell>
+            <TableCell className="min-w-40 font-medium">{guest.name}</TableCell>
             <TableCell className="whitespace-nowrap tabular-nums">{guest.phoneDisplay}</TableCell>
             <TableCell>
               <SentStatus sentAt={guest.sentAt} />

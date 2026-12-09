@@ -6,6 +6,19 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Tamu: kartu di bawah 1024 px (perbaikan fitur 08)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) §8
+
+**Garis besar**
+- `GuestManager` memakai tabel mulai lebar 1024 px (sebelumnya 768 px); di bawahnya memakai kartu. Kolom nama di `GuestTable` diberi lebar minimum.
+- Ditemukan saat demo: di lebar sekitar 800 px, sidebar admin membuat tabel terlalu sempit sehingga nama terlipat dan tombol Hapus terpotong.
+
+**Masih terbuka**
+- Dicek di browser pada lebar 800 px (kartu) dan 1280 px (tabel); belum ada test komponen otomatis.
+
+---
+
 ## `3c9ce95` — Tamu tahap 08b: tab Tamu di dashboard admin (fitur 08)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) · **Keputusan:** [`00-kuesioner-fitur-08.md`](00-kuesioner-fitur-08.md)
