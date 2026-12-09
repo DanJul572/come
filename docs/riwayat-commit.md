@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Tamu tahap 08a: data, API, import CSV, link personal (fitur 08)
+## `d82c26e` — Tamu tahap 08a: data, API, import CSV, link personal (fitur 08)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) · **Keputusan:** [`00-kuesioner-fitur-08.md`](00-kuesioner-fitur-08.md)
 
