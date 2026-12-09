@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Koleksi musik (fitur 06)
+## `06cf3d2` — Koleksi musik (fitur 06)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/06-musik.md`](features/06-musik.md) · **Keputusan:** [`00-kuesioner-fitur-06.md`](00-kuesioner-fitur-06.md)
 
