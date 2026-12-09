@@ -52,6 +52,11 @@ export const invitationRepository = {
     return count === 1;
   },
 
+  /** A write without optimistic locking (the demo's music, questionnaire 07 D2). */
+  update(id: string, data: Prisma.InvitationUncheckedUpdateInput) {
+    return prisma.invitation.update({ where: { id }, data, include: withTemplate });
+  },
+
   /** Status change guarded by the current status, so two clicks cannot both succeed. */
   async updateIfStatus(id: string, from: InvitationStatus[], data: Prisma.InvitationUncheckedUpdateManyInput) {
     const { count } = await prisma.invitation.updateMany({ where: { id, status: { in: from } }, data });

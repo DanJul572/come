@@ -179,7 +179,8 @@ apps/web/src/
 **Aturan per fitur (frontend):**
 - File di `app/` hanya mengambil parameter route lalu merender komponen dari `features/*`.
 - Fitur lain hanya boleh mengimpor dari `index.ts` sebuah fitur.
-- Data dari API hanya diambil lewat hook di `queries/`, tidak lewat `fetch` di dalam komponen. Pengecualiannya halaman SSR publik, yang memakai fungsi di `api/` secara langsung dari server component.
+- Data dari API hanya diambil lewat hook di `queries/`, tidak lewat `fetch` di dalam komponen. Pengecualiannya halaman SSR publik, yang memakai fungsi di `api/` secara langsung dari server component (`features/invitation-view/api/`, dibungkus React `cache()` agar `generateMetadata` dan halaman berbagi satu panggilan per request).
+- 404 seluruh situs memakai `app/not-found.tsx` (halaman netral "Undangan tidak ditemukan").
 
 ## 4. Konvensi API
 
@@ -204,7 +205,7 @@ apps/web/src/
 | Session admin | Cookie `httpOnly`, `secure`, `sameSite=lax`, berlaku 7 hari |
 | Session portal | Cookie terpisah per undangan, berlaku 30 hari, batal otomatis saat PIN dibuat ulang |
 | CSRF | Endpoint yang mengubah data hanya menerima `application/json` (kecuali upload) dan memeriksa header `Origin` |
-| Rate limit | Login admin, PIN portal, kirim RSVP, upload (60 per menit per admin) |
+| Rate limit | Login admin, PIN portal, kirim RSVP, upload (60 per menit per admin). Halaman undangan publik (120 per menit per IP) dibatasi di **Nginx**, karena API publik dipanggil server Next.js sehingga di API semua tamu terlihat dengan satu IP ([fitur 07](features/07-tampilan-undangan.md) aturan 11) |
 | Input teks | Semua teks dari admin/customer/tamu dirender sebagai teks biasa, tidak sebagai HTML |
 | Gambar | Tipe dicek dari isi file; maksimal 5 MB dan 50 megapiksel; data EXIF (termasuk lokasi GPS) dihapus saat kompres; nama file UUID acak |
 | Token | Token preview, token portal, dan kode tamu dibuat dengan generator acak yang aman (crypto) |
@@ -225,9 +226,10 @@ volumes:
   uploads:   # dipakai bersama oleh api (tulis) & nginx (baca)
 ```
 
-- **Nginx (nanti):** `location /uploads/` membaca volume `uploads` dengan header cache panjang, `client_max_body_size 6m` (upload maksimal 5 MB + data form), lalu API dijalankan dengan `SERVE_UPLOADS=false`.
+- **Nginx (nanti):** `location /uploads/` membaca volume `uploads` dengan header cache panjang, `client_max_body_size 6m` (upload maksimal 5 MB + data form), lalu API dijalankan dengan `SERVE_UPLOADS=false`. Halaman undangan (`/<slug>`, `/preview/*`, `/demo/*`) dibatasi `limit_req` 120 request per menit per IP ([fitur 07](features/07-tampilan-undangan.md) aturan 11).
 - **Backup:** `pg_dump` harian lewat cron di VPS, simpan 14 hari terakhir. Folder `uploads` juga ikut di-backup.
-- **Variabel lingkungan:** `DATABASE_URL`, `SESSION_SECRET`, `APP_KEY` (enkripsi PIN), `APP_URL`, `UPLOAD_DIR` (folder gambar, wajib bisa ditulis), `SERVE_UPLOADS` (Express menyajikan `/uploads`, default `true`), `TZ=Asia/Jakarta`.
+- **Variabel lingkungan API:** `DATABASE_URL`, `SESSION_SECRET`, `APP_KEY` (enkripsi PIN), `APP_URL`, `UPLOAD_DIR` (folder gambar, wajib bisa ditulis), `SERVE_UPLOADS` (Express menyajikan `/uploads`, default `true`), `TZ=Asia/Jakarta`.
+- **Variabel lingkungan web:** `API_INTERNAL_URL` (alamat API dari server Next.js) dan `APP_URL` (sama dengan API; dipakai untuk URL absolut `og:image`/`og:url`, [fitur 07](features/07-tampilan-undangan.md) aturan 4). Divalidasi saat server Next.js start (`src/instrumentation.ts`).
 
 ## 7. Saat Aplikasi API Dijalankan
 

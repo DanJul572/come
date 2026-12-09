@@ -6,13 +6,14 @@ import { isApiError } from "@/shared/lib/http";
 import { LoadError } from "@/shared/ui/load-error";
 import { useUnsavedChangesGuard } from "../hooks/useUnsavedChangesGuard";
 import { useDemoInvitation } from "../queries/useInvitation";
+import { DemoMusicCard } from "./DemoMusicCard";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { ContentEditor } from "./editor/ContentEditor";
 
 /**
  * /admin/kategori/[code]/demo (rule 24, §8): the same content editor as the Konten tab,
- * for the category's demo invitation. No settings, guests, RSVP, payments or customer
- * access: a demo has no slug, end date or preview link.
+ * for the category's demo invitation, plus its music (fitur 07 §6). No settings, guests,
+ * RSVP, payments or customer access: a demo has no slug, end date or preview link.
  */
 export function DemoEditorView({ categoryCode }: { categoryCode: string }) {
   const demo = useDemoInvitation(categoryCode);
@@ -39,10 +40,11 @@ export function DemoEditorView({ categoryCode }: { categoryCode: string }) {
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">Undangan Demo — {data.categoryLabel}</h1>
         <p className="text-sm text-muted-foreground">
-          Konten contoh untuk semua link demo template {data.categoryLabel}. Sampai fitur Tampilan Undangan selesai,
-          link /demo/&lt;template&gt; masih memakai konten bawaan dari kode.
+          Konten contoh untuk semua link demo template {data.categoryLabel} (/demo/&lt;template&gt;). Perubahan langsung
+          terlihat setelah halaman demo dimuat ulang.
         </p>
       </header>
+      <DemoMusicCard demo={data} />
       <ContentEditor invitation={data} onDirtyChange={setDirty} onReload={reload} />
       <UnsavedChangesDialog guard={guard} />
     </div>

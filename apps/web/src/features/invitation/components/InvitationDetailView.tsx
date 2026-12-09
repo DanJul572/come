@@ -105,6 +105,16 @@ export function InvitationDetailView({ id }: { id: string }) {
                 Buka Preview
               </a>
             ) : null}
+            {data.publicUrl && data.effectiveStatus === "AKTIF" ? (
+              <a
+                href={data.publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClassName({ variant: "outline" })}
+              >
+                Buka Undangan
+              </a>
+            ) : null}
             {data.publicUrl ? <CopyButton text={data.publicUrl} label="Salin Link Undangan" /> : null}
             <StatusActions
               invitation={data}

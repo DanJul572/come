@@ -94,6 +94,16 @@ export const mediaService = {
     return rewriteImageUrls(content, (mediaId) => uploadUrl(own.get(mediaId)!.path));
   },
 
+  /**
+   * URL of the 1200×630 JPEG made for the cover photo (rule 6), for the link preview of
+   * the invitation page (fitur 07 rule 4). null when the image is not this invitation's
+   * or has no such version; the page then uses the template's default image.
+   */
+  async ogUrlOf(invitationId: string, mediaId: string): Promise<string | null> {
+    const row = await mediaRepository.findOgPath(invitationId, mediaId);
+    return row?.ogPath ? uploadUrl(row.ogPath) : null;
+  },
+
   /** Read BEFORE an invitation is deleted: its rows are gone afterwards (cascade). */
   async filesOfInvitation(invitationId: string): Promise<string[]> {
     return filePathsOf(await mediaRepository.findByInvitation(invitationId));

@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Tampilan undangan: publik, preview, demo (fitur 07)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-07.md`](00-kuesioner-fitur-07.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 07, spesifikasi 07 v2 (aturan 1–13, bentuk respons publik), catatan di 03 (performa foto cover, render konten kosong), 04 (preview & demo selesai, tombol "Buka Undangan"), 06 (musik demo selesai), 08 (`findGuestByCode`), 09 (`rsvp.open` & form di preview), arsitektur (rate limit halaman publik di Nginx, env web).
+- **Shared** (`packages/shared/src/`): `ogTitlePrefix` di definisi kategori ("The Wedding of"), `invitation/page-title.ts` (`getPageTitle`, `getDemoPageTitle`, ukuran OG 1200×630), `guest/code.ts` (alfabet & format kode tamu), `types/public-invitation.ts` (`PublicInvitationResult`), `updateDemoMusicSchema`.
+- **API** (`apps/api/src/features/public-invitation/`): `GET /api/public/invitations/:slug?g=`, `/preview/:token`, `/demo/:templateSlug` tanpa login, `Cache-Control: no-store`, tanpa rate limit per IP. Respons daftar putih (repository hanya membaca kolom halaman), section aktif saja, status efektif (DRAF 404; NONAKTIF/BERAKHIR/template dihapus hanya judul), `rsvp.open` per mode, musik, OG dari versi JPEG foto cover (`mediaService.ogUrlOf`) atau gambar default template. `?g=` diterima, pencariannya menunggu fitur 08.
+- **Musik demo:** `PUT /api/admin/categories/:code/demo/music` (aturan 06 no. 11, tanpa kunci optimistik) dan kartu "Musik Demo" di editor demo; versi baru dicatat sebagai simpanan tab sendiri agar simpan konten tidak bentrok.
+- **Web:** halaman `/[slug]` (redirect 308 huruf besar, 404 format salah), `/preview/[token]`, `/demo/[template]` dari database (menggantikan `demoContent` dari kode), `app/not-found.tsx` netral, `StatusPage`, `InvitationPage`, metadata Open Graph/Twitter dengan URL absolut. Env baru `APP_URL` di web (divalidasi di `instrumentation.ts`, ditambahkan ke `.env.example` dan `docker-compose.yml`). Tombol "Buka Undangan" di detail undangan saat AKTIF. Foto cover `elegan-01` dimuat `fetchPriority="high"`.
+- **Test:** integrasi API publik & musik demo (16), unit test helper halaman, render semua template dengan konten kosong dan konten demo.
+
+**Masih terbuka**
+- Preview link WhatsApp sungguhan belum dicek (butuh domain publik); meta tag di `<head>` sudah dicek lewat HTML dengan user agent WhatsApp.
+- Dicek di browser (server dev, tampilan ponsel): halaman publik dengan `?to=`, kunci scroll & "Buka Undangan", preview dengan RSVP simulasi, demo dari database, redirect huruf besar, 404, kartu "Musik Demo" lalu musik diputar & dijeda di link demo, tombol "Buka Undangan" admin. Belum ada test komponen otomatis untuk kartu Musik Demo.
+- Label tombol kehadiran RSVP `elegan-01` ("TIDAK HADIR", "MASIH RAGU") terpotong di lebar 375 px (desain fitur 03).
+- Kirim RSVP di halaman publik gagal sampai fitur 09; nama dari `?g=` menunggu fitur 08; rate limit halaman publik menunggu Nginx.
+
+---
+
 ## `06cf3d2` — Koleksi musik (fitur 06)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/06-musik.md`](features/06-musik.md) · **Keputusan:** [`00-kuesioner-fitur-06.md`](00-kuesioner-fitur-06.md)

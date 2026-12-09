@@ -22,8 +22,8 @@ Fitur 04 dibangun sebelum fitur 05, 06, dan 07. Sampai fitur itu selesai:
 |---|---|---|
 | Field gambar (foto cover, foto mempelai, galeri, foto love story, QRIS) | [05 Media](05-media.md) | **Selesai di fitur 05.** Sebelumnya tampil nonaktif dan galeri harus dinonaktifkan agar undangan bisa diaktifkan; sekarang upload berjalan dan galeri mengikuti aturan normal (minimal 1 foto jika aktif). Gambar diperiksa saat konten disimpan ([05](05-media.md) aturan 12). |
 | Pilihan musik di tab Pengaturan | [06 Musik](06-musik.md) | **Selesai di fitur 06.** Sebelumnya tampil nonaktif dan `music_id` tanpa foreign key; sekarang dropdown musik + toggle "Musik aktif" berjalan dengan aturan [06](06-musik.md) aturan 11. |
-| Tombol "Buka Preview" | [07 Tampilan](07-tampilan-undangan.md) | Tetap tampil; `/preview/<token>` masih 404. |
-| Link demo `/demo/<template>` | [07 Tampilan](07-tampilan-undangan.md) | Masih memakai `demoContent` dari kode. Undangan demo di database baru dipakai di fitur 07. |
+| Tombol "Buka Preview" | [07 Tampilan](07-tampilan-undangan.md) | **Selesai di fitur 07.** `/preview/<token>` menampilkan undangan dalam status apa pun. Fitur 07 juga menambah tombol **"Buka Undangan"** (link publik) yang tampil saat status efektif AKTIF. |
+| Link demo `/demo/<template>` | [07 Tampilan](07-tampilan-undangan.md) | **Selesai di fitur 07.** Link demo membaca undangan demo di database, dan editor demo mendapat kartu "Musik Demo". |
 
 ## 3. User Story
 - Sebagai **admin**, saya ingin membuat undangan dari template pilihan customer, lalu mengisi kontennya.

@@ -2,6 +2,7 @@ import type {
   CreateInvitationInput,
   InvitationDetail,
   SaveInvitationContentInput,
+  UpdateDemoMusicInput,
   UpdateInvitationSettingsInput,
 } from "@come/shared";
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
@@ -79,6 +80,26 @@ export function useDeactivateInvitation(id: string) {
     onSuccess: (invitation, _input, context) => {
       if (context.previous) recordOwnVersion(context.previous, invitation.updatedAt);
       storeDetail(queryClient, invitation);
+    },
+  });
+}
+
+/**
+ * Music of a category's demo (fitur 07 §6). Sent without a version: the API does not
+ * lock it, and recording the new version as this tab's own keeps the content editor of
+ * the same page from reporting a conflict on its next save.
+ */
+export function useSaveDemoMusic(categoryCode: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateDemoMusicInput) => invitationApi.saveDemoMusic(categoryCode, input),
+    onMutate: () => ({
+      previous: queryClient.getQueryData<InvitationDetail>(invitationKeys.demo(categoryCode))?.updatedAt,
+    }),
+    onSuccess: (invitation, _input, context) => {
+      if (context.previous) recordOwnVersion(context.previous, invitation.updatedAt);
+      storeDetail(queryClient, invitation);
+      void queryClient.invalidateQueries({ queryKey: musicKeys.lists() }); // usedCount of the music list
     },
   });
 }

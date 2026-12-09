@@ -6,5 +6,6 @@ export {
   deleteInvitationSchema,
   listInvitationsQuerySchema,
   saveInvitationContentSchema,
+  updateDemoMusicSchema,
   updateInvitationSettingsSchema,
 } from "@come/shared";

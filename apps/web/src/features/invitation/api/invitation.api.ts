@@ -7,6 +7,7 @@ import type {
   InvitationPortalAccess,
   SaveInvitationContentInput,
   SlugAvailability,
+  UpdateDemoMusicInput,
   UpdateInvitationSettingsInput,
 } from "@come/shared";
 import { apiRequest } from "@/shared/lib/http";
@@ -45,6 +46,12 @@ export const invitationApi = {
     apiRequest<void>(byId(id), { method: "DELETE", body: { confirmSlug } }),
   demo: (categoryCode: string) =>
     apiRequest<InvitationDetail>(`/admin/categories/${encodeURIComponent(categoryCode)}/demo`),
+  /** Music of the demo invitation (fitur 07 §6): the demo has no settings tab. */
+  saveDemoMusic: (categoryCode: string, input: UpdateDemoMusicInput) =>
+    apiRequest<InvitationDetail>(`/admin/categories/${encodeURIComponent(categoryCode)}/demo/music`, {
+      method: "PUT",
+      body: input,
+    }),
   portalAccess: (id: string) => apiRequest<InvitationPortalAccess>(`${byId(id)}/portal`),
   checkSlug: (slug: string, invitationId?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams({ slug });

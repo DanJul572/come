@@ -5,6 +5,7 @@ import {
   RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE,
   createInvitationSchema,
   listInvitationsQuerySchema,
+  updateDemoMusicSchema,
   updateInvitationSettingsSchema,
 } from "./invitation";
 
@@ -105,5 +106,26 @@ describe("listInvitationsQuerySchema", () => {
       status: "BERAKHIR",
     });
     expect(listInvitationsQuerySchema.safeParse({ status: "ACTIVE" }).success).toBe(false);
+  });
+});
+
+describe("updateDemoMusicSchema", () => {
+  const musicId = "0193a1b2-0000-7000-8000-000000000001";
+
+  it("accepts a music with or without playing it, and no music at all", () => {
+    expect(updateDemoMusicSchema.safeParse({ musicId, musicEnabled: true }).success).toBe(true);
+    expect(updateDemoMusicSchema.safeParse({ musicId, musicEnabled: false }).success).toBe(true);
+    expect(updateDemoMusicSchema.safeParse({ musicId: null, musicEnabled: false }).success).toBe(true);
+  });
+
+  it("refuses the switch without a music (fitur 06 rule 11)", () => {
+    const result = updateDemoMusicSchema.safeParse({ musicId: null, musicEnabled: true });
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({ path: ["musicEnabled"], message: MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE }),
+    ]);
+  });
+
+  it("refuses a malformed id", () => {
+    expect(updateDemoMusicSchema.safeParse({ musicId: "bukan-uuid", musicEnabled: false }).success).toBe(false);
   });
 });

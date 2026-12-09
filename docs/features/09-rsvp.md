@@ -39,7 +39,8 @@ Pilih kehadiran ──▶ (jika Hadir/Ragu) pilih jumlah orang ──▶ Kirim
    - section `rsvp` aktif,
    - belum melewati `rsvp_deadline` (jika diisi).
    Jika tidak terpenuhi, form diganti teks "Konfirmasi kehadiran sudah ditutup" (API mengembalikan 403 `RSVP_CLOSED`).
-4. Di mode demo dan preview, form berfungsi normal di layar, tetapi tidak memanggil API (simulasi sukses).
+   Halaman sudah menerima `rsvp.open` hasil aturan ini dari API publik sejak [fitur 07](07-tampilan-undangan.md) (aturan 12 di sana); fitur ini menambahkan pemeriksaan yang sama di endpoint kirim RSVP.
+4. Di mode demo dan preview, form berfungsi normal di layar, tetapi tidak memanggil API (simulasi sukses). Di preview, form terbuka walaupun undangan belum AKTIF (hanya section `rsvp` dan `rsvp_deadline` yang dilihat), agar customer bisa melihat bentuk formnya; di demo selalu terbuka.
 5. Rate limit: 10 RSVP per menit per IP.
 6. Menghapus tamu tidak menghapus RSVP-nya. RSVP itu berubah menjadi "tidak terdaftar" dengan nama yang tetap tersimpan.
 7. Admin dan customer hanya bisa **melihat** RSVP. Admin bisa menghapus RSVP (misalnya spam dari link bebas); customer tidak bisa.

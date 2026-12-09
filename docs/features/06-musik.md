@@ -14,7 +14,7 @@ Admin mengelola daftar musik latar berupa **link file .mp3**, lalu memilih satu 
 - Fitur 03: komponen `MusicPlayer` di `_core` (aturan 5, 6, 7 di bawah). Fitur ini tidak mengubahnya.
 - Fitur 04: kolom `music_id` dan `music_enabled` di `invitations` (tanpa foreign key), dan pilihan musik nonaktif di tab Pengaturan. Fitur ini menambahkan foreign key dan mengaktifkan pilihan musik.
 
-**Dikerjakan di [fitur 07](07-tampilan-undangan.md):** pemutaran musik di halaman publik, demo, dan preview, termasuk pilihan musik undangan demo (aturan 8).
+**Selesai di [fitur 07](07-tampilan-undangan.md):** pemutaran musik di halaman publik, demo, dan preview, termasuk pilihan musik undangan demo (kartu "Musik Demo" di editor demo, endpoint `PUT /api/admin/categories/:code/demo/music`, aturan 8).
 
 ## 3. User Story
 - Sebagai **admin**, saya ingin menambah musik baru dengan memasukkan judul dan link .mp3.

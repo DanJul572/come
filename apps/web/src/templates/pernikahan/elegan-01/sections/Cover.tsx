@@ -11,7 +11,14 @@ export function Cover({ data, content, ctx }: SectionProps<"pernikahan", "cover"
     <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-8 py-16 text-center">
       {data.foto ? (
         <>
-          <img src={data.foto.url} alt="" className="absolute inset-0 size-full object-cover" />
+          {/* The first thing a guest sees, i.e. the LCP element: load it first (fitur 07 rule 10). */}
+          <img
+            src={data.foto.url}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            className="absolute inset-0 size-full object-cover"
+          />
           <div className="absolute inset-0 bg-linear-to-b from-black/30 via-black/45 to-black/70" />
         </>
       ) : (

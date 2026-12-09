@@ -22,11 +22,12 @@ export function createInvitationRouter(): Router {
 }
 
 /**
- * GET /api/admin/categories/:code/demo. Lives in this feature (the category feature
+ * GET /api/admin/categories/:code/demo and PUT …/demo/music. Lives in this feature (the category feature
  * must not depend on invitation internals) and is mounted next to the category router.
  */
 export function createCategoryDemoRouter(): Router {
   const router = Router();
   router.get("/:code/demo", invitationController.demoOfCategory);
+  router.put("/:code/demo/music", invitationController.updateDemoMusic);
   return router;
 }

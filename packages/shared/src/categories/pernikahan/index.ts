@@ -6,6 +6,7 @@ import { getEventDate, getOgDescription, getOgImage, getTitle, validatePernikaha
 export const pernikahan = defineCategory({
   code: "pernikahan",
   label: "Pernikahan",
+  ogTitlePrefix: "The Wedding of",
   sections: pernikahanSections,
   defaultWaMessage,
   demoContent,

@@ -1,30 +1,28 @@
-import { getTemplateMeta } from "@come/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ModeRibbon, getDemoView, readGuestNameParam } from "@/features/invitation-view";
-import { InvitationRenderer } from "@/templates/_core/InvitationRenderer";
+import {
+  InvitationPage,
+  NOT_FOUND_METADATA,
+  buildInvitationMetadata,
+  getDemoInvitation,
+  readGuestNameParam,
+} from "@/features/invitation-view";
+import { getServerEnv } from "@/shared/lib/server-env";
 
 export async function generateMetadata({ params }: PageProps<"/demo/[template]">): Promise<Metadata> {
   const { template } = await params;
-  const meta = getTemplateMeta(template);
-  return {
-    title: meta ? `Demo ${meta.name}` : "Template tidak ditemukan",
-    // Demo pages are shared by link only and must not appear in search results.
-    robots: { index: false, follow: false },
-  };
+  const demo = await getDemoInvitation(template);
+  if (!demo) return NOT_FOUND_METADATA;
+  return buildInvitationMetadata(demo, getServerEnv().appOrigin, `/demo/${template}`);
 }
 
-/** /demo/<template>?to=<nama>: the template filled with the category's demo content. */
+/**
+ * /demo/<template>?to=<nama>: the category's demo invitation (edited by the admin, fitur 04)
+ * drawn with this template, with the DEMO ribbon; RSVP is simulated. Unknown template → 404.
+ */
 export default async function DemoPage({ params, searchParams }: PageProps<"/demo/[template]">) {
   const { template } = await params;
-  const { to } = await searchParams;
-  const demo = await getDemoView(template, readGuestNameParam(to));
+  const demo = await getDemoInvitation(template);
   if (!demo) notFound();
-
-  return (
-    <>
-      <ModeRibbon mode="demo" />
-      <InvitationRenderer template={demo.template} content={demo.content} ctx={demo.ctx} music={null} />
-    </>
-  );
+  return <InvitationPage result={demo} mode="demo" freeName={readGuestNameParam((await searchParams).to)} />;
 }

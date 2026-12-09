@@ -62,6 +62,11 @@ export interface CategoryDefinition<
   /** Stored in `invitations.category_code` and the URL. Never change once used. */
   code: TCode;
   label: string;
+  /**
+   * Words before the title in the page title and link preview, e.g. "The Wedding of" →
+   * "The Wedding of Budi & Ani" (docs/features/07-tampilan-undangan.md rule 4).
+   */
+  ogTitlePrefix: string;
   /** Order of the admin form. The order on the invitation page comes from the template. */
   sections: TSections;
   /** Initial value of `category_settings.default_wa_message`; the admin can edit it later. */

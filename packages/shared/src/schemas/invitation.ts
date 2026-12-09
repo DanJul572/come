@@ -89,6 +89,22 @@ export type UpdateInvitationSettingsInput = z.input<typeof updateInvitationSetti
 export type UpdateInvitationSettingsData = z.output<typeof updateInvitationSettingsSchema>;
 
 /**
+ * PUT /api/admin/categories/:code/demo/music: the music of a category's demo invitation
+ * (docs/features/07-tampilan-undangan.md §6), which has no settings tab. Same rules as
+ * the music of the invitation settings (docs/features/06-musik.md rule 11).
+ */
+export const updateDemoMusicSchema = z
+  .object({
+    musicId: z.uuid({ error: "Musik tidak valid" }).nullable(),
+    musicEnabled: z.boolean({ error: "Harus true atau false" }),
+  })
+  .refine((input) => !input.musicEnabled || input.musicId !== null, {
+    error: MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE,
+    path: ["musicEnabled"],
+  });
+export type UpdateDemoMusicInput = z.infer<typeof updateDemoMusicSchema>;
+
+/**
  * PUT /api/admin/invitations/:id/content. The content itself is checked against the
  * category definition (validateContent), not here.
  */

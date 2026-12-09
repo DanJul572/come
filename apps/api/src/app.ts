@@ -5,6 +5,7 @@ import { createCategoryRouter } from "./features/category";
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaRouter } from "./features/media";
 import { createMusicRouter } from "./features/music";
+import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createTemplateRouter } from "./features/template";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
@@ -42,6 +43,9 @@ export function createApp(): Express {
   app.get("/api/health", (_req, res) => {
     res.json({ data: { status: "ok" } });
   });
+
+  // Invitation pages (fitur 07): no login, no session.
+  app.use("/api/public", createPublicInvitationRouter());
 
   const adminSession = createAdminSession();
   app.use("/api/auth", adminSession, createAuthRouter());

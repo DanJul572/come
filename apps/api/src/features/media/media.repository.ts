@@ -24,6 +24,11 @@ export const mediaRepository = {
     return prisma.media.findMany({ where: { id: { in: ids } }, select: fileColumns });
   },
 
+  /** The link preview version of one image of one invitation (fitur 07 rule 4). */
+  findOgPath(invitationId: string, mediaId: string) {
+    return prisma.media.findFirst({ where: { id: mediaId, invitationId }, select: { ogPath: true } });
+  },
+
   findByInvitation(invitationId: string) {
     return prisma.media.findMany({ where: { invitationId }, select: fileColumns });
   },

@@ -44,7 +44,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
    - Hasil akhir harus 10–15 digit. Untuk nomor Indonesia harus diawali `628`.
 3. Nomor yang sama dalam satu undangan dianggap **duplikat** dan ditolak. Nomor yang sama di undangan berbeda tidak masalah.
 4. **Kode tamu**: 6 karakter acak dari `23456789abcdefghjkmnpqrstuvwxyz` (tanpa karakter yang mirip seperti `0/o`, `1/l/i`), unik per undangan, dan tidak berubah meskipun nama/nomor diubah.
-5. Link personal: `https://domain.com/<slug>?g=<kode>`.
+5. Link personal: `https://domain.com/<slug>?g=<kode>`. API publik sudah menerima `?g=` sejak [fitur 07](07-tampilan-undangan.md); fitur ini mengisi `findGuestByCode` di `public-invitation.service.ts` (sekarang selalu `null`) dengan pencarian di tabel `guests`. Format kode (alfabet & panjang) ada di `packages/shared/src/guest/code.ts`.
 6. Maksimal **1.000 tamu** per undangan.
 
 ### Import CSV

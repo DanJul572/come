@@ -25,6 +25,7 @@ import {
   type ListInvitationsQuery,
   type SaveInvitationContentInput,
   type SlugAvailability,
+  type UpdateDemoMusicInput,
   type UpdateInvitationSettingsData,
 } from "@come/shared";
 import type { Prisma } from "../../generated/prisma/client";
@@ -253,6 +254,30 @@ export const invitationService = {
     const row = await invitationRepository.findDemoByCategory(categoryCode);
     if (!row) throw AppError.notFound("Undangan demo kategori ini belum dibuat");
     return toDetail(row);
+  },
+
+  /**
+   * Music of a category's demo (docs/features/07-tampilan-undangan.md §6, questionnaire
+   * 07 D2): the same rules as the settings tab (06 rule 11), but without optimistic
+   * locking, so it never conflicts with a content save of the demo editor.
+   */
+  async updateDemoMusic(categoryCode: string, input: UpdateDemoMusicInput, adminId: string): Promise<InvitationDetail> {
+    if (!getCategory(categoryCode)) throw AppError.notFound("Kategori tidak ditemukan");
+    const row = await invitationRepository.findDemoByCategory(categoryCode);
+    if (!row) throw AppError.notFound("Undangan demo kategori ini belum dibuat");
+    await assertSelectableMusic(input.musicId, row.musicId);
+    try {
+      const updated = await invitationRepository.update(row.id, {
+        musicId: input.musicId,
+        musicEnabled: input.musicEnabled,
+        updatedById: adminId,
+      });
+      return toDetail(updated);
+    } catch (error) {
+      // The chosen music was deleted between the check and the save.
+      if (isForeignKeyViolation(error)) throw AppError.invalidField("musicId", MUSIC_NOT_SELECTABLE_MESSAGE);
+      throw error;
+    }
   },
 
   /** category code → id of its demo invitation (for the category list). */

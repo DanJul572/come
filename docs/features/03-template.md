@@ -113,7 +113,9 @@ interface ViewContext {
    - `isActive = false`: template tidak bisa dipilih untuk undangan baru, tetapi undangan yang sudah memakainya tetap tampil normal, dan link demo tetap bisa dibuka admin.
    - Template baru hasil sinkronisasi masuk dengan harga 0 dan nonaktif.
    - Template tidak bisa diaktifkan jika harganya masih 0, dan harga template yang aktif tidak bisa diubah menjadi 0.
-9. Template yang dihapus dari kode ditandai `isAvailable = false` dan otomatis dinonaktifkan. Jika masih dipakai undangan, dashboard menampilkan peringatan. Jika template itu dikembalikan ke kode, statusnya tersedia lagi tetapi tetap nonaktif sampai diaktifkan admin.
+9. Template yang dihapus dari kode ditandai `isAvailable = false` dan otomatis dinonaktifkan. Jika masih dipakai undangan, dashboard menampilkan peringatan, dan halaman undangannya menampilkan "Undangan sedang dalam perbaikan" ([07](07-tampilan-undangan.md) aturan 13). Jika template itu dikembalikan ke kode, statusnya tersedia lagi tetapi tetap nonaktif sampai diaktifkan admin.
+10. **Performa** ([07](07-tampilan-undangan.md) aturan 10): foto cover adalah elemen pertama yang terlihat, jadi dimuat dengan `loading="eager"` + `fetchPriority="high"`; foto lain memakai `loading="lazy"`. Pakai `<img>` biasa, bukan `next/image` (gambar sudah dikompres saat upload).
+11. Setiap section harus tetap bisa dirender dengan konten **kosong** (undangan draf di link preview): field kosong disembunyikan atau memakai placeholder. Ini diperiksa oleh `templates/_core/render.test.ts` untuk semua template.
 
 ### Langkah membuat template baru (developer)
 1. Salin folder template yang sudah ada, misalnya `elegan-01` menjadi `rustic-01`.

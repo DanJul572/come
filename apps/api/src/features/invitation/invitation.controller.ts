@@ -16,6 +16,7 @@ import {
   deleteInvitationSchema,
   listInvitationsQuerySchema,
   saveInvitationContentSchema,
+  updateDemoMusicSchema,
   updateInvitationSettingsSchema,
 } from "./invitation.schema";
 import { invitationService } from "./invitation.service";
@@ -86,5 +87,10 @@ export const invitationController = {
 
   async demoOfCategory(req: Request<CodeParams>, res: Response<ApiSuccessBody<InvitationDetail>>) {
     res.json({ data: await invitationService.getDemoDetail(req.params.code) });
+  },
+
+  async updateDemoMusic(req: Request<CodeParams>, res: Response<ApiSuccessBody<InvitationDetail>>) {
+    const input = updateDemoMusicSchema.parse(req.body);
+    res.json({ data: await invitationService.updateDemoMusic(req.params.code, input, getCurrentAdmin(res).id) });
   },
 };

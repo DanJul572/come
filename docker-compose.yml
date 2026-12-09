@@ -73,6 +73,8 @@ services:
     environment:
       NODE_ENV: production
       API_INTERNAL_URL: http://api:4000
+      # Full URLs of link previews (og:image, og:url), fitur 07.
+      APP_URL: ${APP_URL:-http://localhost:3000}
     depends_on:
       api:
         condition: service_healthy
