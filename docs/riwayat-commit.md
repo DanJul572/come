@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Tamu tahap 08b: tab Tamu di dashboard admin (fitur 08)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) · **Keputusan:** [`00-kuesioner-fitur-08.md`](00-kuesioner-fitur-08.md)
+
+**Garis besar**
+- **Web** (`apps/web/src/features/guest/`): `guestApi` dengan `scope` admin/portal (fitur 11 tinggal memakai `scope="portal"`), query daftar per halaman (desktop) dan "Muat lebih banyak" (ponsel, `useMediaQuery`), mutasi yang menyegarkan semua daftar undangan.
+- **`GuestManager`**: penghitung "Total X tamu · Y sudah dikirim", cari nama/nomor, filter status kirim, tabel (desktop) atau kartu (ponsel), checkbox + hapus massal, Salin Link, Ubah, Hapus, prop `readOnly`, info link personal saat undangan belum AKTIF, tombol nonaktif saat batas 1.000 tercapai.
+- **Dialog:** `GuestFormDialog` (pemberitahuan reset status kirim saat nomor berubah), `DeleteGuestsDialog` (nama atau jumlah), `ImportCsvDialog` (unduh contoh, tips Excel, cek ekstensi & ukuran di browser) dan `ImportReport` (maks. 100 baris di layar, "Unduh baris gagal" dibuat di browser dengan `toCsv`).
+- **Detail undangan:** tab "Tamu" di antara Pengaturan dan Akses Customer. `apiRequest` kini mengirim `FormData` sebagai multipart.
+- **Test:** unit CSV baris gagal dan cek file CSV.
+
+**Masih terbuka**
+- Dicek di browser (server dev): tambah tamu, tolak nomor duplikat, import CSV `;` Windows-1252 dengan baris gagal dan laporan, nama beraksen, `?g=` menampilkan nama tamu, kartu ponsel, cari nomor, hapus massal. Dialog Ubah (reset status kirim), unduh contoh CSV, dan unduh baris gagal belum dicek di browser; belum ada test komponen otomatis.
+- Import file yang disimpan langsung dari Excel (bukan buatan test) belum dicek.
+
+---
+
 ## `d82c26e` — Tamu tahap 08a: data, API, import CSV, link personal (fitur 08)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) · **Keputusan:** [`00-kuesioner-fitur-08.md`](00-kuesioner-fitur-08.md)
