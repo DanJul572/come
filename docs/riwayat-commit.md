@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `PENDING` — RSVP tahap 09a: data, API kirim & admin, status RSVP di daftar tamu (fitur 09)
+## `580c5e8` — RSVP tahap 09a: data, API kirim & admin, status RSVP di daftar tamu (fitur 09)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/09-rsvp.md`](features/09-rsvp.md) · **Keputusan:** [`00-kuesioner-fitur-09.md`](00-kuesioner-fitur-09.md)
 
