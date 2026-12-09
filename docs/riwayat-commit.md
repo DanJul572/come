@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Tamu: kartu di bawah 1024 px (perbaikan fitur 08)
+## `1fedc59` — Tamu: kartu di bawah 1024 px (perbaikan fitur 08)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) §8
 
