@@ -41,3 +41,16 @@ export function formatPhone(normalized: string): string {
   const local = `0${normalized.slice(2)}`;
   return local.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
 }
+
+/**
+ * Search text → the digits to look for in stored numbers (docs/features/08-tamu.md rule 21),
+ * or null when the text is not number-like (then only names are searched).
+ * "0812-34" → "62812"…, "+62 812" → "62812", "3456" → "3456" (any part of the number).
+ */
+export function normalizePhoneQuery(query: string): string | null {
+  const compact = query.replace(SEPARATORS, "");
+  if (!/^\+?\d+$/.test(compact)) return null;
+  if (compact.startsWith("+")) return compact.slice(1);
+  if (compact.startsWith("0")) return `62${compact.slice(1)}`;
+  return compact;
+}

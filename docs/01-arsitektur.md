@@ -13,7 +13,7 @@
 | Validasi | Zod, skema ditulis sekali di `packages/shared` |
 | Login admin | Session cookie (httpOnly) dengan `express-session` + store PostgreSQL (`connect-pg-simple`); password di-hash bcrypt (`bcryptjs`) |
 | Gambar | multer (upload) + sharp (kompres WebP, resize) |
-| CSV | csv-parse (backend), papaparse (frontend, opsional untuk pratinjau) |
+| CSV | csv-parse (backend, import tamu); CSV unduhan dibuat dengan `toCsv()` di `packages/shared` |
 | Package manager | pnpm workspace (monorepo) |
 | Deployment | VPS + Docker Compose + Nginx + Let's Encrypt |
 

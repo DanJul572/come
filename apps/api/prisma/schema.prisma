@@ -139,8 +139,9 @@ model Invitation {
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   /// Also the version for optimistic locking of content/settings saves (rule 26).
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  /// Back-relation (no column).
+  /// Back-relations (no column).
   media              Media[]
+  guests             Guest[]
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -189,4 +190,38 @@ model Music {
   invitations Invitation[]
 
   @@map("music")
+}
+
+/// Where a guest came from (docs/features/08-tamu.md rule 8).
+enum GuestSource {
+  ADMIN
+  CUSTOMER
+  CSV_ADMIN
+  CSV_CUSTOMER
+
+  @@map("guest_source")
+}
+
+/// A guest of an invitation (docs/02-model-data.md §2.8, docs/features/08-tamu.md).
+/// At most 1,000 per invitation: the service counts while holding a lock on the
+/// invitation row (rule 6), so there is no constraint for it here.
+model Guest {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  invitationId String      @map("invitation_id") @db.Uuid
+  invitation   Invitation  @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  name         String      @db.VarChar(100)
+  /// Normalized with normalizePhone(), e.g. 6281234567890. Unique per invitation (rule 3).
+  phone        String      @db.VarChar(20)
+  /// Personal link code, 6 characters (rule 4). Never changes.
+  code         String      @db.VarChar(8)
+  /// "Sudah dikirim" (fitur 10); cleared when the phone number changes (rule 7).
+  sentAt       DateTime?   @map("sent_at") @db.Timestamptz(6)
+  source       GuestSource
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([invitationId, phone])
+  @@unique([invitationId, code])
+  @@index([invitationId, createdAt])
+  @@map("guests")
 }

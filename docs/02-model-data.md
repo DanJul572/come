@@ -141,11 +141,13 @@ Dirujuk oleh `invitations.music_id` (index `invitations.music_id`, `ON DELETE RE
 | invitation_id | uuid FK → invitations (hapus berantai) | |
 | name | varchar(100) | |
 | phone | varchar(20) | sudah dinormalisasi, contoh `6281234567890` |
-| code | varchar(8) | kode link personal, unik per undangan |
-| sent_at | timestamptz null | terisi saat ditandai "sudah dikirim" |
+| code | varchar(8) | kode link personal, 6 karakter, unik per undangan (panjang kolom memberi cadangan) |
+| sent_at | timestamptz null | terisi saat ditandai "sudah dikirim"; dikosongkan saat nomor diubah |
 | source | enum `ADMIN`, `CUSTOMER`, `CSV_ADMIN`, `CSV_CUSTOMER` | asal data |
+| created_at | timestamptz | urutan daftar (terbaru di atas) |
+| updated_at | timestamptz | |
 
-Indeks unik: `(invitation_id, phone)` dan `(invitation_id, code)`.
+Indeks unik: `(invitation_id, phone)` dan `(invitation_id, code)`. Indeks `(invitation_id, created_at)` untuk daftar. Batas 1.000 tamu per undangan dijaga service dengan mengunci baris undangan ([08](features/08-tamu.md) aturan 6).
 
 ### 2.9 `rsvps`
 

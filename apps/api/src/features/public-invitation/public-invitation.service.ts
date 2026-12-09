@@ -21,6 +21,7 @@ import {
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
 import { logger } from "../../shared/lib/logger";
+import { guestService } from "../guest";
 import { mediaService } from "../media";
 import { publicInvitationRepository, type ViewRow } from "./public-invitation.repository";
 
@@ -48,12 +49,9 @@ function contentOf(row: ViewRow): InvitationContent {
   return row.content as unknown as InvitationContent;
 }
 
-/**
- * The registered guest of ?g=. Guests come with fitur 08, which replaces this with a
- * lookup in the guests table; until then no code matches (questionnaire 07 A4).
- */
-async function findGuestByCode(_invitationId: string, _code: string): Promise<PublicInvitationView["guest"]> {
-  return null;
+/** The registered guest of ?g= (docs/features/08-tamu.md rule 5): only a guest of this invitation. */
+async function findGuestByCode(invitationId: string, code: string): Promise<PublicInvitationView["guest"]> {
+  return guestService.findByCode(invitationId, code);
 }
 
 async function guestOf(row: ViewRow, code: string | undefined): Promise<PublicInvitationView["guest"]> {

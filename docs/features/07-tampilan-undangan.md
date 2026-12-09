@@ -15,7 +15,6 @@ Menampilkan undangan kepada tamu dengan template yang dipilih, menyapa tamu sesu
 
 | Bagian | Menunggu | Perilaku sementara |
 |---|---|---|
-| Nama tamu dari `?g=<kode>` | [08 Tamu](08-tamu.md) | API menerima `?g=`, tetapi `findGuestByCode` di `public-invitation.service.ts` selalu `null`, jadi halaman memakai `?to=` atau sapaan umum. Fitur 08 mengisi pencariannya. |
 | Kirim RSVP di halaman publik | [09 RSVP](09-rsvp.md) | `rsvp.open` sudah dihitung (aturan 12), tetapi `POST /api/public/invitations/:slug/rsvp` belum ada, sehingga kirim RSVP menampilkan "Gagal mengirim". |
 | Rate limit halaman publik | Deployment (Nginx) | Belum ada limit (lihat aturan 11). |
 
@@ -153,7 +152,7 @@ Semua respons `/api/public/*` memakai `Cache-Control: no-store`. Tanpa rate limi
 ```
 apps/api/src/features/public-invitation/
 ├── public-invitation.routes.ts  public-invitation.controller.ts
-├── public-invitation.service.ts      # daftar putih respons, status, rsvp.open, OG, findGuestByCode (fitur 08)
+├── public-invitation.service.ts      # daftar putih respons, status, rsvp.open, OG, findGuestByCode (memakai guestService, fitur 08)
 ├── public-invitation.repository.ts   # hanya kolom yang dipakai halaman
 └── index.ts
 apps/api/src/features/invitation/      # PUT …/categories/:code/demo/music (updateDemoMusic)
@@ -181,7 +180,7 @@ packages/shared/src/
 ```
 
 ## 11. Kriteria Penerimaan
-- [ ] `/<slug>?g=<kode valid>` menampilkan nama tamu dari database. *(fitur 08)*
+- [ ] `/<slug>?g=<kode valid>` menampilkan nama tamu dari database (dibangun di fitur 08).
 - [ ] `/<slug>?to=Pak%20Ahmad` menampilkan "Pak Ahmad". Teks berisi tag HTML ditampilkan apa adanya, tidak dieksekusi.
 - [ ] `/<slug>` tanpa parameter menampilkan sapaan umum.
 - [ ] Undangan DRAF di `/<slug>` → 404; NONAKTIF → halaman tidak aktif; BERAKHIR → halaman berakhir.

@@ -9,6 +9,8 @@ Customer mengirim undangan ke setiap tamu dari **nomor WhatsApp mereka sendiri**
 **Termasuk:** editor pesan dengan variabel, kembali ke pesan default, tombol kirim per tamu (link `wa.me`), penanda "sudah dikirim", salin link personal, link umum untuk grup.
 **Tidak termasuk:** kirim otomatis atau massal lewat API WhatsApp, penjadwalan, status terkirim/dibaca yang sebenarnya.
 
+**Sudah dibangun di [fitur 08](08-tamu.md):** kolom `guests.sent_at`, filter `sent` dan penghitung "sudah dikirim" di daftar tamu, tombol "Salin Link" per tamu, serta reset `sent_at` saat nomor tamu diubah (aturan 7 fitur 08). Fitur ini menambahkan tombol Kirim di `GuestManager`, endpoint `…/guests/:guestId/sent`, dan "Pesan WA" di tab Tamu admin.
+
 ## 3. User Story
 - Sebagai **customer**, saya ingin mengubah kata-kata pesan undangan sesuai gaya saya.
 - Sebagai **customer**, saya ingin mengklik nama tamu, lalu WhatsApp terbuka dengan pesan yang sudah berisi nama dan link personal tamu itu.

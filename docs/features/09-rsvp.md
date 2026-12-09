@@ -9,6 +9,12 @@ Tamu mengonfirmasi kehadiran dari halaman undangan. Customer dan admin melihat r
 **Termasuk:** form RSVP di undangan, aturan pengisian ulang, batas waktu, rekap, daftar respons, unduh CSV.
 **Tidak termasuk:** buku ucapan, notifikasi RSVP ke customer, QR check-in.
 
+**Tambahan dari [fitur 08](08-tamu.md)** (keputusan A2 [kuesioner 08](../00-kuesioner-fitur-08.md)), dikerjakan di fitur ini:
+- Kolom status RSVP singkat di `GuestManager` dan filter `rsvp` (`all`/`responded`/`none`) di `GET …/guests`.
+- Aturan 6 diwujudkan dengan foreign key `rsvps.guest_id → guests ON DELETE SET NULL`. Kriteria "menghapus tamu yang sudah RSVP tetap menyimpan RSVP-nya" diuji di sini.
+- Ekspor CSV memakai `toCsv()` dan `escapeCsvCell()` dari `packages/shared/src/guest/csv.ts` (BOM, perlindungan formula Excel).
+- `findGuestByCode` (tamu dari `?g=`) sudah ada di `guestService`; endpoint kirim RSVP memakainya untuk mengunci nama.
+
 ## 3. User Story
 - Sebagai **tamu**, saya ingin mengonfirmasi kehadiran dan jumlah orang yang datang.
 - Sebagai **tamu**, saya ingin mengubah jawaban jika rencana saya berubah.

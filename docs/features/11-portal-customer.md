@@ -9,6 +9,8 @@ Memberi customer satu halaman kelola (`/kelola/<token>`) yang dilindungi PIN, un
 **Termasuk:** pembuatan token & PIN, login dengan PIN, penguncian setelah salah PIN, session portal, tampilan sesuai status undangan, pengelolaan akses oleh admin (lihat/buat ulang PIN).
 **Sudah dibangun di fitur 04** (bagian dari alur aktivasi): pembuatan `portal_token` dan PIN, enkripsi PIN (`crypto.ts`, env `APP_KEY`), endpoint `GET /api/admin/invitations/:id/portal`, dan tab "Akses Customer" versi sederhana. Fitur ini menambahkan login PIN, penguncian, session portal, halaman `/kelola/[token]`, dan "Buat PIN Baru".
 
+**Sudah disiapkan di [fitur 08](08-tamu.md):** `guestService` menerima aktor `{ kind: "customer" }` dan sudah menolak perubahan saat undangan tidak AKTIF (diuji di service). `GuestManager` menerima `scope="portal"` dan `readOnly`. Fitur ini menambahkan `apps/api/src/features/guest/guest.portal.routes.ts` (endpoint sama seperti admin, di bawah `requirePortal`) dan memasang `GuestManager` di tab Tamu portal.
+
 **Tidak termasuk:** edit konten undangan oleh customer, akun customer, lupa PIN mandiri (customer menghubungi admin).
 
 ## 3. User Story

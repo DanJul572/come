@@ -223,7 +223,7 @@ describe("GET /api/public/invitations/:slug", () => {
     expect(res.body.data.og.image).toBe(`/uploads/2026/12/${mediaId}-og.jpg`);
   });
 
-  it("accepts ?g= without error; no code matches until the guest list exists (A4)", async () => {
+  it("accepts ?g= without error; an unknown or malformed code gives no guest (A4)", async () => {
     const agent = await loggedInAgent();
     await invitation(agent);
 

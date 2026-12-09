@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Tamu tahap 08a: data, API, import CSV, link personal (fitur 08)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) · **Keputusan:** [`00-kuesioner-fitur-08.md`](00-kuesioner-fitur-08.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 08, spesifikasi 08 v2 (aturan 1–27, bagian yang dibangun fitur 09/10/11), tabel `guests` di model data, catatan di 04 (tab Tamu), 07 (`?g=` selesai), 09 (kolom/filter RSVP, FK `ON DELETE SET NULL`, `toCsv`), 10 (`sent_at` & reset saat nomor berubah), 11 (aktor customer & route portal), arsitektur (csv-parse).
+- **Shared** (`packages/shared/src/`): `guest/constants.ts` (batas & pesan), `guest/csv.ts` (header & alias, deteksi pemisah, notasi ilmiah Excel, `escapeCsvCell`/`toCsv` dengan BOM dan perlindungan formula), `normalizePhoneQuery`, `schemas/guest.ts`, `types/guest.ts`.
+- **Database:** tabel `guests` + enum `guest_source`, unik `(invitation_id, phone)` dan `(invitation_id, code)`, index `(invitation_id, created_at)`; migrasi `20261209142813_guests`.
+- **API** (`apps/api/src/features/guest/`): `/api/admin/invitations/:id/guests` — daftar (terbaru di atas, cari nama/nomor, filter `sent`, penghitung total & terkirim), tambah, ubah (kode tetap, `sent_at` direset saat nomor berubah), hapus, hapus massal, import CSV (multer 1 MB, `csv-parse`, cadangan Windows-1252, laporan per baris dengan nomor baris Excel), contoh CSV. Tulis tamu berjalan di transaksi yang mengunci baris undangan (batas 1.000 & duplikat). Kode dari `crypto.randomInt`. Undangan demo 404. Service menerima aktor `admin`/`customer` (aturan status portal) untuk fitur 11.
+- **Halaman publik:** `findGuestByCode` mencari di tabel `guests` lewat `guestService`, jadi `?g=` menampilkan nama tamu (web sudah memakai `guest` dari API sejak fitur 07).
+- **Test:** unit (CSV shared, pembaca CSV API, pembuat kode), integrasi API tamu (CRUD, duplikat, batas, import 300 baris, Windows-1252, dua import bersamaan, aktor customer, `?g=`).
+
+**Masih terbuka**
+- Tab Tamu di dashboard admin (tahap 08b).
+- Route portal `/api/portal/:token/guests` menunggu `requirePortal` di fitur 11; kolom/filter RSVP di fitur 09; tombol Kirim WA di fitur 10.
+- Import CSV dari file Excel asli (Windows, versi Indonesia) belum dicek manual; diuji dengan file buatan test.
+
+---
+
 ## `41f8bb5` — Tampilan undangan: publik, preview, demo (fitur 07)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-07.md`](00-kuesioner-fitur-07.md)

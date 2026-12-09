@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPhone, normalizePhone } from "./phone";
+import { formatPhone, normalizePhone, normalizePhoneQuery } from "./phone";
 
 describe("normalizePhone", () => {
   it.each([
@@ -36,5 +36,22 @@ describe("formatPhone", () => {
 
   it("shows other countries with +", () => {
     expect(formatPhone("60123456789")).toBe("+60123456789");
+  });
+});
+
+describe("normalizePhoneQuery", () => {
+  it.each([
+    ["0812-34", "62812" + "34"],
+    ["+62 812", "62812"],
+    ["3456", "3456"],
+    ["(0812)", "62812"],
+  ])("%j → %j", (input, expected) => {
+    expect(normalizePhoneQuery(input)).toBe(expected);
+  });
+
+  it("returns null for text that is not a number", () => {
+    expect(normalizePhoneQuery("Ahmad")).toBeNull();
+    expect(normalizePhoneQuery("08a")).toBeNull();
+    expect(normalizePhoneQuery("")).toBeNull();
   });
 });
