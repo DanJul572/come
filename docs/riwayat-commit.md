@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(belum di-commit)` — Tampilan undangan: publik, preview, demo (fitur 07)
+## `41f8bb5` — Tampilan undangan: publik, preview, demo (fitur 07)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md) · **Keputusan:** [`00-kuesioner-fitur-07.md`](00-kuesioner-fitur-07.md)
 
