@@ -13,15 +13,15 @@ datasource db {
 
 /// Admin account. Created only by developers through `pnpm admin:create`.
 model Admin {
-  id               String            @id @default(uuid(7)) @db.Uuid
-  name             String            @db.VarChar(100)
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  name               String            @db.VarChar(100)
   /// Always stored lower-cased (see emailField in @come/shared).
-  email            String            @unique @db.VarChar(150)
-  passwordHash     String            @map("password_hash")
-  isActive         Boolean           @default(true) @map("is_active")
-  lastLoginAt      DateTime?         @map("last_login_at") @db.Timestamptz(6)
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  email              String            @unique @db.VarChar(150)
+  passwordHash       String            @map("password_hash")
+  isActive           Boolean           @default(true) @map("is_active")
+  lastLoginAt        DateTime?         @map("last_login_at") @db.Timestamptz(6)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// Back-relations (required by Prisma, no columns).
   categorySettings   CategorySetting[]
   createdInvitations Invitation[]      @relation("InvitationCreatedBy")
@@ -63,13 +63,13 @@ model CategorySetting {
 /// marks templates removed from code as unavailable (and inactive). Rows are never deleted.
 /// CHECK constraints in the migration: price >= 0, active => price > 0, active => available.
 model Template {
-  slug         String   @id @db.VarChar(50)
-  categoryCode String   @map("category_code") @db.VarChar(50)
-  name         String   @db.VarChar(100)
+  slug         String       @id @db.VarChar(50)
+  categoryCode String       @map("category_code") @db.VarChar(50)
+  name         String       @db.VarChar(100)
   /// Rupiah. Set by the admin; a template with price 0 cannot be active.
-  price        Int      @default(0)
+  price        Int          @default(0)
   /// Can be chosen for NEW invitations. Invitations that already use it are not affected.
-  isActive     Boolean  @default(false) @map("is_active")
+  isActive     Boolean      @default(false) @map("is_active")
   /// false = the template is no longer in the code registry (it is then always inactive).
   isAvailable  Boolean      @default(true) @map("is_available")
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -115,8 +115,9 @@ model Invitation {
   activatedAt        DateTime?        @map("activated_at") @db.Timestamptz(6)
   rsvpDeadline       DateTime?        @map("rsvp_deadline") @db.Timestamptz(6)
   rsvpMaxPax         Int              @default(2) @map("rsvp_max_pax") @db.SmallInt
-  /// Foreign key to music is added by fitur 06 (the table does not exist yet).
+  /// RESTRICT: a music that invitations use cannot be deleted (docs/features/06-musik.md rule 3).
   musicId            String?          @map("music_id") @db.Uuid
+  music              Music?           @relation(fields: [musicId], references: [id], onDelete: Restrict)
   musicEnabled       Boolean          @default(false) @map("music_enabled")
   /// The customer's own WhatsApp message (fitur 10); null = the category default.
   waMessage          String?          @map("wa_message")
@@ -144,6 +145,7 @@ model Invitation {
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
   @@index([templateSlug])
+  @@index([musicId])
   @@index([status, endsAt])
   @@index([createdAt])
   @@map("invitations")
@@ -171,4 +173,20 @@ model Media {
   @@index([invitationId])
   @@index([createdAt])
   @@map("media")
+}
+
+/// Background music (docs/02-model-data.md §2.7, docs/features/06-musik.md): a link to an
+/// audio file hosted elsewhere. Inactive = not offered for new choices; invitations that
+/// already use it keep playing it.
+model Music {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  title       String       @db.VarChar(150)
+  /// https link to the audio file, checked by the admin with "Tes Putar" (never by the API).
+  url         String       @db.VarChar(500)
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  invitations Invitation[]
+
+  @@map("music")
 }

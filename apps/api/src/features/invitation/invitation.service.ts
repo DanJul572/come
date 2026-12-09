@@ -1,4 +1,5 @@
 import {
+  MUSIC_NOT_SELECTABLE_MESSAGE,
   SLUG_LOCKED_MESSAGE,
   SLUG_TAKEN_MESSAGE,
   createDefaultContent,
@@ -31,7 +32,12 @@ import { AppError } from "../../shared/errors/AppError";
 import { config } from "../../shared/lib/config";
 import { decryptPin, encryptPin, generatePin, generateToken } from "../../shared/lib/crypto";
 import { mediaService } from "../media";
-import { invitationRepository, isUniqueViolation, type InvitationRow } from "./invitation.repository";
+import {
+  invitationRepository,
+  isForeignKeyViolation,
+  isUniqueViolation,
+  type InvitationRow,
+} from "./invitation.repository";
 
 /**
  * Business rules of invitations: docs/features/04-undangan.md §4–§5.
@@ -46,7 +52,6 @@ export const TEMPLATE_NOT_SELECTABLE_MESSAGE = "Template ini tidak bisa dipilih"
 export const ENDS_AT_REQUIRED_MESSAGE = "Tanggal berakhir wajib diisi";
 export const ENDS_AT_PAST_MESSAGE = "Tanggal berakhir sudah lewat";
 export const ENDS_AT_REQUIRED_WHILE_ACTIVE_MESSAGE = "Tanggal berakhir wajib diisi selama undangan aktif";
-export const MUSIC_NOT_AVAILABLE_MESSAGE = "Pilihan musik tersedia setelah fitur Musik dibuat";
 export const ACTIVATION_FAILED_MESSAGE = "Undangan belum bisa diaktifkan";
 export const DELETE_CONFIRM_MISMATCH_MESSAGE = "Slug yang diketik tidak sama dengan slug undangan";
 export const DELETE_ONLY_DRAFT_OR_INACTIVE_MESSAGE =
@@ -179,6 +184,16 @@ async function assertSelectableTemplate(templateSlug: string, categoryCode: stri
   }
 }
 
+/**
+ * docs/features/06-musik.md rule 11: a DIFFERENT music must exist and be active; keeping
+ * the current one is always allowed, also when it was deactivated meanwhile (rule 3).
+ */
+async function assertSelectableMusic(musicId: string | null, currentMusicId: string | null): Promise<void> {
+  if (musicId === null || musicId === currentMusicId) return;
+  const music = await invitationRepository.findMusic(musicId);
+  if (!music || !music.isActive) throw AppError.invalidField("musicId", MUSIC_NOT_SELECTABLE_MESSAGE);
+}
+
 async function assertSlugFree(slug: string, ownId?: string): Promise<void> {
   const owner = await invitationRepository.findIdBySlug(slug);
   if (owner && owner.id !== ownId) throw slugTaken();
@@ -251,6 +266,11 @@ export const invitationService = {
     return invitationRepository.countByTemplate();
   },
 
+  /** Invitations per music id (docs/features/06-musik.md rule 9), for the music list. */
+  countByMusic(): Promise<Map<string, number>> {
+    return invitationRepository.countByMusic();
+  },
+
   /** §4.1: a DRAFT with the category's default content and its own preview link. */
   async create(input: CreateInvitationData, adminId: string): Promise<InvitationDetail> {
     const category = getCategory(input.categoryCode);
@@ -320,9 +340,8 @@ export const invitationService = {
     if (input.endsAt === null && row.status === "ACTIVE") {
       throw AppError.invalidField("endsAt", ENDS_AT_REQUIRED_WHILE_ACTIVE_MESSAGE);
     }
-    // Fitur 06 replaces this with a check that the music exists.
-    if (input.musicId !== null) throw AppError.invalidField("musicId", MUSIC_NOT_AVAILABLE_MESSAGE);
-    if (input.musicEnabled) throw AppError.invalidField("musicEnabled", MUSIC_NOT_AVAILABLE_MESSAGE);
+    // musicEnabled without musicId is refused by the request schema.
+    await assertSelectableMusic(input.musicId, row.musicId);
 
     try {
       const saved = await invitationRepository.updateIfUnchanged(id, row.updatedAt, {
@@ -341,6 +360,8 @@ export const invitationService = {
       if (!saved) throw editConflict();
     } catch (error) {
       if (isUniqueViolation(error)) throw slugTaken();
+      // The chosen music was deleted between the check and the save.
+      if (isForeignKeyViolation(error)) throw AppError.invalidField("musicId", MUSIC_NOT_SELECTABLE_MESSAGE);
       throw error;
     }
     return toDetail(await requireInvitation(id));

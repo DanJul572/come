@@ -465,13 +465,12 @@ describe("PUT /api/admin/invitations/:id/settings", () => {
     expect(res.body.data.effectiveStatus).toBe("AKTIF");
   });
 
-  it("refuses music until fitur 06, an outdated version, and the demo invitation", async () => {
+  it("refuses an outdated version and the demo invitation", async () => {
     await setupTemplates();
     await syncCategories();
     const agent = await loggedInAgent();
     const invitation = await createInvitation(agent);
 
-    await saveSettings(agent, invitation, { musicId: "019b0000-0000-7000-8000-000000000000" }).expect(422);
     await saveSettings(agent, invitation, { rsvpMaxPax: 4 }).expect(200);
     const stale = await saveSettings(agent, invitation, { rsvpMaxPax: 6 }).expect(409);
     expect(stale.body.error.code).toBe("EDIT_CONFLICT");

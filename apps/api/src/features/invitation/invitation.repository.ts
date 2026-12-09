@@ -80,6 +80,23 @@ export const invitationRepository = {
   },
 
   /**
+   * Number of invitations per music id, for the music list: any status, the demo and
+   * invitations with the music switched off included (docs/features/06-musik.md rule 9).
+   */
+  async countByMusic(): Promise<Map<string, number>> {
+    const groups = await prisma.invitation.groupBy({
+      by: ["musicId"],
+      where: { musicId: { not: null } },
+      _count: { _all: true },
+    });
+    return new Map(groups.flatMap((group) => (group.musicId ? [[group.musicId, group._count._all] as const] : [])));
+  },
+
+  findMusic(id: string) {
+    return prisma.music.findUnique({ where: { id } });
+  },
+
+  /**
    * Creates the demo invitations that do not exist yet. ON CONFLICT DO NOTHING (with the
    * one-demo-per-category index) keeps it safe when two API processes start together.
    */
@@ -87,6 +104,14 @@ export const invitationRepository = {
     return prisma.invitation.createMany({ data: rows, skipDuplicates: true });
   },
 };
+
+/**
+ * true for a foreign key violation (Prisma P2003). On a settings save the only foreign key
+ * that can fail is music_id: the music was deleted after the check.
+ */
+export function isForeignKeyViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
+}
 
 /** true for a unique constraint violation (Prisma P2002), e.g. a slug taken by a parallel request. */
 export function isUniqueViolation(error: unknown): boolean {

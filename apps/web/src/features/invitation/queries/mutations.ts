@@ -5,6 +5,7 @@ import type {
   UpdateInvitationSettingsInput,
 } from "@come/shared";
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { musicKeys } from "@/features/music";
 import { invitationApi } from "../api/invitation.api";
 import { recordOwnVersion } from "../lib/own-versions";
 import { invitationKeys } from "./keys";
@@ -52,6 +53,7 @@ export function useSaveSettings(id: string) {
       recordOwnVersion(input.updatedAt, invitation.updatedAt);
       storeDetail(queryClient, invitation);
       void queryClient.invalidateQueries({ queryKey: invitationKeys.portal(id) }); // slug is part of the link
+      void queryClient.invalidateQueries({ queryKey: musicKeys.lists() }); // usedCount of the music list
     },
   });
 }

@@ -75,7 +75,7 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | activated_at | timestamptz null | pertama kali diaktifkan |
 | rsvp_deadline | timestamptz null | batas RSVP (23:59:59 WIB), opsional |
 | rsvp_max_pax | smallint, default 2 | maksimal jumlah orang per RSVP (1–20) |
-| music_id | uuid FK → music, null | foreign key ditambahkan di migrasi fitur 06 (kolomnya sudah dibuat di fitur 04) |
+| music_id | uuid FK → music, null | `RESTRICT`: musik yang dirujuk tidak bisa dihapus ([06](features/06-musik.md) aturan 3) |
 | music_enabled | boolean, default false | |
 | wa_message | text null | pesan WA versi customer; null berarti memakai default kategori |
 | customer_name | varchar(100) null | pemesan |
@@ -121,12 +121,17 @@ Index: `invitation_id`, `created_at`.
 
 ### 2.7 `music`
 
+Koleksi musik latar ([fitur 06](features/06-musik.md)).
+
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid PK | |
-| title | varchar(150) | |
-| url | varchar(500) | link file .mp3 (https) |
+| title | varchar(150) | tidak harus unik |
+| url | varchar(500) | link file audio (https), tidak harus unik |
 | is_active | boolean, default true | nonaktif = tidak muncul di pilihan baru |
+| created_at / updated_at | timestamptz | |
+
+Dirujuk oleh `invitations.music_id` (index `invitations.music_id`, `ON DELETE RESTRICT`).
 
 ### 2.8 `guests`
 

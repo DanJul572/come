@@ -14,6 +14,7 @@ import {
 } from "@come/shared";
 import { useEffect, useState } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
+import { MusicSelect } from "@/features/music";
 import { useTemplates } from "@/features/template";
 import { applyApiError } from "@/shared/lib/form-errors";
 import { isApiError } from "@/shared/lib/http";
@@ -23,7 +24,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { Dialog, DialogFooter } from "@/shared/ui/dialog";
 import { FormField } from "@/shared/ui/form-field";
 import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import { Select } from "@/shared/ui/select";
+import { Switch } from "@/shared/ui/switch";
 import { useEditBase } from "../hooks/useEditBase";
 import { useSaveSettings } from "../queries/mutations";
 import { SlugStatus } from "./SlugStatus";
@@ -35,6 +38,9 @@ interface SettingsValues {
   endsAt: string;
   rsvpDeadline: string;
   rsvpMaxPax: number;
+  /** "" = no music. */
+  musicId: string;
+  musicEnabled: boolean;
   customerName: string;
   customerPhone: string;
 }
@@ -45,6 +51,8 @@ const FIELDS: readonly Path<SettingsValues>[] = [
   "endsAt",
   "rsvpDeadline",
   "rsvpMaxPax",
+  "musicId",
+  "musicEnabled",
   "customerName",
   "customerPhone",
 ];
@@ -56,14 +64,16 @@ function valuesOf(invitation: InvitationDetail): SettingsValues {
     endsAt: invitation.endsAt ? toWibDate(invitation.endsAt) : "",
     rsvpDeadline: invitation.rsvpDeadline ? toWibDate(invitation.rsvpDeadline) : "",
     rsvpMaxPax: invitation.rsvpMaxPax,
+    musicId: invitation.musicId ?? "",
+    musicEnabled: invitation.musicEnabled,
     customerName: invitation.customerName ?? "",
     customerPhone: invitation.customerPhone ? formatPhone(invitation.customerPhone) : "",
   };
 }
 
 /**
- * Tab "Pengaturan" (§8): template, slug, end date, RSVP, music (after fitur 06) and
- * customer data. The same shared schema as the API runs before sending.
+ * Tab "Pengaturan" (§8): template, slug, end date, RSVP, music (docs/features/06-musik.md)
+ * and customer data. The same shared schema as the API runs before sending.
  */
 export function SettingsForm({
   invitation,
@@ -83,12 +93,16 @@ export function SettingsForm({
     register,
     handleSubmit,
     setError,
+    clearErrors,
     setValue,
     reset,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<SettingsValues>({ defaultValues: valuesOf(invitation) });
-  const [slug, endsAt] = useWatch({ control, name: ["slug", "endsAt"] });
+  const [slug, endsAt, musicId, musicEnabled] = useWatch({
+    control,
+    name: ["slug", "endsAt", "musicId", "musicEnabled"],
+  });
   const edit = useEditBase(invitation.updatedAt, isDirty, () => reset(valuesOf(invitation)));
 
   useEffect(() => {
@@ -101,6 +115,14 @@ export function SettingsForm({
   const templateOptions = (templates.data ?? []).filter(
     (template) => template.slug === invitation.templateSlug || (template.isActive && template.isAvailable),
   );
+
+  /** §8: choosing a music from "Tanpa musik" switches it on; "Tanpa musik" switches it off. */
+  function chooseMusic(next: string) {
+    clearErrors(["musicId", "musicEnabled"]);
+    setValue("musicId", next, { shouldDirty: true });
+    if (next === "") setValue("musicEnabled", false, { shouldDirty: true });
+    else if (musicId === "") setValue("musicEnabled", true, { shouldDirty: true });
+  }
 
   async function send(input: UpdateInvitationSettingsInput) {
     try {
@@ -126,8 +148,8 @@ export function SettingsForm({
       endsAt: values.endsAt || null,
       rsvpDeadline: values.rsvpDeadline || null,
       rsvpMaxPax: Number.isNaN(values.rsvpMaxPax) ? 0 : values.rsvpMaxPax,
-      musicId: invitation.musicId,
-      musicEnabled: invitation.musicEnabled,
+      musicId: values.musicId || null,
+      musicEnabled: values.musicEnabled,
       customerName: values.customerName,
       customerPhone: values.customerPhone,
       updatedAt: edit.base,
@@ -264,13 +286,41 @@ export function SettingsForm({
         <CardHeader>
           <CardTitle>Musik</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <Select id="music" disabled aria-describedby="music-note" value="">
-            <option value="">Tanpa musik</option>
-          </Select>
-          <p id="music-note" className="text-sm text-muted-foreground">
-            Pilihan musik tersedia setelah fitur Musik dibuat.
-          </p>
+        <CardContent className="space-y-4">
+          <FormField id="musicId" label="Musik latar" error={errors.musicId?.message}>
+            <MusicSelect
+              id="musicId"
+              value={musicId}
+              onChange={chooseMusic}
+              savedMusicId={invitation.musicId}
+              invalid={!!errors.musicId}
+              describedBy="musicId-error"
+            />
+          </FormField>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="musicEnabled"
+                checked={musicEnabled}
+                disabled={musicId === ""}
+                onCheckedChange={(checked) => {
+                  clearErrors("musicEnabled");
+                  setValue("musicEnabled", checked, { shouldDirty: true });
+                }}
+                aria-describedby="musicEnabled-note musicEnabled-error"
+              />
+              <Label htmlFor="musicEnabled">Musik aktif</Label>
+            </div>
+            <p id="musicEnabled-note" className="text-sm text-muted-foreground">
+              Musik mulai diputar setelah tamu menekan &quot;Buka Undangan&quot;. Matikan untuk menyimpan pilihan musik
+              tanpa memutarnya.
+            </p>
+            {errors.musicEnabled ? (
+              <p id="musicEnabled-error" className="text-sm text-destructive">
+                {errors.musicEnabled.message}
+              </p>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
 

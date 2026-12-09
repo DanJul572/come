@@ -4,14 +4,14 @@ export interface NavItem {
 }
 
 /**
- * Sidebar menu (docs/features/13-dashboard-admin.md §6). Only pages that already exist
- * are listed; Musik is added together with its feature.
+ * Sidebar menu (docs/features/13-dashboard-admin.md §6).
  */
 export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Ringkasan", href: "/admin" },
   { label: "Undangan", href: "/admin/undangan" },
   { label: "Template", href: "/admin/template" },
   { label: "Kategori", href: "/admin/kategori" },
+  { label: "Musik", href: "/admin/musik" },
   { label: "Akun", href: "/admin/akun" },
 ];
 

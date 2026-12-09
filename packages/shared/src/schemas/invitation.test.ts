@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INVALID_PHONE_MESSAGE } from "../guest/phone";
+import { MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE } from "./music";
 import {
   RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE,
   createInvitationSchema,
@@ -80,6 +81,15 @@ describe("updateInvitationSettingsSchema", () => {
       { path: "endsAt", message: "Format tanggal tidak valid" },
       { path: "rsvpMaxPax", message: "Maksimal 20 orang" },
     ]);
+  });
+
+  it("needs a chosen music when the music switch is on (fitur 06 rule 11)", () => {
+    const musicId = "019b0000-0000-7000-8000-000000000000";
+    const withoutMusic = updateInvitationSettingsSchema.safeParse({ ...settings, musicEnabled: true });
+    expect(issuesOf(withoutMusic)).toEqual([{ path: "musicEnabled", message: MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE }]);
+    expect(updateInvitationSettingsSchema.safeParse({ ...settings, musicId, musicEnabled: true }).success).toBe(true);
+    // A chosen music with the switch off is kept (the admin muted it).
+    expect(updateInvitationSettingsSchema.safeParse({ ...settings, musicId, musicEnabled: false }).success).toBe(true);
   });
 });
 

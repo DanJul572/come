@@ -21,7 +21,7 @@ Fitur 04 dibangun sebelum fitur 05, 06, dan 07. Sampai fitur itu selesai:
 | Bagian | Menunggu | Perilaku sementara |
 |---|---|---|
 | Field gambar (foto cover, foto mempelai, galeri, foto love story, QRIS) | [05 Media](05-media.md) | **Selesai di fitur 05.** Sebelumnya tampil nonaktif dan galeri harus dinonaktifkan agar undangan bisa diaktifkan; sekarang upload berjalan dan galeri mengikuti aturan normal (minimal 1 foto jika aktif). Gambar diperiksa saat konten disimpan ([05](05-media.md) aturan 12). |
-| Pilihan musik di tab Pengaturan | [06 Musik](06-musik.md) | Tampil nonaktif dengan keterangan "Tersedia setelah fitur Musik". Kolom `music_id` dibuat tanpa foreign key. |
+| Pilihan musik di tab Pengaturan | [06 Musik](06-musik.md) | **Selesai di fitur 06.** Sebelumnya tampil nonaktif dan `music_id` tanpa foreign key; sekarang dropdown musik + toggle "Musik aktif" berjalan dengan aturan [06](06-musik.md) aturan 11. |
 | Tombol "Buka Preview" | [07 Tampilan](07-tampilan-undangan.md) | Tetap tampil; `/preview/<token>` masih 404. |
 | Link demo `/demo/<template>` | [07 Tampilan](07-tampilan-undangan.md) | Masih memakai `demoContent` dari kode. Undangan demo di database baru dipakai di fitur 07. |
 
@@ -171,7 +171,7 @@ Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah
 | Tab | Isi |
 |---|---|
 | Konten | Accordion per section: toggle + form. Section yang punya error ditandai merah. Tombol simpan menempel di bawah layar. Peringatan jika keluar halaman saat ada perubahan yang belum disimpan (link di aplikasi, tutup/reload tab; tombol back/forward browser tidak bisa dicegah). Pindah tab tidak menghilangkan perubahan. Jika aktivasi gagal, "Buka Konten" menandai semua isian yang masih kurang. "Aktifkan" saat konten belum disimpan meminta konten disimpan dulu. |
-| Pengaturan | Template, slug, tanggal berakhir, RSVP (batas waktu, maks. orang), musik (nonaktif sampai fitur 06), data pemesan |
+| Pengaturan | Template, slug, tanggal berakhir, RSVP (batas waktu, maks. orang), musik (dropdown + toggle "Musik aktif", [06](06-musik.md)), data pemesan |
 | Akses Customer | Link preview, link kelola, PIN (disembunyikan, tombol tampilkan), tombol "Salin pesan untuk customer". Tombol "Buat PIN Baru" ditambahkan di fitur [11](11-portal-customer.md). |
 | Tamu, RSVP, Pembayaran | Ditambahkan bersama fitur [08](08-tamu.md), [09](09-rsvp.md), dan [12](12-pembayaran.md). |
 

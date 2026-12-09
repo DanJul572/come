@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(belum di-commit)` — Koleksi musik (fitur 06)
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/06-musik.md`](features/06-musik.md) · **Keputusan:** [`00-kuesioner-fitur-06.md`](00-kuesioner-fitur-06.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 06, spesifikasi 06 v2 (aturan 1–12), tabel `music` di model data, catatan di fitur 04 (pilihan musik selesai) dan fitur 07 (pemutaran & pilihan musik undangan demo).
+- **Shared** (`packages/shared/src/`): `schemas/music.ts` (judul ≤ 150, URL `https:` ≤ 500 tanpa memaksa `.mp3`, `getMusicUrlError`, `hasMp3Extension`, pesan 409), `types/music.ts` (`MusicItem`). Skema pengaturan undangan menolak `musicEnabled` tanpa `musicId`.
+- **Database:** tabel `music` (`created_at`/`updated_at`), foreign key `invitations.music_id → music` `ON DELETE RESTRICT` + index; migrasi `20261209100000_music`.
+- **API** (`apps/api/src/features/music/`): daftar (urut judul, filter `active`, `usedCount` menghitung semua undangan termasuk demo dan yang musiknya dimatikan), tambah, ubah lengkap, hapus (409 `CONFLICT` jika dipakai; pelanggaran FK karena balapan juga jadi 409). API tidak mengunduh link musik (SSRF).
+- **Pengaturan undangan:** memilih musik lain hanya boleh musik aktif, musik yang sudah dipilih tetap boleh walau nonaktif; musik yang terhapus di tengah simpan jadi error field.
+- **Web** (`apps/web/src/features/music/`): halaman `/admin/musik` (tabel, dialog tambah/ubah dengan Tes Putar, toggle aktif, hapus dengan konfirmasi, peringatan musik yang dipakai), menu sidebar "Musik", `MusicSelect` + toggle "Musik aktif" di tab Pengaturan. Pemutar pratinjau bersama (`lib/preview-player.ts`): satu suara per halaman, berhenti saat dialog ditutup.
+
+**Masih terbuka**
+- Pemutaran musik di halaman publik/demo/preview dan pilihan musik undangan demo dikerjakan di fitur 07; `MusicPlayer` tidak diubah.
+- Halaman `/admin/musik` dan tab Pengaturan sudah dicek manual di browser (tambah musik, Tes Putar, pilih musik di Pengaturan), tetapi belum ada test komponen otomatis; API diuji integrasi, pemutar pratinjau diuji unit.
+- Test media (`media.test.ts`) gagal di Windows karena file `.webp` terkunci saat folder upload test dibersihkan (`EBUSY`); sudah terjadi sebelum fitur ini.
+
+---
+
 ## `163c98f` — Media tahap 05b: field upload di form konten (fitur 05)
 
 **Tanggal:** 8 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) · **Keputusan:** [`00-kuesioner-fitur-05.md`](00-kuesioner-fitur-05.md)

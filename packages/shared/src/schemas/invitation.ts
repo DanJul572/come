@@ -3,6 +3,7 @@ import { INVALID_PHONE_MESSAGE, normalizePhone } from "../guest/phone";
 import { EFFECTIVE_STATUSES } from "../invitation/status";
 import { slugField } from "../invitation/slug";
 import { isIsoDate } from "../lib/date";
+import { MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE } from "./music";
 
 /** Request schemas of the invitation endpoints (docs/features/04-undangan.md §7). */
 
@@ -78,6 +79,11 @@ export const updateInvitationSettingsSchema = z
   .refine((input) => input.rsvpDeadline === null || input.endsAt === null || input.rsvpDeadline <= input.endsAt, {
     error: RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE,
     path: ["rsvpDeadline"],
+  })
+  // docs/features/06-musik.md rule 11: the switch "Musik aktif" needs a chosen music.
+  .refine((input) => !input.musicEnabled || input.musicId !== null, {
+    error: MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE,
+    path: ["musicEnabled"],
   });
 export type UpdateInvitationSettingsInput = z.input<typeof updateInvitationSettingsSchema>;
 export type UpdateInvitationSettingsData = z.output<typeof updateInvitationSettingsSchema>;

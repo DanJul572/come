@@ -52,6 +52,11 @@ Di mode demo dan preview, `?to=` juga didukung. Jika kosong, ditampilkan "Nama T
 - Demo: 404 jika slug template tidak ada di registry.
 - Sampai fitur ini dibangun, `/demo/<template>` masih memakai `demoContent` dari kode. Fitur ini mengalihkannya ke undangan demo di database (dibuat dan diedit di [04](04-undangan.md)).
 
+### Musik
+- `music` di respons API berisi `{ url }` jika `music_enabled` dan `music_id` terisi, selain itu `null`. Musik yang sudah dinonaktifkan di koleksi tetap diputar ([06](06-musik.md) aturan 3).
+- Mode demo dan preview tetap memutar musik ([06](06-musik.md) aturan 8).
+- **Pilihan musik undangan demo** dibuat di fitur ini (keputusan C3 di [00-kuesioner-fitur-06.md](../00-kuesioner-fitur-06.md)): editor demo (`/admin/kategori/[code]/demo`) mendapat dropdown musik + toggle dengan aturan yang sama seperti [06](06-musik.md) aturan 11, karena endpoint pengaturan undangan menolak demo.
+
 ## 7. Alur Render
 ```
 Request /<slug>?g=k7x2p9

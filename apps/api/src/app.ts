@@ -4,6 +4,7 @@ import { createAuthRouter, requireAdmin } from "./features/auth";
 import { createCategoryRouter } from "./features/category";
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaRouter } from "./features/media";
+import { createMusicRouter } from "./features/music";
 import { createTemplateRouter } from "./features/template";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
@@ -62,5 +63,6 @@ function createAdminRouter(): Router {
   router.use("/templates", createTemplateRouter());
   router.use("/invitations", createInvitationRouter());
   router.use("/media", createMediaRouter());
+  router.use("/music", createMusicRouter());
   return router;
 }
