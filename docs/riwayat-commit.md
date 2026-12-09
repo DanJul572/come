@@ -6,6 +6,18 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `PENDING` — Dashboard admin: konten selebar layar
+
+**Tanggal:** 9 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)
+
+**Garis besar**
+- `AdminLayout`: `<main>` tidak lagi dibatasi `max-w-5xl` dan tidak ditengahkan, jadi di layar lebar konten memenuhi area di samping sidebar. Form yang memang sempit (Akun, wizard buat undangan) tetap memakai batas lebarnya sendiri.
+
+**Masih terbuka**
+- Dicek di browser pada lebar 1600 px (detail undangan tab Tamu, daftar undangan, Ringkasan).
+
+---
+
 ## `7d7ef81` — RSVP tahap 09b: form RSVP, tab RSVP, status RSVP di tab Tamu (fitur 09)
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** [`features/09-rsvp.md`](features/09-rsvp.md) · **Keputusan:** [`00-kuesioner-fitur-09.md`](00-kuesioner-fitur-09.md)

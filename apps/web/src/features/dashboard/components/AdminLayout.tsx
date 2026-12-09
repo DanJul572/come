@@ -41,7 +41,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <LogoutButton />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl p-4 md:p-6">{children}</main>
+        {/* Full width: wide screens show more of the tables instead of empty margins. */}
+        <main className="w-full p-4 md:p-6">{children}</main>
       </div>
     </div>
   );
