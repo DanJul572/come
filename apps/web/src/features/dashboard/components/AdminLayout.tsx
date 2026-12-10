@@ -1,17 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { LogoutButton, useMe } from "@/features/auth";
+import { AccountMenu } from "@/features/auth";
 import { Button } from "@/shared/ui/button";
 import { Sidebar } from "./Sidebar";
 
 /**
  * Frame of every logged-in admin page (docs/features/13-dashboard-admin.md §6):
  * sidebar on the left from the md breakpoint, a drawer opened from the header on
- * phones, and a header with the admin's name and the Keluar button.
+ * phones, and a header with the account menu (Akun, Keluar).
  */
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const { data: admin } = useMe();
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Stable identity: the drawer's effect (focus + Escape listener) must not re-run
   // every time this layout re-renders.
@@ -36,9 +35,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </Button>
-          <div className="ml-auto flex items-center gap-1 text-sm">
-            <span className="hidden text-muted-foreground sm:inline">{admin?.name}</span>
-            <LogoutButton />
+          <div className="ml-auto">
+            <AccountMenu />
           </div>
         </header>
         {/* Full width: wide screens show more of the tables instead of empty margins. */}

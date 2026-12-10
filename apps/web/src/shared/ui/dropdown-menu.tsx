@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
-import { buttonClassName } from "./button";
+import { buttonClassName, type ButtonVariant } from "./button";
 
 export interface DropdownMenuItem {
   label: string;
@@ -16,6 +16,9 @@ interface DropdownMenuProps {
   label: string;
   items: DropdownMenuItem[];
   triggerClassName?: string;
+  /** What the trigger shows; "⋯" by default. */
+  trigger?: ReactNode;
+  triggerVariant?: ButtonVariant;
 }
 
 const GAP = 4;
@@ -27,7 +30,7 @@ const EDGE = 8;
  * outside. popoverTarget makes the trigger toggle it without extra code. Arrow keys,
  * Home and End move between items; the menu closes when the page scrolls.
  */
-export function DropdownMenu({ label, items, triggerClassName }: DropdownMenuProps) {
+export function DropdownMenu({ label, items, triggerClassName, trigger, triggerVariant = "outline" }: DropdownMenuProps) {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -95,9 +98,9 @@ export function DropdownMenu({ label, items, triggerClassName }: DropdownMenuPro
         aria-expanded="false"
         aria-label={label}
         title={label}
-        className={buttonClassName({ variant: "outline", className: cn("h-8 px-2.5", triggerClassName) })}
+        className={buttonClassName({ variant: triggerVariant, className: cn("h-8 px-2.5", triggerClassName) })}
       >
-        <span aria-hidden="true">⋯</span>
+        {trigger ?? <span aria-hidden="true">⋯</span>}
       </button>
       <div
         ref={menuRef}

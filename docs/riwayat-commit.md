@@ -6,6 +6,21 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH` — Menu akun di topbar admin
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) §6
+
+**Garis besar**
+- **Menu akun di header** (`features/auth/components/AccountMenu.tsx`): tombol berisi inisial dan nama admin (di ponsel hanya inisial) yang membuka menu **Akun** (`/admin/akun`) dan **Keluar**. Menu ini menggantikan nama admin dan tombol Keluar yang sebelumnya terpisah. `LogoutButton` dihapus.
+- **Sidebar:** menu Akun dihapus dari `ADMIN_NAV`.
+- **`DropdownMenu`** (`shared/ui`): prop opsional `trigger` dan `triggerVariant`. Tanpa prop ini tombolnya tetap "⋯".
+- **Dokumen:** §6 di spesifikasi fitur 13 disesuaikan.
+
+**Masih terbuka**
+- Dicek di browser: menu terbuka, Akun membuka `/admin/akun`, tampilan 375 px hanya menampilkan inisial. Keluar lewat menu belum dicoba di browser agar sesi tidak berakhir (logikanya sama dengan tombol lama).
+
+---
+
 ## `7aa79f0` — Setup development: `pnpm dev:app` dan database test dari `.env`
 
 **Tanggal:** 10 Desember 2026

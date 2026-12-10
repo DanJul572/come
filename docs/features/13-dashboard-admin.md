@@ -82,10 +82,9 @@ Ringkasan
 | Template | `/admin/template` |
 | Kategori | `/admin/kategori` |
 | Musik | `/admin/musik` |
-| Akun | `/admin/akun` |
 
 - Sidebar di desktop (mulai breakpoint `md`), menu laci (drawer) di ponsel yang tertutup saat menu diklik, latar diklik, atau Escape.
-- Header berisi nama admin dan tombol Keluar.
+- Header berisi menu akun: tombol berinisial dan nama admin (nama disembunyikan di ponsel) yang membuka menu **Akun** (`/admin/akun`) dan **Keluar**. Akun tidak lagi ada di sidebar.
 - Semua halaman `/admin/*` (kecuali login) ada di route group `app/admin/(protected)/` yang dibungkus `AdminGuard` ([01](01-auth-admin.md)) dan `AdminLayout`.
 - Tidak ada menu Pembayaran ([12](12-pembayaran.md), rekap lintas undangan di luar lingkup).
 

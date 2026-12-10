@@ -4,7 +4,7 @@ export interface NavItem {
 }
 
 /**
- * Sidebar menu (docs/features/13-dashboard-admin.md §6).
+ * Sidebar menu (docs/features/13-dashboard-admin.md §6). Akun lives in the header's account menu.
  */
 export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Ringkasan", href: "/admin" },
@@ -12,7 +12,6 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Template", href: "/admin/template" },
   { label: "Kategori", href: "/admin/kategori" },
   { label: "Musik", href: "/admin/musik" },
-  { label: "Akun", href: "/admin/akun" },
 ];
 
 /**
