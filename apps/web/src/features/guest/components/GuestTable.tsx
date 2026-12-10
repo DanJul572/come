@@ -1,9 +1,9 @@
 "use client";
 
-import type { GuestItem } from "@come/shared";
-import { Button } from "@/shared/ui/button";
-import { CopyButton } from "@/shared/ui/copy-button";
+import { WA_MARK_SENT_FAILED_MESSAGE, type GuestItem } from "@come/shared";
+import { cn } from "@/shared/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { GuestRowActions, type GuestSendProps } from "./GuestRowActions";
 import { GuestRsvpStatus } from "./GuestRsvpStatus";
 import { SentStatus } from "./SentStatus";
 
@@ -15,12 +15,15 @@ export interface GuestListProps {
   onToggleAll: (checked: boolean) => void;
   onEdit: (guest: GuestItem) => void;
   onDelete: (guest: GuestItem) => void;
+  send: GuestSendProps;
 }
 
 const checkboxClass = "size-4 accent-primary";
+/** The next guest to send to (docs/features/10-whatsapp.md rule 20). */
+export const HIGHLIGHT_CLASS = "bg-green-50 ring-2 ring-green-600 ring-inset";
 
-/** Desktop list (docs/features/08-tamu.md §8). Kirim WA comes with fitur 10. */
-export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, onEdit, onDelete }: GuestListProps) {
+/** Desktop list (docs/features/08-tamu.md §8). */
+export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, onEdit, onDelete, send }: GuestListProps) {
   const allChecked = items.length > 0 && items.every((guest) => selected.has(guest.id));
 
   return (
@@ -46,7 +49,11 @@ export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, o
       </TableHeader>
       <TableBody>
         {items.map((guest) => (
-          <TableRow key={guest.id} data-state={selected.has(guest.id) ? "selected" : undefined}>
+          <TableRow
+            key={guest.id}
+            data-state={selected.has(guest.id) ? "selected" : undefined}
+            className={cn(send.highlightId === guest.id && HIGHLIGHT_CLASS)}
+          >
             {readOnly ? null : (
               <TableCell>
                 <input
@@ -64,27 +71,17 @@ export function GuestTable({ items, readOnly, selected, onToggle, onToggleAll, o
               {/* One column for both, so the table still fits at 1024 px next to the sidebar. */}
               <div className="flex flex-col items-start gap-1.5">
                 <SentStatus sentAt={guest.sentAt} />
+                {send.failedIds.has(guest.id) ? (
+                  <p role="alert" className="max-w-48 text-xs text-destructive">
+                    {WA_MARK_SENT_FAILED_MESSAGE}
+                  </p>
+                ) : null}
                 <GuestRsvpStatus rsvp={guest.rsvp} />
               </div>
             </TableCell>
             <TableCell>
               <div className="flex items-start justify-end gap-2">
-                <CopyButton text={guest.link} label="Salin Link" className="h-8 px-3" />
-                {readOnly ? null : (
-                  <>
-                    <Button variant="outline" className="h-8 px-3" onClick={() => onEdit(guest)} aria-label={`Ubah ${guest.name}`}>
-                      Ubah
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-8 px-3 text-destructive"
-                      onClick={() => onDelete(guest)}
-                      aria-label={`Hapus ${guest.name}`}
-                    >
-                      Hapus
-                    </Button>
-                  </>
-                )}
+                <GuestRowActions guest={guest} readOnly={readOnly} send={send} onEdit={onEdit} onDelete={onDelete} />
               </div>
             </TableCell>
           </TableRow>

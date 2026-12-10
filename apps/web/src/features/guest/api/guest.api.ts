@@ -57,4 +57,9 @@ export const guestApi = {
   },
   /** For a plain download link (the browser sends the session cookie). */
   templateUrl: (scope: GuestScope) => `/api${guestBasePath(scope)}/import-template.csv`,
+  /** "Sudah dikirim" on (POST, also when sending again) or off (DELETE): docs/features/10-whatsapp.md §7. */
+  setSent: (scope: GuestScope, id: string, sent: boolean) =>
+    apiRequest<GuestItem>(`${guestBasePath(scope)}/${encodeURIComponent(id)}/sent`, {
+      method: sent ? "POST" : "DELETE",
+    }),
 };

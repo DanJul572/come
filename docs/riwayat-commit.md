@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `PENDING` — WhatsApp tahap 10b: tab Pesan WA, tombol Kirim, menu ⋯, Link Umum (fitur 10)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)
+
+**Garis besar**
+- **Web WhatsApp** (`apps/web/src/features/whatsapp/`): `whatsappApi` dengan `scope` admin/portal, query pesan (simpan/kembalikan langsung ke cache), `useWaLinkBuilder` (link `wa.me` per tamu dari pesan + konteks). Komponen `WaMessageEditor` (textarea, penghitung, chip variabel, label default/khusus, Simpan, Batalkan, Kembalikan ke Default dengan konfirmasi, pratinjau tamu terbaru atau contoh, info judul/tanggal kosong), `WaPreviewBubble`, `SendButton` (tautan `wa.me`, klik tengah juga menandai), `PublicLinkTools` (Salin Link Umum, Buat link dengan nama `?to=`).
+- **Detail undangan:** tab **Pesan WA** di antara Tamu dan RSVP, tetap terpasang saat tersembunyi dan ikut tanda ●/peringatan keluar halaman. Menyimpan konten memuat ulang konteks pesan (judul, tanggal).
+- **Tab Tamu:** tombol hijau Kirim + Salin Link + menu ⋯ (Ubah, Tandai sudah/belum dikirim, Hapus) di tabel dan kartu (`GuestRowActions`). Setelah Kirim/tandai, baris dan penghitung diperbarui di cache tanpa memuat ulang; daftar dimuat ulang saat filter, cari, atau halaman berubah; daftar tamu tidak lagi dimuat ulang saat jendela kembali fokus. Tamu berikutnya yang belum dikirim disorot dan Kirim-nya mendapat fokus (Enter = kirim berikutnya). Gagal simpan setelah Kirim → pesan di baris. Kirim nonaktif saat undangan tidak AKTIF; info pengirim admin; tautan "Ubah pesan WA".
+- **Shared UI:** `dropdown-menu.tsx` (Popover API: tidak terpotong tabel, Escape/klik luar menutup, panah/Home/End, membuka ke atas jika ruang bawah kurang, fokus kembali ke tombol). `insert-text.ts` pindah dari fitur kategori ke `shared/lib`. `readGuestNameParam` memakai `tidyFreeGuestName` dari shared.
+- **Dokumen:** struktur kode spesifikasi 10 (arah impor `invitation` → `guest` → `whatsapp`).
+
+**Masih terbuka**
+- Dicek di browser (server dev, undangan & tamu uji yang sudah dihapus): pratinjau & simpan & ●, Kembalikan ke Default + konfirmasi, link `wa.me` tiap tamu (didekode, sama dengan pratinjau, termasuk nama berisi `{link_undangan} $&` dan emoji), Kirim dengan filter "Belum dikirim" (baris tetap, penghitung naik, sorotan + fokus, Enter), menu ⋯ dengan keyboard, filter memuat ulang, Link dengan nama, kartu 375 px, Kirim nonaktif saat NONAKTIF. Navigasi ke wa.me dicegah saat pengecekan, jadi WhatsApp sungguhan belum dibuka.
+- **Cek manual oleh Anda:** buka link Kirim di Android, iPhone, dan WhatsApp Desktop/Web dengan pesan terpanjang (kuesioner E1).
+- Belum ada test komponen otomatis untuk tab Pesan WA dan tombol Kirim.
+- Tab Tamu & Pesan WA portal menunggu fitur 11.
+
+---
+
 ## `fe7253a` — WhatsApp tahap 10a: pesan WA, penanda kirim, renderMessage & buildWaLink (fitur 10)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)

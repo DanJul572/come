@@ -114,7 +114,7 @@ Tamu milik undangan lain → 404. Undangan demo → 404. Pesan tidak valid → 4
 ```
 packages/shared/src/whatsapp/
 ├── variables.ts     # WA_MESSAGE_VARIABLES, waMessageField (fitur 02)
-└── message.ts       # renderMessage(), buildWaLink()
+└── message.ts       # renderMessage(), buildWaLink(), tidyFreeGuestName(), buildNamedInvitationLink()
 packages/shared/src/schemas/whatsapp.ts   # updateWaMessageSchema
 packages/shared/src/types/whatsapp.ts     # WaMessageDetail
 
@@ -126,12 +126,20 @@ apps/api/src/features/whatsapp/
 └── index.ts
 
 apps/web/src/features/whatsapp/
-├── api/        # menerima "scope" (admin/portal)
-├── queries/    useWaMessage, useSaveWaMessage, useResetWaMessage, useMarkSent
+├── api/        # pesan WA; menerima "scope" (admin/portal)
+├── queries/    useWaMessage, useSaveWaMessage, useResetWaMessage, useRefreshWaMessage
+├── hooks/      useWaLinkBuilder   # link wa.me per tamu dari pesan + konteks
 ├── components/ WaMessageEditor, WaPreviewBubble, SendButton, PublicLinkTools
 └── index.ts
-apps/web/src/shared/ui/dropdown-menu.tsx  # menu ⋯ sederhana
+apps/web/src/features/guest/
+├── api/        guestApi.setSent   # endpoint …/guests/:id/sent
+├── queries/    useSetGuestSent (perbarui baris di cache tanpa memuat ulang), useLatestGuest (pratinjau)
+└── components/ GuestRowActions    # Kirim, Salin Link, menu ⋯
+apps/web/src/shared/ui/dropdown-menu.tsx  # menu ⋯ (Popover API)
+apps/web/src/shared/lib/insert-text.ts    # sisipkan variabel di posisi kursor (dipakai juga fitur 02)
 ```
+
+Arah impor: `invitation` → `guest` → `whatsapp`. Fitur `whatsapp` tidak mengimpor fitur `guest`; tamu terbaru untuk pratinjau diberikan oleh halaman lewat prop `previewGuest`.
 
 ## 10. Kriteria Penerimaan
 - [ ] Klik Kirim membuka WhatsApp ke nomor tamu dengan pesan berisi nama dan link personal yang benar.

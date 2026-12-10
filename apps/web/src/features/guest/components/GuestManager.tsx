@@ -4,13 +4,18 @@ import {
   GUEST_LINK_INACTIVE_NOTICE,
   GUEST_LIMIT_REACHED_MESSAGE,
   GUEST_PAGE_SIZE_DEFAULT,
+  WA_ADMIN_SENDER_NOTICE,
+  WA_SEND_INACTIVE_MESSAGE,
   type GuestItem,
   type GuestRsvpFilter,
   type GuestSentFilter,
 } from "@come/shared";
-import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useWaLinkBuilder } from "@/features/whatsapp";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { formatThousands } from "@/shared/lib/format";
+import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
@@ -19,10 +24,13 @@ import { LoadError } from "@/shared/ui/load-error";
 import { Select } from "@/shared/ui/select";
 import type { GuestScope } from "../api/guest.api";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { guestKeys } from "../queries/keys";
+import { useSetGuestSent } from "../queries/mutations";
 import { useGuests, useGuestsInfinite } from "../queries/useGuests";
 import { DeleteGuestsDialog } from "./DeleteGuestsDialog";
 import { GuestCardList } from "./GuestCardList";
 import { GuestFormDialog } from "./GuestFormDialog";
+import type { GuestSendProps } from "./GuestRowActions";
 import { GuestTable } from "./GuestTable";
 import { ImportCsvDialog } from "./ImportCsvDialog";
 
@@ -30,17 +38,28 @@ interface GuestManagerProps {
   scope: GuestScope;
   /** The customer portal of an ended invitation: list only (docs/features/08-tamu.md rule 24). */
   readOnly?: boolean;
-  /** false = personal links do not open yet (rule 25). */
+  /** false = personal links do not open yet (rule 25), and Kirim is off (docs/features/10-whatsapp.md rule 16). */
   invitationActive: boolean;
+  /** Opens the Pesan WA tab ("Ubah pesan WA"). */
+  onOpenWaMessage?: () => void;
 }
 
 const PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
 
 /**
  * The guest list of one invitation: the admin's Tamu tab now, the portal's later (fitur 11).
- * Desktop pages with numbers; phones get cards and "Muat lebih banyak" (§8).
+ * Desktop pages with numbers; phones get cards and "Muat lebih banyak" (§8). Kirim opens
+ * WhatsApp with the guest's message (docs/features/10-whatsapp.md).
  */
-export function GuestManager({ scope, readOnly = false, invitationActive }: GuestManagerProps) {
+export function GuestManager({ scope, readOnly = false, invitationActive, onOpenWaMessage }: GuestManagerProps) {
+  const queryClient = useQueryClient();
+  const waLink = useWaLinkBuilder(scope);
+  const setGuestSent = useSetGuestSent(scope);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [failedIds, setFailedIds] = useState<ReadonlySet<string>>(new Set());
+  const [markError, setMarkError] = useState<string | null>(null);
+  // A guest was marked since the list was last fetched: rows that left the filter go on the next change.
+  const markedSinceFetch = useRef(false);
   const [search, setSearch] = useState("");
   const [sent, setSent] = useState<GuestSentFilter>("all");
   const [rsvp, setRsvp] = useState<GuestRsvpFilter>("all");
@@ -72,6 +91,52 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
     if (emptyPage) setPage(pageCount);
   }, [emptyPage, pageCount]);
 
+  // docs/features/10-whatsapp.md rule 19: marking only patches the rows in place. When the
+  // filter, search or page changes, the lists are fetched again and the highlight goes.
+  useEffect(() => {
+    setHighlightId(null);
+    if (markedSinceFetch.current) {
+      markedSinceFetch.current = false;
+      void queryClient.invalidateQueries({ queryKey: guestKeys.scope(scope) });
+    }
+  }, [q, sent, rsvp, page, queryClient, scope]);
+
+  function markSent(guest: GuestItem, value: boolean, viaKirim: boolean) {
+    setMarkError(null);
+    setGuestSent.mutate(
+      { guest, sent: value },
+      {
+        onSuccess: () => {
+          markedSinceFetch.current = true;
+          setFailedIds((current) => withoutId(current, guest.id));
+        },
+        onError: (error) => {
+          // After Kirim, WhatsApp is open already: say so on the row (rule 12).
+          if (viaKirim) setFailedIds((current) => new Set(current).add(guest.id));
+          else setMarkError(error.message);
+        },
+      },
+    );
+  }
+
+  const send: GuestSendProps = {
+    buildHref: waLink.build,
+    disabledReason: !invitationActive
+      ? WA_SEND_INACTIVE_MESSAGE
+      : waLink.isError
+        ? "Pesan WA gagal dimuat. Muat ulang halaman."
+        : null,
+    // Rule 20: the next guest below that has not been sent to yet.
+    onSend: (guest) => {
+      const index = items.findIndex((item) => item.id === guest.id);
+      setHighlightId(items.slice(index + 1).find((item) => !item.sentAt)?.id ?? null);
+      markSent(guest, true, true);
+    },
+    onMark: (guest, value) => markSent(guest, value, false),
+    highlightId,
+    failedIds,
+  };
+
   function resetView() {
     setPage(1);
     setSelected(new Set());
@@ -99,6 +164,7 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
     onToggleAll: (checked: boolean) => setSelected(checked ? new Set(items.map((guest) => guest.id)) : new Set()),
     onEdit: (guest: GuestItem) => openForm(guest),
     onDelete: (guest: GuestItem) => setDeleting([guest]),
+    send,
   };
 
   return (
@@ -129,9 +195,18 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
       {atLimit && !readOnly ? <p className="text-sm text-amber-700">{GUEST_LIMIT_REACHED_MESSAGE}.</p> : null}
       {invitationActive ? null : (
         <p className="rounded-md border border-amber-500/40 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          {GUEST_LINK_INACTIVE_NOTICE}
+          {GUEST_LINK_INACTIVE_NOTICE} Tombol Kirim aktif setelah undangan aktif.
         </p>
       )}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
+        {scope.kind === "admin" ? <p>{WA_ADMIN_SENDER_NOTICE}</p> : <p>Kirim membuka WhatsApp dengan pesan untuk tamu itu.</p>}
+        {onOpenWaMessage ? (
+          <button type="button" className="underline hover:text-foreground" onClick={onOpenWaMessage}>
+            Ubah pesan WA
+          </button>
+        ) : null}
+      </div>
+      {markError ? <Alert variant="error">{markError}</Alert> : null}
 
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="space-y-1.5">
@@ -284,4 +359,11 @@ export function GuestManager({ scope, readOnly = false, invitationActive }: Gues
       )}
     </div>
   );
+}
+
+function withoutId(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  if (!ids.has(id)) return ids;
+  const next = new Set(ids);
+  next.delete(id);
+  return next;
 }

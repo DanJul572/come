@@ -3,8 +3,9 @@
 import { toWibDate } from "@come/shared";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { GuestManager, type GuestScope } from "@/features/guest";
+import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
 import { RsvpManager, type RsvpScope } from "@/features/rsvp";
+import { PublicLinkTools, WaMessageEditor, useRefreshWaMessage } from "@/features/whatsapp";
 import { formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
@@ -26,6 +27,7 @@ const TABS = [
   { key: "konten", label: "Konten" },
   { key: "pengaturan", label: "Pengaturan" },
   { key: "tamu", label: "Tamu" },
+  { key: "pesan-wa", label: "Pesan WA" },
   { key: "rsvp", label: "RSVP" },
   { key: "akses", label: "Akses Customer" },
 ] as const;
@@ -40,12 +42,19 @@ export function InvitationDetailView({ id }: { id: string }) {
   const [tab, setTab] = useState<TabKey>("konten");
   const [contentDirty, setContentDirty] = useState(false);
   const [settingsDirty, setSettingsDirty] = useState(false);
+  const [waMessageDirty, setWaMessageDirty] = useState(false);
   const [fullCheckRequest, setFullCheckRequest] = useState(0);
-  const guard = useUnsavedChangesGuard(contentDirty || settingsDirty);
-  const { refetch } = invitation;
-  const reload = useCallback(async () => (await refetch()).data, [refetch]);
+  const guard = useUnsavedChangesGuard(contentDirty || settingsDirty || waMessageDirty);
   const guestScope = useMemo<GuestScope>(() => ({ kind: "admin", invitationId: id }), [id]);
   const rsvpScope = useMemo<RsvpScope>(() => ({ kind: "admin", invitationId: id }), [id]);
+  const refreshWaMessage = useRefreshWaMessage(guestScope);
+  const { refetch } = invitation;
+  // A content save can change the title or date used by the WhatsApp message (fitur 10).
+  const reload = useCallback(async () => {
+    void refreshWaMessage();
+    return (await refetch()).data;
+  }, [refetch, refreshWaMessage]);
+  const openWaMessage = useCallback(() => setTab("pesan-wa"), []);
 
   /** From the failed-activation dialog: open the tab, and mark what is missing in Konten. */
   const fixActivationProblems = useCallback((target: "konten" | "pengaturan") => {
@@ -161,7 +170,9 @@ export function InvitationDetailView({ id }: { id: string }) {
             )}
           >
             {item.label}
-            {(item.key === "konten" && contentDirty) || (item.key === "pengaturan" && settingsDirty) ? (
+            {(item.key === "konten" && contentDirty) ||
+            (item.key === "pengaturan" && settingsDirty) ||
+            (item.key === "pesan-wa" && waMessageDirty) ? (
               <span className="ml-1.5 text-amber-600" title="Ada perubahan yang belum disimpan">
                 ●<span className="sr-only"> (belum disimpan)</span>
               </span>
@@ -188,9 +199,22 @@ export function InvitationDetailView({ id }: { id: string }) {
       {/* Every guest action saves at once, so the tab can unmount when hidden (no ● marker). */}
       {tab === "tamu" ? (
         <div role="tabpanel" id="panel-tamu" aria-labelledby="tab-tamu">
-          <GuestManager scope={guestScope} invitationActive={data.effectiveStatus === "AKTIF"} />
+          <GuestManager
+            scope={guestScope}
+            invitationActive={data.effectiveStatus === "AKTIF"}
+            onOpenWaMessage={openWaMessage}
+          />
         </div>
       ) : null}
+      {/* Stays mounted while hidden, like Konten: switching tabs keeps an unsaved message. */}
+      <div role="tabpanel" id="panel-pesan-wa" aria-labelledby="tab-pesan-wa" hidden={tab !== "pesan-wa"}>
+        <WaMessagePanel
+          scope={guestScope}
+          publicUrl={data.publicUrl}
+          invitationActive={data.effectiveStatus === "AKTIF"}
+          onDirtyChange={setWaMessageDirty}
+        />
+      </div>
       {tab === "rsvp" ? (
         <div role="tabpanel" id="panel-rsvp" aria-labelledby="tab-rsvp">
           <RsvpManager scope={rsvpScope} canDelete />
@@ -203,6 +227,29 @@ export function InvitationDetailView({ id }: { id: string }) {
       ) : null}
 
       <UnsavedChangesDialog guard={guard} />
+    </div>
+  );
+}
+
+interface WaMessagePanelProps {
+  scope: GuestScope;
+  publicUrl: string | null;
+  invitationActive: boolean;
+  onDirtyChange: (dirty: boolean) => void;
+}
+
+/** Tab Pesan WA (docs/features/10-whatsapp.md §8): the editor, previewed with the newest guest, and Link Umum. */
+function WaMessagePanel({ scope, publicUrl, invitationActive, onDirtyChange }: WaMessagePanelProps) {
+  const latestGuest = useLatestGuest(scope);
+  return (
+    <div className="space-y-6">
+      <WaMessageEditor
+        scope={scope}
+        previewGuest={latestGuest && { name: latestGuest.name, link: latestGuest.link }}
+        publicUrl={publicUrl}
+        onDirtyChange={onDirtyChange}
+      />
+      {publicUrl ? <PublicLinkTools publicUrl={publicUrl} invitationActive={invitationActive} /> : null}
     </div>
   );
 }

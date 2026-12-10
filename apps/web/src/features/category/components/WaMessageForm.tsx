@@ -16,7 +16,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { insertAtSelection } from "../lib/insert-text";
+import { insertAtSelection } from "@/shared/lib/insert-text";
 import { useUpdateCategoryWaMessage } from "../queries/useUpdateCategoryWaMessage";
 
 const FIELD = "defaultWaMessage";
