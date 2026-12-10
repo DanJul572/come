@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPaymentAmount, formatRupiah, parseRupiahInput } from "./amount";
-
-describe("formatRupiah", () => {
-  it("writes whole rupiah with dots", () => {
-    expect(formatRupiah(150_000)).toBe("Rp150.000");
-    expect(formatRupiah(100_000_000)).toBe("Rp100.000.000");
-    expect(formatRupiah(0)).toBe("Rp0");
-  });
-});
+import { defaultPaymentAmount, parseRupiahInput } from "./amount";
 
 describe("parseRupiahInput", () => {
   it("keeps only the digits", () => {

@@ -1,11 +1,7 @@
-/** Rupiah amounts of the payment form (docs/features/12-pembayaran.md §8, rule 11). */
-
-const rupiahFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
-
-/** 150000 → "Rp150.000". */
-export function formatRupiah(amount: number): string {
-  return `Rp${rupiahFormat.format(amount)}`;
-}
+/**
+ * Rupiah amounts of the payment form (docs/features/12-pembayaran.md §8, rule 11).
+ * Formatting for display is formatRupiah in apps/web/src/shared/lib/format.ts.
+ */
 
 /**
  * What the admin typed in the amount field → whole rupiah, or null when there is no digit.

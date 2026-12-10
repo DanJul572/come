@@ -17,7 +17,7 @@ export function StatusActions({
   invitation: InvitationDetail;
   /** Activation checks the SAVED content, so unsaved edits would be ignored. */
   hasUnsavedContent: boolean;
-  onGoToTab: (tab: "konten" | "pengaturan") => void;
+  onGoToTab: (tab: "konten" | "pengaturan" | "pembayaran") => void;
 }) {
   const activate = useActivateInvitation(invitation.id);
   const deactivate = useDeactivateInvitation(invitation.id);

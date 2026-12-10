@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH-12B` — Pembayaran tahap 12b: tab Pembayaran, form dengan bukti bayar, peringatan belum ada pembayaran (fitur 12)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) §8 · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md) C, D
+
+**Garis besar**
+- **Web** (`apps/web/src/features/payment/`): tab **Pembayaran** di antara RSVP dan Akses Customer. Ringkasan "Harga template saat ini · Total tercatat (N pembayaran)", tabel mulai 640 px (tanggal `Sel, 8 Des 2026`, nominal, metode, catatan satu baris dengan judul penuh, gambar mini bukti, menu ⋯ Ubah/Hapus) dan kartu di bawah 640 px.
+- **Form** Catat/Ubah Pembayaran: nominal diformat `Rp150.000` saat diketik (nominal default = sisa setelah DP, `defaultPaymentAmount`), tanggal dengan `max` hari ini WIB, metode (default Transfer), catatan dengan penghitung 0/500, `ImageField` bukti di dalam `MediaUploadScope` (Simpan nonaktif selama upload). Diperiksa dengan `paymentInputSchema` yang sama dengan API sebelum dikirim; error API per field (`proofMediaId` → field bukti).
+- **Dialog** bukti ukuran penuh dengan "Buka di tab baru", dan konfirmasi hapus "Hapus catatan pembayaran Rp… tanggal …?".
+- **Peringatan:** header detail undangan menampilkan "Belum ada catatan pembayaran. Catat sekarang" untuk undangan yang pernah diaktifkan dengan `paymentCount = 0`; dialog hasil aktivasi menampilkan baris yang sama dengan tombol "Catat Pembayaran". Simpan/hapus pembayaran memuat ulang detail undangan.
+- **Shared:** `formatRupiah` di shared dihapus (sudah ada di `apps/web/src/shared/lib/format.ts`).
+- **Test:** `formatPaidAt` (web).
+
+**Masih terbuka**
+- Dicek di browser pada undangan uji `uji-portal-andi-sinta` (pembayaran uji sudah dihapus): peringatan header → tab Pembayaran, nominal kosong ditolak, format rupiah saat mengetik, upload bukti, simpan → total & peringatan hilang, nominal default sisa (Rp6.000 dari harga Rp10.000 setelah DP Rp4.000), dialog bukti, ubah metode lewat ⋯, kartu di 375 px tanpa geser samping, hapus dengan konfirmasi → peringatan kembali.
+- **Belum dicek di browser:** baris peringatan di dialog hasil aktivasi. Undangan uji tidak bisa diaktifkan ulang karena kontennya kurang foto Galeri, jadi statusnya dikembalikan ke AKTIF langsung di database dev.
+- Gambar bukti uji yang sudah tidak dipakai akan dihapus pembersihan harian.
+- Kartu pendapatan bulan ini di dashboard (fitur 13).
+
+---
+
 ## `ef5baa9` — Pembayaran tahap 12a: tabel payments, API catatan pembayaran, bukti bayar sebagai rujukan media (fitur 12)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md)

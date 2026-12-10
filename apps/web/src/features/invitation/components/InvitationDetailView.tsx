@@ -4,6 +4,7 @@ import { toWibDate } from "@come/shared";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
+import { PaymentTab } from "@/features/payment";
 import { RsvpManager, type RsvpScope } from "@/features/rsvp";
 import { PublicLinkTools, WaMessageEditor, useRefreshWaMessage } from "@/features/whatsapp";
 import { formatDay } from "@/shared/lib/format";
@@ -29,14 +30,12 @@ const TABS = [
   { key: "tamu", label: "Tamu" },
   { key: "pesan-wa", label: "Pesan WA" },
   { key: "rsvp", label: "RSVP" },
+  { key: "pembayaran", label: "Pembayaran" },
   { key: "akses", label: "Akses Customer" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
-/**
- * /admin/undangan/[id] (§8): header with status and actions, and the tabs. The
- * Pembayaran tab is added by fitur 12.
- */
+/** /admin/undangan/[id] (§8): header with status and actions, and the tabs. */
 export function InvitationDetailView({ id }: { id: string }) {
   const invitation = useInvitation(id);
   const [tab, setTab] = useState<TabKey>("konten");
@@ -55,9 +54,11 @@ export function InvitationDetailView({ id }: { id: string }) {
     return (await refetch()).data;
   }, [refetch, refreshWaMessage]);
   const openWaMessage = useCallback(() => setTab("pesan-wa"), []);
+  // A payment changes paymentCount (the "no payment yet" notice, fitur 12 rule 10).
+  const refreshPayments = useCallback(() => void refetch(), [refetch]);
 
   /** From the failed-activation dialog: open the tab, and mark what is missing in Konten. */
-  const fixActivationProblems = useCallback((target: "konten" | "pengaturan") => {
+  const fixActivationProblems = useCallback((target: "konten" | "pengaturan" | "pembayaran") => {
     setTab(target);
     if (target === "konten") setFullCheckRequest((count) => count + 1);
   }, []);
@@ -145,6 +146,19 @@ export function InvitationDetailView({ id }: { id: string }) {
             template di tab Pengaturan.
           </Alert>
         )}
+        {/* Fitur 12 rule 10: ever activated, but no payment recorded. */}
+        {data.activatedAt !== null && data.paymentCount === 0 ? (
+          <p className="text-sm text-amber-700">
+            Belum ada catatan pembayaran.{" "}
+            <button
+              type="button"
+              className="font-medium underline underline-offset-2 hover:text-amber-900"
+              onClick={() => setTab("pembayaran")}
+            >
+              Catat sekarang
+            </button>
+          </p>
+        ) : null}
         {data.effectiveStatus === "BERAKHIR" ? (
           <Alert variant="warning">
             Undangan sudah berakhir. Ubah tanggal berakhir ke masa depan di tab Pengaturan untuk mengaktifkannya kembali.
@@ -218,6 +232,11 @@ export function InvitationDetailView({ id }: { id: string }) {
       {tab === "rsvp" ? (
         <div role="tabpanel" id="panel-rsvp" aria-labelledby="tab-rsvp">
           <RsvpManager scope={rsvpScope} canDelete />
+        </div>
+      ) : null}
+      {tab === "pembayaran" ? (
+        <div role="tabpanel" id="panel-pembayaran" aria-labelledby="tab-pembayaran">
+          <PaymentTab invitationId={data.id} onChanged={refreshPayments} />
         </div>
       ) : null}
       {tab === "akses" ? (

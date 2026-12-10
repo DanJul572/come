@@ -73,7 +73,8 @@ Tabel `payments`. Lihat [02-model-data.md](../02-model-data.md#210-payments).
 ```
 packages/shared/src/
 ├── schemas/payment.ts       # skema Zod, batas, pesan
-├── payment/amount.ts        # format/parse rupiah, nominal default
+├── payment/constants.ts     # metode & label, batas, pesan
+├── payment/amount.ts        # parse input rupiah, nominal default
 └── types/payment.ts
 
 apps/api/src/features/payment/
@@ -83,8 +84,11 @@ apps/api/src/features/payment/
 
 apps/web/src/features/payment/
 ├── api/  queries/ (usePayments, useCreatePayment, useUpdatePayment, useDeletePayment)
-├── components/ (PaymentTab, PaymentList, PaymentFormDialog, ProofDialog, MissingPaymentNotice)
-└── index.ts
+├── components/ (PaymentTab, PaymentList (tabel + kartu), PaymentFormDialog, DeletePaymentDialog, ProofDialog)
+├── lib/format.ts            # "Sel, 8 Des 2026"
+└── index.ts                 # PaymentTab
+
+Peringatan "Belum ada catatan pembayaran" ada di InvitationDetailView dan ActivationDialog (fitur invitation).
 ```
 
 ## 10. Kriteria Penerimaan

@@ -20,8 +20,8 @@ interface ActivationDialogProps {
     data: InvitationActivation | undefined;
     reset: () => void;
   };
-  /** Opens the tab where a problem can be fixed. */
-  onGoToTab: (tab: "konten" | "pengaturan") => void;
+  /** Opens the tab where a problem can be fixed, or Pembayaran (fitur 12 rule 10). */
+  onGoToTab: (tab: "konten" | "pengaturan" | "pembayaran") => void;
 }
 
 /**
@@ -58,6 +58,22 @@ export function ActivationDialog({ invitation, mutation, onGoToTab }: Activation
           <AccessRow label="Link kelola" value={result.portalUrl} />
           <AccessRow label="PIN" value={result.pin} mono />
         </dl>
+        {/* Fitur 12 rule 10: a reminder only, the activation already happened. */}
+        {result.invitation.paymentCount === 0 ? (
+          <Alert variant="warning" className="flex flex-wrap items-center justify-between gap-2">
+            <span>Belum ada catatan pembayaran untuk undangan ini.</span>
+            <Button
+              variant="outline"
+              className="h-8 bg-background px-3"
+              onClick={() => {
+                close();
+                onGoToTab("pembayaran");
+              }}
+            >
+              Catat Pembayaran
+            </Button>
+          </Alert>
+        ) : null}
         <DialogFooter>
           <Button variant="outline" onClick={close}>
             Tutup
