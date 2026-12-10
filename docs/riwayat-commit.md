@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Portal customer tahap 11b: halaman /kelola untuk ponsel, Buat PIN Baru (fitur 11)
+## `b54da67` — Portal customer tahap 11b: halaman /kelola untuk ponsel, Buat PIN Baru (fitur 11)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)
 
