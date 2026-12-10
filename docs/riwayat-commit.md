@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Pagination daftar Undangan, Tamu, dan Kehadiran (ponsel & desktop)
+## `bc19a0d` — Pagination daftar Undangan, Tamu, dan Kehadiran (ponsel & desktop)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) §8, [`features/08-tamu.md`](features/08-tamu.md) §8, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 17 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md)
 
