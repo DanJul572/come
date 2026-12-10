@@ -99,9 +99,17 @@ export function ImageListField({
   useEffect(() => {
     const { finished, rest } = takeFinished<Image, Item>(items);
     if (finished.length === 0) return;
-    for (const item of items) if (!rest.includes(item)) URL.revokeObjectURL(item.previewUrl);
-    latest.current.onChange([...latest.current.value, ...finished]);
-    setItems(rest);
+    const taken = items.filter((item) => !rest.includes(item));
+    for (const item of taken) URL.revokeObjectURL(item.previewUrl);
+    const next = [...latest.current.value, ...finished];
+    latest.current.onChange(next);
+    // Until the parent re-renders, so a second batch right after does not drop this one.
+    latest.current.value = next;
+    // Remove only the taken items, by key. NOT setItems(rest): `rest` is this render's
+    // snapshot, and an upload that finished meanwhile (its "done" already queued) would
+    // be thrown back to "uploading" forever, or to "waiting" and uploaded a second time.
+    const takenKeys = new Set(taken.map((item) => item.key));
+    setItems((previous) => previous.filter((item) => !takenKeys.has(item.key)));
   }, [items]);
 
   // Leaving the page cancels running uploads and frees the previews.

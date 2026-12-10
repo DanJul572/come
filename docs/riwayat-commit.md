@@ -6,6 +6,22 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Perbaikan: upload galeri macet dan terkirim ganda saat banyak foto dipilih sekaligus (fitur 05)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) §8
+
+**Garis besar**
+- **Gejala:** drop 10 foto ke Galeri kadang tidak terjadi apa-apa. Foto tidak masuk galeri, Simpan tertahan di "Menunggu upload selesai", padahal semua file sudah tersimpan di server. Pada satu drop 10 file, server menerima 11 upload (satu file terkirim dua kali).
+- **Penyebab** (`apps/web/src/features/media/components/ImageListField.tsx`): efek yang memindahkan upload selesai ke galeri memanggil `setItems(rest)` dengan salinan antrean dari render itu. Update yang sudah antre sebelum efek berjalan ikut tertimpa: status "done" dari upload lain kembali menjadi "uploading" selamanya dan menahan semua foto sesudahnya, atau status "uploading" kembali menjadi "waiting" lalu file diunggah ulang. Di localhost upload selesai sekitar 100 ms, jadi tabrakan ini sering terjadi.
+- **Perbaikan:** item yang sudah diambil dihapus lewat updater berdasarkan key (item "done" tidak berubah lagi). Nilai galeri yang baru dikirim langsung disimpan di ref, supaya dua batch berturut-turut tidak saling menimpa.
+
+**Masih terbuka**
+- Dicek di browser pada `uji-portal-andi-sinta` (tanpa disimpan): drop 10 JPG → tepat 10 upload 201, 10/10 foto sesuai urutan pilih, tidak ada yang menunggu, Simpan aktif. 10 media uji dihapus dari database dan folder upload.
+- Belum ada test komponen (web belum memakai testing-library). Logika antrean tetap diuji lewat `upload-queue.test.ts`.
+- File dari upload yang tidak disimpan tetap dibersihkan pembersihan harian setelah 24 jam (aturan 13–16). Menghapus gambar lama saat Simpan Konten belum dibahas.
+
+---
+
 ## `db9a8d6` — Pembayaran tahap 12b: tab Pembayaran, form dengan bukti bayar, peringatan belum ada pembayaran (fitur 12)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) §8 · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md) C, D
