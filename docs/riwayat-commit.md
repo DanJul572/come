@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `HASH` — Menu akun di topbar admin
+## `bd0b1d1` — Menu akun di topbar admin
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) §6
 
