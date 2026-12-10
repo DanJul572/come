@@ -1,4 +1,5 @@
 import { buildWaLink, toWibDate, type DashboardSummary } from "@come/shared";
+import { Clock, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/shared/ui/button";
 import { endsInText, formatWeekdayDay, reminderText } from "../lib/summary-text";
@@ -15,7 +16,7 @@ export function EndingSoonList({ endingSoon, today }: EndingSoonListProps) {
   const more = total - items.length;
 
   return (
-    <SummarySection title="Akan berakhir dalam 7 hari">
+    <SummarySection title="Akan berakhir dalam 7 hari" icon={Clock} iconClassName="text-amber-600">
       {items.length === 0 ? (
         <EmptyText>Tidak ada undangan yang berakhir dalam 7 hari.</EmptyText>
       ) : (
@@ -33,6 +34,7 @@ export function EndingSoonList({ endingSoon, today }: EndingSoonListProps) {
                       className={buttonClassName({ variant: "outline" })}
                       aria-label={`Ingatkan ${item.customerName ?? "customer"} lewat WhatsApp`}
                     >
+                      <MessageCircle />
                       WhatsApp
                     </a>
                   ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, Play, Square } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { usePreviewAudio } from "../lib/usePreviewAudio";
@@ -43,21 +44,13 @@ export function PreviewPlayButton({ url, title, disabled, className }: PreviewPl
 }
 
 export function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  );
+  return <Play className="size-4 fill-current" />;
 }
 
 export function StopIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
-      <path d="M6 6h12v12H6z" />
-    </svg>
-  );
+  return <Square className="size-4 fill-current" />;
 }
 
 function LoadingIcon() {
-  return <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />;
+  return <LoaderCircle className="size-4 animate-spin" />;
 }

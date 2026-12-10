@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUp } from "lucide-react";
 import { useEffect, useState, type RefObject } from "react";
 import { scrollToElement } from "@/shared/lib/scroll";
 import { cn } from "@/shared/lib/utils";
@@ -39,12 +40,12 @@ export function BackToTop({ target, label = "Kembali ke atas" }: { target: RefOb
       // No focus move: focusing the search box would open the phone keyboard.
       onClick={() => scrollToElement(target.current)}
       className={cn(
-        "fixed bottom-[calc(var(--portal-bottom,0px)+1rem)] left-4 z-20 inline-flex size-12 items-center justify-center rounded-full border bg-background text-xl shadow-lg transition-opacity lg:hidden",
+        "fixed bottom-[calc(var(--portal-bottom,0px)+1rem)] left-4 z-20 inline-flex size-12 items-center justify-center rounded-full border bg-background shadow-lg transition-opacity lg:hidden",
         "outline-none focus-visible:ring-2 focus-visible:ring-ring",
         shown ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
-      <span aria-hidden="true">↑</span>
+      <ArrowUp className="size-5" />
     </button>
   );
 }

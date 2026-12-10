@@ -1,3 +1,4 @@
+import { RotateCw } from "lucide-react";
 import { Alert } from "./alert";
 import { Button } from "./button";
 
@@ -7,6 +8,7 @@ export function LoadError({ message, onRetry }: { message: string; onRetry: () =
     <div className="space-y-3">
       <Alert variant="error">{message}</Alert>
       <Button variant="outline" onClick={onRetry}>
+        <RotateCw />
         Coba lagi
       </Button>
     </div>

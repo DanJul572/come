@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH` — Ikon dengan lucide-react (tombol, sidebar, dashboard)
+
+**Tanggal:** 10 Desember 2026
+
+**Garis besar**
+- **Library ikon:** `lucide-react` ditambahkan di `apps/web`. Ikonnya otomatis `aria-hidden`; nama tombol untuk pembaca layar tidak berubah.
+- **SVG buatan sendiri diganti:** tombol menu dan tutup drawer, chevron menu akun, putar/stop pratinjau musik, putar/jeda musik undangan, tombol putar YouTube, ikon amplop di cover elegan-01 dan halaman status. `customer-portal/components/icons.tsx` dihapus; tab portal memakai `Users`, `MessageSquareText`, `SquareCheckBig`.
+- **Sidebar admin:** `NavItem` punya `icon` (Ringkasan, Undangan, Template, Kategori, Musik).
+- **Komponen dasar:** `Button` membuat ikon di dalamnya 16 px kecuali ikon punya kelas `size-*` sendiri. `DropdownMenuItem` punya `icon` opsional, dan tombol "⋯" bawaan memakai ikon `Ellipsis`. `CopyButton` menampilkan `Copy`, lalu `Check` setelah tersalin. `LoadError` dan `BackToTop` juga diberi ikon.
+- **Tombol aksi:** Tambah/Buat (`Plus`), Kirim WA (`Send`), Import CSV (`FileUp`), Unduh CSV (`Download`), Salin Link Demo, dan item menu ⋯ (Ubah, Tandai dikirim, Hapus, Akun, Keluar, Lihat Undangan).
+- **Dashboard Ringkasan:** kartu status memakai ikon berwarna sesuai status (Draf `FilePen`, Aktif `CircleCheck`, Nonaktif `CirclePause`, Berakhir `CalendarX`) menggantikan titik warna. Kartu pendapatan memakai `Wallet`. `SummarySection` kini wajib diberi `icon`: Akan berakhir `Clock` (kuning), Belum ada catatan pembayaran `ReceiptText` (merah), Draf terbaru `FilePen`. Tombol WhatsApp diberi `MessageCircle` dan "Lihat semua draf" diberi panah. Tinggi skeleton kartu status disesuaikan (106 px).
+
+**Masih terbuka**
+- Tahap berikutnya belum dikerjakan: ikon di alert, keadaan kosong, dan bagian template undangan (Maps, tanggal, amplop, live streaming).
+- Dicek di browser: dashboard (desktop dan 375 px), daftar undangan, tab Tamu, drawer di ponsel, menu akun, dan cover undangan publik. Daftar "Akan berakhir" dan "Draf terbaru" yang berisi data belum terlihat karena data dev kosong. Portal customer dan dialog belum dicek satu per satu.
+
+---
+
 ## `bd0b1d1` — Menu akun di topbar admin
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) §6

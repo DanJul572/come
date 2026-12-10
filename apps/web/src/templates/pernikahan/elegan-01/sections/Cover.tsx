@@ -1,4 +1,5 @@
 import { formatLongDate } from "@come/shared";
+import { Mail } from "lucide-react";
 import { GuestGreeting, OpenInvitationButton, type SectionProps } from "@/templates/_core";
 import { CornerFlourish } from "../components/Ornaments";
 
@@ -55,9 +56,7 @@ export function Cover({ data, content, ctx }: SectionProps<"pernikahan", "cover"
         />
 
         <OpenInvitationButton className={`tpl-button tpl-button--solid mt-8 ${withPhoto ? "border-white" : ""}`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current stroke-[1.5]">
-            <path d="M3 7l9 6 9-6M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z" />
-          </svg>
+          <Mail className="size-4" strokeWidth={1.5} />
           Buka Undangan
         </OpenInvitationButton>
       </div>

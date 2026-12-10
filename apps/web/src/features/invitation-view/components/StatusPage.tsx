@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import type { ReactNode } from "react";
 
 export type StatusKind = "not-found" | "inactive" | "ended" | "unavailable";
@@ -32,9 +33,7 @@ function StatusShell({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-stone-50 p-6">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-10 fill-none stroke-stone-400 stroke-[1.5]">
-          <path d="M3 7.5 12 13l9-5.5M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z" />
-        </svg>
+        <Mail className="size-10 text-stone-400" strokeWidth={1.5} />
         {children}
       </div>
     </main>

@@ -16,6 +16,8 @@ export type ButtonVariant = keyof typeof variants;
 export function buttonClassName({ variant = "default", className }: { variant?: ButtonVariant; className?: string } = {}) {
   return cn(
     "inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors",
+    // Icons inside a button are 16 px unless they set their own size-* class.
+    "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     "outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     className,

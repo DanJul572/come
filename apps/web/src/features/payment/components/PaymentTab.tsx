@@ -1,6 +1,7 @@
 "use client";
 
 import { defaultPaymentAmount, type PaymentItem } from "@come/shared";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { formatRupiah } from "@/shared/lib/format";
@@ -59,7 +60,10 @@ export function PaymentTab({ invitationId, onChanged }: PaymentTabProps) {
           <span className="font-medium tabular-nums">{formatRupiah(total)}</span>
           <span className="text-muted-foreground"> ({count} pembayaran)</span>
         </p>
-        <Button onClick={() => setOpen({ kind: "create" })}>Catat Pembayaran</Button>
+        <Button onClick={() => setOpen({ kind: "create" })}>
+          <Plus />
+          Catat Pembayaran
+        </Button>
       </div>
 
       {items.length === 0 ? (

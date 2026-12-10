@@ -1,6 +1,7 @@
 "use client";
 
 import { GUEST_IMPORT_EXCEL_TIP, GUEST_IMPORT_TEMPLATE_FILENAME, type GuestImportResult } from "@come/shared";
+import { Download } from "lucide-react";
 import { useId, useState } from "react";
 import { isApiError } from "@/shared/lib/http";
 import { Alert } from "@/shared/ui/alert";
@@ -76,6 +77,7 @@ function ImportCsvForm({ scope, onDone }: { scope: GuestScope; onDone: () => voi
           download={GUEST_IMPORT_TEMPLATE_FILENAME}
           className={buttonClassName({ variant: "outline" })}
         >
+          <Download />
           Unduh contoh CSV
         </a>
         <p>{GUEST_IMPORT_EXCEL_TIP}</p>

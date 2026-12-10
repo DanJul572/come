@@ -1,6 +1,7 @@
 "use client";
 
 import type { DashboardSummary } from "@come/shared";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/shared/ui/button";
 import { LoadError } from "@/shared/ui/load-error";
@@ -40,6 +41,7 @@ function SummaryContent({ data }: { data: DashboardSummary }) {
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed bg-background p-4 text-sm">
           <span className="text-muted-foreground">Belum ada undangan.</span>
           <Link href="/admin/undangan/baru" className={buttonClassName()}>
+            <Plus />
             Buat Undangan
           </Link>
         </div>
@@ -58,7 +60,7 @@ function SummarySkeleton() {
     <div className="space-y-4" aria-busy="true" aria-label="Memuat ringkasan">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="h-[5.5rem] animate-pulse rounded-lg bg-muted" />
+          <div key={index} className="h-[6.625rem] animate-pulse rounded-lg bg-muted" />
         ))}
       </div>
       <div className="h-14 animate-pulse rounded-lg bg-muted" />

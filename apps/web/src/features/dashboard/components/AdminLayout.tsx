@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AccountMenu } from "@/features/auth";
 import { Button } from "@/shared/ui/button";
@@ -33,7 +34,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen(true)}
           >
-            <MenuIcon />
+            <Menu className="size-5" />
           </Button>
           <div className="ml-auto">
             <AccountMenu />
@@ -70,18 +71,10 @@ function MobileDrawer({ onClose }: { onClose: () => void }) {
           aria-label="Tutup menu"
           onClick={onClose}
         >
-          ✕
+          <X className="size-5" />
         </Button>
         <Sidebar onNavigate={onClose} />
       </div>
     </div>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
-    </svg>
   );
 }

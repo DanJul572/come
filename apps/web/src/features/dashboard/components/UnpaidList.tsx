@@ -1,4 +1,5 @@
 import type { DashboardSummary } from "@come/shared";
+import { ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/shared/ui/button";
 import { StatusBadge } from "@/shared/ui/status-badge";
@@ -12,7 +13,11 @@ export function UnpaidList({ unpaid }: { unpaid: DashboardSummary["unpaidActivat
   if (unpaid.total === 0) return null;
 
   return (
-    <SummarySection title={`Belum ada catatan pembayaran (${unpaid.total})`}>
+    <SummarySection
+      title={`Belum ada catatan pembayaran (${unpaid.total})`}
+      icon={ReceiptText}
+      iconClassName="text-red-600"
+    >
       <SummaryList>
         {unpaid.items.map((item) => (
           <SummaryRow

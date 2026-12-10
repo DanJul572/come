@@ -1,5 +1,6 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { useInvitationOpen } from "./CoverGate";
@@ -58,25 +59,9 @@ export function MusicPlayer({ src, className }: MusicPlayerProps) {
             className,
           )}
         >
-          {playing ? <PauseIcon /> : <PlayIcon />}
+          {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
         </button>
       ) : null}
     </>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-current">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-current">
-      <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-    </svg>
   );
 }

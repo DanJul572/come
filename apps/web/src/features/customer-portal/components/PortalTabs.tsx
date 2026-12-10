@@ -1,14 +1,13 @@
 "use client";
 
-import type { ComponentType, SVGProps } from "react";
+import { MessageSquareText, SquareCheckBig, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { AttendanceIcon, GuestsIcon, MessageIcon } from "./icons";
 
 export const PORTAL_TABS = [
-  { key: "tamu", label: "Tamu", Icon: GuestsIcon },
-  { key: "pesan", label: "Pesan WA", Icon: MessageIcon },
-  { key: "kehadiran", label: "Kehadiran", Icon: AttendanceIcon },
-] as const satisfies readonly { key: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[];
+  { key: "tamu", label: "Tamu", Icon: Users },
+  { key: "pesan", label: "Pesan WA", Icon: MessageSquareText },
+  { key: "kehadiran", label: "Kehadiran", Icon: SquareCheckBig },
+] as const satisfies readonly { key: string; label: string; Icon: LucideIcon }[];
 
 export type PortalTabKey = (typeof PORTAL_TABS)[number]["key"];
 
@@ -66,7 +65,7 @@ export function PortalTabs({ active, onChange, dirty, variant }: PortalTabsProps
             )}
           >
             {bottom && selected ? <span aria-hidden="true" className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" /> : null}
-            <Icon className={bottom ? "size-6" : "size-4"} />
+            <Icon className={bottom ? "size-6" : "size-4"} strokeWidth={1.8} />
             <span>
               {label}
               {dirty.has(key) ? (

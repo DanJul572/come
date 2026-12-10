@@ -1,6 +1,7 @@
 "use client";
 
 import { getYoutubeVideoId } from "@come/shared";
+import { Play } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 
@@ -44,9 +45,7 @@ export function YoutubeEmbed({ url, title = "Video", className }: YoutubeEmbedPr
             className="size-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
           />
           <span className="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-black/70 text-white">
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="ml-1 size-7 fill-current">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            <Play className="ml-1 size-7 fill-current" />
           </span>
         </button>
       )}

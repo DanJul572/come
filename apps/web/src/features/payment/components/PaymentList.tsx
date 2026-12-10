@@ -1,6 +1,7 @@
 "use client";
 
 import { PAYMENT_METHOD_LABELS, type PaymentItem } from "@come/shared";
+import { Pencil, Trash2 } from "lucide-react";
 import { formatRupiah } from "@/shared/lib/format";
 import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
@@ -32,8 +33,8 @@ function ActionsMenu({ payment, onEdit, onDelete }: Pick<PaymentListProps, "onEd
     <DropdownMenu
       label={`Aksi untuk pembayaran ${formatRupiah(payment.amount)} tanggal ${formatPaidAt(payment.paidAt)}`}
       items={[
-        { label: "Ubah", onSelect: () => onEdit(payment) },
-        { label: "Hapus", onSelect: () => onDelete(payment), destructive: true },
+        { label: "Ubah", icon: Pencil, onSelect: () => onEdit(payment) },
+        { label: "Hapus", icon: Trash2, onSelect: () => onDelete(payment), destructive: true },
       ]}
     />
   );

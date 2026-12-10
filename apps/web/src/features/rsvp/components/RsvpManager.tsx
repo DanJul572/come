@@ -7,6 +7,7 @@ import {
   type RsvpItem,
   type RsvpRegisteredFilter,
 } from "@come/shared";
+import { Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
@@ -90,6 +91,7 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
           download
           className={buttonClassName({ variant: "outline", className: "max-sm:h-11" })}
         >
+          <Download />
           Unduh CSV
         </a>
       </div>

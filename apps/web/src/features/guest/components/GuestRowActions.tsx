@@ -1,6 +1,7 @@
 "use client";
 
 import type { GuestItem } from "@come/shared";
+import { CircleCheck, CircleDashed, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { SendButton } from "@/features/whatsapp";
 import { CopyButton } from "@/shared/ui/copy-button";
@@ -60,11 +61,11 @@ export function GuestRowActions({ guest, readOnly, send, onEdit, onDelete, large
           label={`Aksi lain untuk ${guest.name}`}
           triggerClassName={large ? "size-11" : undefined}
           items={[
-            { label: "Ubah", onSelect: () => onEdit(guest) },
+            { label: "Ubah", icon: Pencil, onSelect: () => onEdit(guest) },
             guest.sentAt
-              ? { label: "Tandai belum dikirim", onSelect: () => send.onMark(guest, false) }
-              : { label: "Tandai sudah dikirim", onSelect: () => send.onMark(guest, true) },
-            { label: "Hapus", onSelect: () => onDelete(guest), destructive: true },
+              ? { label: "Tandai belum dikirim", icon: CircleDashed, onSelect: () => send.onMark(guest, false) }
+              : { label: "Tandai sudah dikirim", icon: CircleCheck, onSelect: () => send.onMark(guest, true) },
+            { label: "Hapus", icon: Trash2, onSelect: () => onDelete(guest), destructive: true },
           ]}
         />
       )}

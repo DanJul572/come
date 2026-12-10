@@ -1,6 +1,7 @@
 "use client";
 
 import { toWibDate, type PortalInfo } from "@come/shared";
+import { ExternalLink, LogOut } from "lucide-react";
 import { formatDay } from "@/shared/lib/format";
 import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { StatusBadge } from "@/shared/ui/status-badge";
@@ -32,8 +33,9 @@ export function PortalHeader({ info, onLogout }: PortalHeaderProps) {
         href={info.publicUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="hidden h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted sm:inline-flex"
+        className="hidden h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted sm:inline-flex"
       >
+        <ExternalLink className="size-4" />
         Lihat Undangan
       </a>
       <DropdownMenu
@@ -42,9 +44,10 @@ export function PortalHeader({ info, onLogout }: PortalHeaderProps) {
         items={[
           {
             label: "Lihat Undangan",
+            icon: ExternalLink,
             onSelect: () => window.open(info.publicUrl, "_blank", "noopener,noreferrer"),
           },
-          { label: "Keluar", onSelect: onLogout },
+          { label: "Keluar", icon: LogOut, onSelect: onLogout },
         ]}
       />
     </div>
