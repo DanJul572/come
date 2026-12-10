@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `HASH-12B` — Pembayaran tahap 12b: tab Pembayaran, form dengan bukti bayar, peringatan belum ada pembayaran (fitur 12)
+## `db9a8d6` — Pembayaran tahap 12b: tab Pembayaran, form dengan bukti bayar, peringatan belum ada pembayaran (fitur 12)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) §8 · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md) C, D
 
