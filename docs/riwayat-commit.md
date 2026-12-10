@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Perbaikan: upload galeri macet dan terkirim ganda saat banyak foto dipilih sekaligus (fitur 05)
+## `1dafe25` — Perbaikan: upload galeri macet dan terkirim ganda saat banyak foto dipilih sekaligus (fitur 05)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) §8
 
