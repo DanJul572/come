@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH` — Template baru Modern 01 (Pernikahan)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Modern 01** (`apps/web/src/templates/pernikahan/modern-01/`): gaya editorial modern, kertas off-white, hijau tua dan aksen terakota, font Playfair Display + Jost. 12 section, CSS ter-scope `.tpl-modern-01`.
+- **Ciri tampilan:** nomor section otomatis (01, 02, …) dari CSS counter sehingga hanya menghitung section yang aktif, judul besar rata kiri, bingkai foto dengan garis offset, mempelai pria-wanita berseberangan (kiri/kanan), section gelap untuk pembuka, countdown, dan penutup, nomor rekening sebagai kartu gelap, form RSVP bergaris bawah.
+- **Urutan section** berbeda dari Elegan 01: Love Story tepat setelah Mempelai, sebelum Countdown dan Acara.
+- **CSS di layer `components`** Tailwind, sehingga kelas utilitas (misalnya `pb-24`) bisa menimpa kelas tema.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts`, loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/modern-01/`.
+- **Test API** (`template.test.ts`, `category.test.ts`, `invitation.test.ts`) kini mengikuti isi registry, bukan mengasumsikan hanya ada satu template.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (375 px dan desktop) dengan konten demo. Cover dengan foto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `b9d604d` — Ikon dengan lucide-react (tombol, sidebar, dashboard)
 
 **Tanggal:** 10 Desember 2026

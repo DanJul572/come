@@ -656,6 +656,6 @@ describe("template usage", () => {
     const usage = Object.fromEntries(
       res.body.data.map((row: { slug: string; usedCount: number }) => [row.slug, row.usedCount]),
     );
-    expect(usage).toEqual({ "elegan-01": 2, "dummy-uji": 0 });
+    expect(usage).toEqual({ "elegan-01": 2, "modern-01": 0, "dummy-uji": 0 });
   });
 });

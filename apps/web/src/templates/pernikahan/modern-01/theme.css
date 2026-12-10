@@ -1,0 +1,287 @@
+/*
+ * Modern 01: editorial layout, off-white paper, forest green ink, terracotta accent,
+ * Playfair Display + Jost. EVERY selector starts with .tpl-modern-01 (rule §5.6):
+ * Next.js keeps a stylesheet loaded after navigating away, so an unscoped rule would
+ * leak into other templates and the dashboard. Keyframe and counter names are global
+ * too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-24 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-modern-01 {
+    --tpl-outer: #d8d2c4;
+    --tpl-paper: #f6f2ea;
+    --tpl-surface: #ece6d9;
+    --tpl-ink: #1f3a32;
+    --tpl-ink-deep: #172c26;
+    --tpl-accent: #b4573a;
+    --tpl-accent-soft: #e3b39f;
+    --tpl-text: #23302b;
+    --tpl-muted: #5d6a63;
+    --tpl-line: rgb(31 58 50 / 0.18);
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-modern-01-sans), "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-modern-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+    box-shadow: 0 0 48px rgb(23 44 38 / 0.18);
+    /* Section numbers (01, 02, …) count only the sections actually drawn. */
+    counter-reset: tpl-modern-01-section;
+  }
+
+  .tpl-modern-01 .tpl-display {
+    font-family: var(--tpl-modern-01-display), Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  .tpl-modern-01 .tpl-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-modern-01 .tpl-num::before {
+    counter-increment: tpl-modern-01-section;
+    content: counter(tpl-modern-01-section, decimal-leading-zero);
+    color: var(--tpl-accent);
+    font-weight: 600;
+  }
+
+  .tpl-modern-01 .tpl-rule {
+    display: block;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+
+  .tpl-modern-01 .tpl-section {
+    position: relative;
+    padding: 4.5rem 1.75rem;
+  }
+
+  .tpl-modern-01 .tpl-section--surface {
+    background: var(--tpl-surface);
+  }
+
+  /* Dark green section: every color flips to paper. */
+  .tpl-modern-01 .tpl-section--ink {
+    --tpl-text: var(--tpl-paper);
+    --tpl-muted: rgb(246 242 234 / 0.7);
+    --tpl-line: rgb(246 242 234 / 0.22);
+    background: var(--tpl-ink);
+    color: var(--tpl-text);
+  }
+
+  /* Text on top of the cover photo: the same variables, flipped to paper. */
+  .tpl-modern-01 .tpl-on-photo {
+    --tpl-text: var(--tpl-paper);
+    --tpl-muted: rgb(246 242 234 / 0.8);
+    color: var(--tpl-text);
+  }
+
+  .tpl-modern-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border: 1px solid var(--tpl-ink);
+    border-radius: 0;
+    padding: 0.8rem 1.4rem;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tpl-ink);
+    background: transparent;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .tpl-modern-01 .tpl-button:hover,
+  .tpl-modern-01 .tpl-button--solid {
+    background: var(--tpl-ink);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-modern-01 .tpl-button--solid:hover {
+    background: var(--tpl-ink-deep);
+  }
+
+  .tpl-modern-01 .tpl-button--accent {
+    border-color: var(--tpl-accent);
+    background: var(--tpl-accent);
+    color: #fff;
+  }
+
+  .tpl-modern-01 .tpl-button--accent:hover {
+    border-color: #9a4930;
+    background: #9a4930;
+    color: #fff;
+  }
+
+  /* Outline button on a dark background (ink section, photo cover, account card). */
+  .tpl-modern-01 .tpl-button--light {
+    border-color: rgb(246 242 234 / 0.6);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-modern-01 .tpl-button--light:hover {
+    border-color: var(--tpl-paper);
+    background: var(--tpl-paper);
+    color: var(--tpl-ink);
+  }
+
+  .tpl-modern-01 .tpl-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .tpl-modern-01 .tpl-button:focus-visible,
+  .tpl-modern-01 .tpl-input:focus-visible,
+  .tpl-modern-01 .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-accent);
+    outline-offset: 2px;
+  }
+
+  /* Underlined field, like a form printed on paper. */
+  .tpl-modern-01 .tpl-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--tpl-ink);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.5rem 0.125rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--tpl-text);
+  }
+
+  .tpl-modern-01 .tpl-input[readonly] {
+    border-bottom-style: dashed;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-modern-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .tpl-modern-01 .tpl-choice:hover {
+    border-color: var(--tpl-ink);
+  }
+
+  .tpl-modern-01 .tpl-choice--selected {
+    border-color: var(--tpl-ink);
+    background: var(--tpl-ink);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-modern-01 .tpl-error {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: #a1392b;
+  }
+
+  /* Photo with a thin offset outline behind it, the signature frame of this template. */
+  .tpl-modern-01 .tpl-frame {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .tpl-modern-01 .tpl-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--tpl-accent);
+    transform: translate(0.75rem, 0.75rem);
+  }
+
+  .tpl-modern-01 .tpl-frame--left::before {
+    transform: translate(-0.75rem, 0.75rem);
+  }
+
+  .tpl-modern-01 .tpl-music {
+    background: var(--tpl-accent);
+    color: #fff;
+  }
+
+  .tpl-modern-01 .tpl-rise {
+    animation: tpl-modern-01-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .tpl-modern-01 .tpl-rise--late {
+    animation-delay: 0.25s;
+  }
+
+  .tpl-modern-01 .tpl-draw {
+    transform-origin: left;
+    animation: tpl-modern-01-draw 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
+  }
+
+  @keyframes tpl-modern-01-rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tpl-modern-01-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-modern-01 .tpl-rise,
+    .tpl-modern-01 .tpl-draw {
+      animation: none;
+    }
+  }
+}

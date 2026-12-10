@@ -30,6 +30,9 @@ const dummyTemplate = {
   name: "Dummy Uji",
 } satisfies TemplateMeta;
 
+/** Slugs of the templates in code, in registry order (the order of the admin list). */
+const codeSlugs = templates.map((template) => template.slug);
+
 function setTemplate(slug: string, data: { price?: number; isActive?: boolean; isAvailable?: boolean }) {
   return prisma.template.update({ where: { slug }, data });
 }
@@ -137,20 +140,20 @@ describe("GET /api/admin/templates", () => {
 
     const res = await agent.get("/api/admin/templates").expect(200);
 
-    expect(res.body.data).toEqual([
-      {
-        slug: "elegan-01",
-        name: "Elegan 01",
-        categoryCode: "pernikahan",
-        categoryLabel: "Pernikahan",
-        price: 0,
-        isActive: false,
-        isAvailable: true,
-        usedCount: 0,
-        demoUrl: "http://localhost:3000/demo/elegan-01",
-        thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
-      },
-    ]);
+    // Every template in code, in registry order; the first one checked field by field.
+    expect(res.body.data.map((row: { slug: string }) => row.slug)).toEqual(codeSlugs);
+    expect(res.body.data[0]).toEqual({
+      slug: "elegan-01",
+      name: "Elegan 01",
+      categoryCode: "pernikahan",
+      categoryLabel: "Pernikahan",
+      price: 0,
+      isActive: false,
+      isAvailable: true,
+      usedCount: 0,
+      demoUrl: "http://localhost:3000/demo/elegan-01",
+      thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
+    });
   });
 
   it("lists templates removed from code last, without a thumbnail", async () => {
@@ -160,8 +163,8 @@ describe("GET /api/admin/templates", () => {
 
     const res = await agent.get("/api/admin/templates").expect(200);
 
-    expect(res.body.data.map((row: { slug: string }) => row.slug)).toEqual(["elegan-01", "dummy-uji"]);
-    expect(res.body.data[1]).toMatchObject({ isAvailable: false, isActive: false, thumbnailUrl: null });
+    expect(res.body.data.map((row: { slug: string }) => row.slug)).toEqual([...codeSlugs, "dummy-uji"]);
+    expect(res.body.data[codeSlugs.length]).toMatchObject({ isAvailable: false, isActive: false, thumbnailUrl: null });
   });
 
   it("filters by category and active status", async () => {
@@ -173,7 +176,7 @@ describe("GET /api/admin/templates", () => {
       (await agent.get(`/api/admin/templates${query}`).expect(200)).body.data.map((row: { slug: string }) => row.slug);
 
     expect(await slugs("?active=true")).toEqual(["elegan-01"]);
-    expect(await slugs("?active=false")).toEqual(["dummy-uji"]);
+    expect(await slugs("?active=false")).toEqual([...codeSlugs.filter((slug) => slug !== "elegan-01"), "dummy-uji"]);
     expect(await slugs("?category=pernikahan&active=true")).toEqual(["elegan-01"]);
     expect(await slugs("?category=khitanan")).toEqual([]);
   });

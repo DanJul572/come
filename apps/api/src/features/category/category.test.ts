@@ -1,4 +1,4 @@
-import { categories, defineCategory, defineSection, pernikahan } from "@come/shared";
+import { categories, defineCategory, defineSection, getTemplatesOfCategory, pernikahan } from "@come/shared";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -104,7 +104,7 @@ describe("GET /api/admin/categories", () => {
     const res = await agent.get("/api/admin/categories").expect(200);
 
     expect(res.body.data).toEqual([
-      { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: 1, demoInvitationId: null },
+      { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: getTemplatesOfCategory("pernikahan").length, demoInvitationId: null },
     ]);
   });
 });

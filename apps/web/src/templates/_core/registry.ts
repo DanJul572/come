@@ -20,6 +20,7 @@ type TemplateLoaders = {
  */
 export const templateLoaders: TemplateLoaders = {
   "elegan-01": () => import("../pernikahan/elegan-01"),
+  "modern-01": () => import("../pernikahan/modern-01"),
 };
 
 export interface LoadedTemplate {

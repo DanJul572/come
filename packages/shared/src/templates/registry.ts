@@ -37,6 +37,26 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "modern-01",
+    name: "Modern 01",
+    categoryCode: "pernikahan",
+    // The love story follows the couple, before the date and the events.
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "love_story",
+      "countdown",
+      "acara",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];
