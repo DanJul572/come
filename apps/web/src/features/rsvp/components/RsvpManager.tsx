@@ -76,7 +76,11 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
             " "
           )}
         </p>
-        <a href={rsvpApi.exportUrl(scope)} download className={buttonClassName({ variant: "outline" })}>
+        <a
+          href={rsvpApi.exportUrl(scope)}
+          download
+          className={buttonClassName({ variant: "outline", className: "max-sm:h-11" })}
+        >
           Unduh CSV
         </a>
       </div>
@@ -89,8 +93,9 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
 
       {canDelete ? null : <p className="text-sm text-muted-foreground">{RSVP_PORTAL_DELETE_HINT}</p>}
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
-        <div className="space-y-1.5">
+      {/* Phones: search across, the two filters side by side below it. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
+        <div className="col-span-2 space-y-1.5 sm:col-span-1">
           <Label htmlFor="rsvp-search">Cari</Label>
           <Input
             id="rsvp-search"

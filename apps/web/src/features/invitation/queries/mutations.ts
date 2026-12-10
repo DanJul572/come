@@ -1,6 +1,7 @@
 import type {
   CreateInvitationInput,
   InvitationDetail,
+  InvitationPortalAccess,
   SaveInvitationContentInput,
   UpdateDemoMusicInput,
   UpdateInvitationSettingsInput,
@@ -112,6 +113,19 @@ export function useDeleteInvitation(id: string) {
       queryClient.removeQueries({ queryKey: invitationKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: invitationKeys.lists() });
       void queryClient.invalidateQueries({ queryKey: ["templates"] });
+    },
+  });
+}
+
+/** "Buat PIN Baru" (docs/features/11-portal-customer.md §4.3): the Akses Customer tab shows the new PIN at once. */
+export function useRegeneratePin(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => invitationApi.regeneratePin(id),
+    onSuccess: ({ pin }) => {
+      queryClient.setQueryData<InvitationPortalAccess>(invitationKeys.portal(id), (access) =>
+        access ? { ...access, pin } : access,
+      );
     },
   });
 }

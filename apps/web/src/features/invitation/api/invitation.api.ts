@@ -5,6 +5,7 @@ import type {
   InvitationDetail,
   InvitationListPage,
   InvitationPortalAccess,
+  PortalPinResult,
   SaveInvitationContentInput,
   SlugAvailability,
   UpdateDemoMusicInput,
@@ -53,6 +54,7 @@ export const invitationApi = {
       body: input,
     }),
   portalAccess: (id: string) => apiRequest<InvitationPortalAccess>(`${byId(id)}/portal`),
+  regeneratePin: (id: string) => apiRequest<PortalPinResult>(`${byId(id)}/portal/regenerate-pin`, { method: "POST" }),
   checkSlug: (slug: string, invitationId?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams({ slug });
     if (invitationId) params.set("invitationId", invitationId);

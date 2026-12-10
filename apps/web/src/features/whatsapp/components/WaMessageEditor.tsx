@@ -189,13 +189,13 @@ function WaMessageForm({
             {readOnly ? null : (
               <div className="space-y-2">
                 <p className="text-sm font-medium">Variabel</p>
-                <p className="text-sm text-muted-foreground">Klik untuk menyisipkan di posisi kursor.</p>
+                <p className="text-sm text-muted-foreground">Ketuk untuk menyisipkan di posisi kursor.</p>
                 <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {WA_MESSAGE_VARIABLES.map((variable) => (
                     <li key={variable.token} className="flex items-center gap-2 text-sm">
                       <Button
                         variant="outline"
-                        className="h-7 px-2 font-mono text-xs"
+                        className="h-9 px-2.5 font-mono text-xs sm:h-7 sm:px-2"
                         onClick={() => insertVariable(variable.token)}
                       >
                         {variable.token}
@@ -208,8 +208,16 @@ function WaMessageForm({
             )}
 
             {readOnly ? null : (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button type="submit" disabled={busy || !isDirty}>
+              <div
+                className={cn(
+                  "flex flex-wrap items-center gap-2",
+                  // Phones: with unsaved changes the buttons stay at the bottom of the screen,
+                  // above the portal's tab bar (--portal-bottom), while the long message scrolls.
+                  isDirty &&
+                    "max-md:sticky max-md:bottom-[var(--portal-bottom,0px)] max-md:z-10 max-md:-mx-6 max-md:border-t max-md:bg-background max-md:px-6 max-md:py-3 max-md:[&>button]:h-11",
+                )}
+              >
+                <Button type="submit" disabled={busy || !isDirty} className={cn(isDirty && "max-md:flex-1")}>
                   {isSubmitting ? "Menyimpan…" : "Simpan Pesan"}
                 </Button>
                 {isDirty ? (
@@ -219,7 +227,8 @@ function WaMessageForm({
                 ) : null}
                 <Button
                   variant="outline"
-                  className="ml-auto"
+                  // Phones: the sticky bar keeps one row (Simpan, Batalkan) while editing.
+                  className={cn("ml-auto", isDirty && "max-md:hidden")}
                   disabled={busy || (detail.isDefault && !isDirty)}
                   onClick={() => (differsFromDefault ? setConfirmReset(true) : void resetToDefault())}
                 >

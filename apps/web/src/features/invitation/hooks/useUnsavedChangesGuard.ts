@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useBeforeUnload } from "@/shared/hooks/useBeforeUnload";
 
 /**
  * Warns before unsaved changes are lost (§8 tab Konten):
@@ -16,13 +17,10 @@ export function useUnsavedChangesGuard(active: boolean) {
   const router = useRouter();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
+  useBeforeUnload(active);
+
   useEffect(() => {
     if (!active) return;
-
-    function onBeforeUnload(event: BeforeUnloadEvent) {
-      event.preventDefault();
-      event.returnValue = ""; // Older browsers only show the prompt with this.
-    }
 
     function onClick(event: MouseEvent) {
       // Modified clicks open a new tab, so nothing on this page is lost.
@@ -40,12 +38,8 @@ export function useUnsavedChangesGuard(active: boolean) {
       setPendingHref(`${url.pathname}${url.search}${url.hash}`);
     }
 
-    window.addEventListener("beforeunload", onBeforeUnload);
     document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
+    return () => document.removeEventListener("click", onClick, true);
   }, [active]);
 
   return {

@@ -17,7 +17,9 @@ import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { formatThousands } from "@/shared/lib/format";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/ui/card";
+import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
@@ -42,7 +44,20 @@ interface GuestManagerProps {
   invitationActive: boolean;
   /** Opens the Pesan WA tab ("Ubah pesan WA"). */
   onOpenWaMessage?: () => void;
+  /**
+   * The customer portal on a phone (docs/features/11-portal-customer.md C5): "+ Tambah Tamu"
+   * floats at the bottom right, above the tab bar (CSS variable --portal-bottom), and Import
+   * CSV moves into a ⋯ menu. From 768 px the normal buttons come back.
+   */
+  floatingAdd?: boolean;
 }
+
+/** `short` fits three chips side by side on a 360 px phone. */
+const SENT_FILTERS: { value: GuestSentFilter; label: string; short: string }[] = [
+  { value: "all", label: "Semua", short: "Semua" },
+  { value: "no", label: "Belum dikirim", short: "Belum" },
+  { value: "yes", label: "Sudah dikirim", short: "Sudah" },
+];
 
 const PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
 
@@ -51,7 +66,13 @@ const PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
  * Desktop pages with numbers; phones get cards and "Muat lebih banyak" (§8). Kirim opens
  * WhatsApp with the guest's message (docs/features/10-whatsapp.md).
  */
-export function GuestManager({ scope, readOnly = false, invitationActive, onOpenWaMessage }: GuestManagerProps) {
+export function GuestManager({
+  scope,
+  readOnly = false,
+  invitationActive,
+  onOpenWaMessage,
+  floatingAdd = false,
+}: GuestManagerProps) {
   const queryClient = useQueryClient();
   const waLink = useWaLinkBuilder(scope);
   const setGuestSent = useSetGuestSent(scope);
@@ -167,21 +188,18 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
     send,
   };
 
+  const sentCount = counts?.sent ?? 0;
+  const guestCount = counts?.total ?? 0;
+  const filterCount: Record<GuestSentFilter, number | null> = counts
+    ? { all: guestCount, no: guestCount - sentCount, yes: sentCount }
+    : { all: null, no: null, yes: null };
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {counts ? (
-            <>
-              Total <strong className="text-foreground">{formatThousands(counts.total)}</strong> tamu ·{" "}
-              {formatThousands(counts.sent)} sudah dikirim
-            </>
-          ) : (
-            " "
-          )}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SendProgress sent={sentCount} total={counts ? guestCount : null} />
         {readOnly ? null : (
-          <div className="flex flex-wrap gap-2">
+          <div className={cn("flex flex-wrap gap-2", floatingAdd && "max-md:hidden")}>
             <Button variant="outline" onClick={() => setImportOpen(true)} disabled={atLimit}>
               Import CSV
             </Button>
@@ -190,6 +208,18 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
             </Button>
           </div>
         )}
+        {!readOnly && floatingAdd ? (
+          <div className="md:hidden">
+            <DropdownMenu
+              label="Aksi daftar tamu"
+              triggerClassName="size-11"
+              items={[
+                { label: "Import CSV", onSelect: () => setImportOpen(true), disabled: atLimit },
+                ...(onOpenWaMessage ? [{ label: "Ubah pesan WA", onSelect: onOpenWaMessage }] : []),
+              ]}
+            />
+          </div>
+        ) : null}
       </div>
 
       {atLimit && !readOnly ? <p className="text-sm text-amber-700">{GUEST_LIMIT_REACHED_MESSAGE}.</p> : null}
@@ -201,20 +231,26 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
         {scope.kind === "admin" ? <p>{WA_ADMIN_SENDER_NOTICE}</p> : <p>Kirim membuka WhatsApp dengan pesan untuk tamu itu.</p>}
         {onOpenWaMessage ? (
-          <button type="button" className="underline hover:text-foreground" onClick={onOpenWaMessage}>
+          <button
+            type="button"
+            className={cn("underline hover:text-foreground", floatingAdd && "max-md:hidden")}
+            onClick={onOpenWaMessage}
+          >
             Ubah pesan WA
           </button>
         ) : null}
       </div>
       {markError ? <Alert variant="error">{markError}</Alert> : null}
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
-        <div className="space-y-1.5">
-          <Label htmlFor="guest-search">Cari</Label>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="space-y-1.5 lg:flex-1">
+          <Label htmlFor="guest-search" className="sr-only lg:not-sr-only">
+            Cari
+          </Label>
           <Input
             id="guest-search"
             type="search"
-            placeholder="Nama atau nomor WA"
+            placeholder="Cari nama atau nomor WA"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -222,23 +258,45 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
             }}
           />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="guest-sent">Status kirim</Label>
-          <Select
-            id="guest-sent"
-            value={sent}
-            onChange={(event) => {
-              setSent(event.target.value as GuestSentFilter);
-              resetView();
-            }}
-          >
-            <option value="all">Semua</option>
-            <option value="no">Belum dikirim</option>
-            <option value="yes">Sudah dikirim</option>
-          </Select>
+        <div
+          role="radiogroup"
+          aria-label="Status kirim"
+          className="flex gap-2 overflow-x-auto [scrollbar-width:none]"
+        >
+          {SENT_FILTERS.map((filter) => {
+            const checked = sent === filter.value;
+            const count = filterCount[filter.value];
+            return (
+              <button
+                key={filter.value}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                onClick={() => {
+                  setSent(filter.value);
+                  resetView();
+                }}
+                className={cn(
+                  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap outline-none max-sm:flex-1 max-sm:justify-center lg:h-9",
+                  "focus-visible:ring-2 focus-visible:ring-ring",
+                  checked ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted",
+                )}
+              >
+                <span className="sm:hidden">{filter.short}</span>
+                <span className="max-sm:hidden">{filter.label}</span>
+                {count !== null ? (
+                  <span className={cn("tabular-nums", checked ? "opacity-80" : "text-muted-foreground")}>
+                    {formatThousands(count)}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="guest-rsvp">RSVP</Label>
+        <div className="space-y-1.5 lg:w-48">
+          <Label htmlFor="guest-rsvp" className="sr-only lg:not-sr-only">
+            RSVP
+          </Label>
           <Select
             id="guest-rsvp"
             value={rsvp}
@@ -247,7 +305,7 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
               resetView();
             }}
           >
-            <option value="all">Semua</option>
+            <option value="all">RSVP: semua</option>
             <option value="responded">Sudah merespons</option>
             <option value="none">Belum merespons</option>
           </Select>
@@ -295,7 +353,7 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
             </CardContent>
           </Card>
         ) : (
-          <GuestCardList {...listProps} />
+          <GuestCardList {...listProps} large={floatingAdd} />
         )
       ) : null}
 
@@ -340,6 +398,21 @@ export function GuestManager({ scope, readOnly = false, invitationActive, onOpen
         </Button>
       ) : null}
 
+      {/* Room under the last card, so the floating button never covers its Kirim. */}
+      {!readOnly && floatingAdd ? <div aria-hidden="true" className="h-16 md:hidden" /> : null}
+      {!readOnly && floatingAdd ? (
+        <Button
+          onClick={() => openForm()}
+          disabled={atLimit}
+          className="fixed right-4 bottom-[calc(var(--portal-bottom,0px)+1rem)] z-20 h-14 rounded-full px-5 text-base shadow-lg md:hidden"
+        >
+          <span aria-hidden="true" className="text-xl leading-none">
+            +
+          </span>
+          Tambah Tamu
+        </Button>
+      ) : null}
+
       {readOnly ? null : (
         <>
           <GuestFormDialog scope={scope} open={formOpen} onClose={() => setFormOpen(false)} guest={editing} />
@@ -366,4 +439,31 @@ function withoutId(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
   const next = new Set(ids);
   next.delete(id);
   return next;
+}
+
+/** "45 dari 120 tamu sudah dikirim" with a bar: the customer's to-do at a glance (§C5). */
+function SendProgress({ sent, total }: { sent: number; total: number | null }) {
+  if (total === null) return <p className="text-sm text-muted-foreground"> </p>;
+  const percent = total === 0 ? 0 : Math.round((sent / total) * 100);
+  return (
+    <div className="min-w-0 flex-1 space-y-1.5 sm:max-w-sm" aria-live="polite">
+      <p className="text-sm">
+        <strong className="tabular-nums">{formatThousands(sent)}</strong>
+        <span className="text-muted-foreground">
+          {" "}
+          dari {formatThousands(total)} tamu sudah dikirim
+        </span>
+      </p>
+      <div
+        role="progressbar"
+        aria-label="Undangan terkirim"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="h-2 overflow-hidden rounded-full bg-muted"
+      >
+        <div className="h-full rounded-full bg-green-600 transition-[width]" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
 }

@@ -6,13 +6,22 @@ export class ApiError extends Error {
   /** NETWORK_ERROR = the request never reached the server (offline, server down). */
   readonly code: ApiErrorCode | "NETWORK_ERROR";
   readonly details: ApiErrorDetail[];
+  /** Facts that are not about a field, e.g. the portal's remainingAttempts or lockedUntil. */
+  readonly meta: Record<string, unknown>;
 
-  constructor(status: number, code: ApiErrorCode | "NETWORK_ERROR", message: string, details: ApiErrorDetail[] = []) {
+  constructor(
+    status: number,
+    code: ApiErrorCode | "NETWORK_ERROR",
+    message: string,
+    details: ApiErrorDetail[] = [],
+    meta: Record<string, unknown> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.meta = meta;
   }
 }
 
@@ -54,6 +63,7 @@ export async function apiRequest<T>(path: string, { method = "GET", body, signal
       error?.code ?? "INTERNAL_ERROR",
       error?.message ?? "Terjadi kesalahan. Silakan coba lagi.",
       error?.details ?? [],
+      error?.meta ?? {},
     );
   }
   return (payload as ApiSuccessBody<T>).data;

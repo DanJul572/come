@@ -116,7 +116,8 @@ export function DropdownMenu({ label, items, triggerClassName }: DropdownMenuPro
             disabled={item.disabled}
             onClick={() => select(item)}
             className={cn(
-              "flex w-full items-center rounded-sm px-3 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted",
+              // 44 px rows on phones, for thumbs.
+              "flex w-full items-center rounded-sm px-3 py-3 text-left text-base outline-none hover:bg-muted focus-visible:bg-muted sm:py-2 sm:text-sm",
               "disabled:pointer-events-none disabled:opacity-50",
               item.destructive && "text-destructive",
             )}

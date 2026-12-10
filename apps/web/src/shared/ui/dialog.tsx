@@ -46,6 +46,8 @@ export function Dialog({ open, onClose, title, description, children, className 
       }}
       className={cn(
         "m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border bg-background p-0 text-foreground shadow-lg",
+        // Phones: a sheet from the bottom edge, full width, within thumb reach.
+        "max-sm:mb-0 max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]",
         "backdrop:bg-black/40",
         className,
       )}
@@ -69,7 +71,14 @@ export function Dialog({ open, onClose, title, description, children, className 
   );
 }
 
-/** Row of buttons at the bottom of a dialog, primary action last (right). */
+/**
+ * Row of buttons at the bottom of a dialog, primary action last: right on wide screens,
+ * at the bottom (nearest the thumb) on phones, every button full width and 44 px tall.
+ */
 export function DialogFooter({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">{children}</div>;
+  return (
+    <div className="flex flex-col gap-2 pt-2 max-sm:[&>*]:h-11 max-sm:[&>*]:w-full sm:flex-row sm:justify-end">
+      {children}
+    </div>
+  );
 }

@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Portal customer tahap 11b: halaman /kelola untuk ponsel, Buat PIN Baru (fitur 11)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)
+
+**Garis besar**
+- **Halaman** `/kelola/[token]` (noindex, tanpa referrer): satu query `GET /api/portal/:token` memilih form PIN, "tidak ditemukan", "tidak tersedia", atau portal. Jawaban 401/403/404 disimpan sebagai data (bukan error), jadi saat jendela kembali fokus layar tidak berkedip "Memuat…" dan form PIN tidak kehilangan pesan salah/kunci atau digit yang sudah diketik.
+- **Form PIN:** 6 kotak dengan keyboard angka, pindah otomatis, tempel/isi otomatis sekaligus, kirim begitu digit ke-6 masuk, sisa percobaan, kunci dengan jam buka lagi (kotak terbuka sendiri saat kunci habis).
+- **Portal** (`apps/web/src/features/customer-portal/`): header (judul, status, tanggal berakhir, menu ⋯ Lihat Undangan / Keluar), tab Tamu / Pesan WA / Kehadiran di bawah layar pada ponsel dan di atas mulai 768 px, tab tersimpan di `?tab=`, tanda ● dan konfirmasi Keluar saat Pesan WA belum disimpan, banner hanya-baca saat BERAKHIR. Request apa pun yang mendapat 401/403 membuat portal memeriksa ulang status (sesi berakhir → form PIN dengan pesan).
+- **Dirancang untuk ponsel** (kuesioner C5): tombol bulat "+ Tambah Tamu", dialog menjadi bottom sheet, isian 16 px (iOS tidak zoom), tombol & baris menu 44 px, chip status dengan jumlah, bilah progres kirim, kartu tamu dengan Kirim lebar, bilah Simpan Pesan menempel di atas tab bar, filter Kehadiran 2 kolom.
+- **Admin:** tombol "Buat PIN Baru" di tab Akses Customer (konfirmasi, PIN baru langsung tampil, pesan sukses).
+- **Shared UI:** `StatusBadge` pindah ke `shared/ui/status-badge.tsx`, hook `useBeforeUnload`, `ApiError.meta`, ukuran ponsel untuk `input`/`select`/`textarea`/`dialog`/`dropdown-menu`.
+
+**Masih terbuka**
+- Dicek di browser (server dev, undangan uji `uji-portal-andi-sinta` yang sengaja dibiarkan): ponsel 375 & 360 px tanpa geser samping di ketiga tab, desktop 1280 px, PIN salah/sisa percobaan, kunci setelah 5 kali salah (pesan tetap saat jendela fokus ulang), tambah tamu dari bottom sheet, bilah Simpan + ●, Keluar, sesi tetap setelah reload, Buat PIN Baru dari admin → sesi lama kembali ke form PIN → masuk dengan PIN baru.
+- **Cek manual oleh Anda:** buka `/kelola` di ponsel sungguhan (Android & iPhone): keyboard angka, isi otomatis PIN, safe area bawah, tombol Kirim ke aplikasi WhatsApp.
+- Belum ada test komponen otomatis untuk form PIN dan portal.
+- `media.test.ts` masih gagal di mesin ini (`EBUSY`), sama seperti sebelumnya.
+
+---
+
 ## `77d2167` — Portal customer tahap 11a: login PIN, penguncian, cookie portal, route portal (fitur 11)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)

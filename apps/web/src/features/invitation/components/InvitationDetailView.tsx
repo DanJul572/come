@@ -19,7 +19,7 @@ import { CustomerAccessPanel } from "./CustomerAccessPanel";
 import { DeleteInvitationCard } from "./DeleteInvitationCard";
 import { SettingsForm } from "./SettingsForm";
 import { StatusActions } from "./StatusActions";
-import { StatusBadge } from "./StatusBadge";
+import { StatusBadge } from "@/shared/ui/status-badge";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { ContentEditor } from "./editor/ContentEditor";
 

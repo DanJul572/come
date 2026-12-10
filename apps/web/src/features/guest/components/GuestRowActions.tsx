@@ -27,6 +27,8 @@ interface GuestRowActionsProps {
   send: GuestSendProps;
   onEdit: (guest: GuestItem) => void;
   onDelete: (guest: GuestItem) => void;
+  /** 44 px tall, for thumbs (customer portal on a phone). */
+  large?: boolean;
 }
 
 /**
@@ -34,7 +36,7 @@ interface GuestRowActionsProps {
  * ⋯ menu, so the row still fits at 1024 px next to the admin sidebar (§8). The highlighted
  * row's Kirim gets the focus, so Enter sends to the next guest.
  */
-export function GuestRowActions({ guest, readOnly, send, onEdit, onDelete }: GuestRowActionsProps) {
+export function GuestRowActions({ guest, readOnly, send, onEdit, onDelete, large = false }: GuestRowActionsProps) {
   const sendRef = useRef<HTMLAnchorElement>(null);
   const highlighted = send.highlightId === guest.id;
 
@@ -50,11 +52,13 @@ export function GuestRowActions({ guest, readOnly, send, onEdit, onDelete }: Gue
         href={send.buildHref(guest)}
         disabledReason={send.disabledReason}
         onSend={() => send.onSend(guest)}
+        className={large ? "h-11 px-5 text-base" : undefined}
       />
-      <CopyButton text={guest.link} label="Salin Link" className="h-8 px-3" />
+      <CopyButton text={guest.link} label="Salin Link" className={large ? "h-11 px-4" : "h-8 px-3"} />
       {readOnly ? null : (
         <DropdownMenu
           label={`Aksi lain untuk ${guest.name}`}
+          triggerClassName={large ? "size-11" : undefined}
           items={[
             { label: "Ubah", onSelect: () => onEdit(guest) },
             guest.sentAt

@@ -123,10 +123,12 @@ apps/api/src/features/{guest,rsvp,whatsapp}/*.portal.routes.ts
 
 apps/web/src/app/kelola/[token]/page.tsx
 apps/web/src/features/customer-portal/
-├── api/  queries/ (usePortal, usePortalLogin, usePortalLogout)
-├── components/ (PortalScreen, PinForm, PortalHeader, PortalTabs, ReadOnlyBanner, PortalClosed)
+├── api/  queries/ (keys, usePortal: usePortalAccess, usePortalLogin, usePortalLogout)
+├── components/ (PortalScreen, PinForm, PortalHeader, PortalTabs, PortalCard, icons)
 └── index.ts
 apps/web/src/features/invitation/components/CustomerAccessPanel.tsx   # + Buat PIN Baru
+apps/web/src/shared/ui/status-badge.tsx       # dipakai admin dan portal (pindah dari fitur invitation)
+apps/web/src/shared/hooks/useBeforeUnload.ts  # peringatan keluar halaman, admin dan portal
 ```
 
 ## 10. Kriteria Penerimaan

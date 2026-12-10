@@ -1,0 +1,52 @@
+"use client";
+
+import { toWibDate, type PortalInfo } from "@come/shared";
+import { formatDay } from "@/shared/lib/format";
+import { DropdownMenu } from "@/shared/ui/dropdown-menu";
+import { StatusBadge } from "@/shared/ui/status-badge";
+
+interface PortalHeaderProps {
+  info: PortalInfo;
+  onLogout: () => void;
+}
+
+/**
+ * One compact line on a phone: title, status and a ⋯ menu with "Lihat Undangan" and
+ * "Keluar"; the end date below it (docs/features/11-portal-customer.md §8).
+ */
+export function PortalHeader({ info, onLogout }: PortalHeaderProps) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h1 className="truncate text-base font-semibold sm:text-lg">{info.title || "Undangan"}</h1>
+          <StatusBadge status={info.effectiveStatus} className="shrink-0" />
+        </div>
+        {info.endsAt ? (
+          <p className="truncate text-xs text-muted-foreground sm:text-sm">
+            {info.effectiveStatus === "BERAKHIR" ? "Berakhir" : "Aktif sampai"} {formatDay(toWibDate(info.endsAt))}
+          </p>
+        ) : null}
+      </div>
+      <a
+        href={info.publicUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hidden h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted sm:inline-flex"
+      >
+        Lihat Undangan
+      </a>
+      <DropdownMenu
+        label="Menu halaman kelola"
+        triggerClassName="size-11 sm:size-9"
+        items={[
+          {
+            label: "Lihat Undangan",
+            onSelect: () => window.open(info.publicUrl, "_blank", "noopener,noreferrer"),
+          },
+          { label: "Keluar", onSelect: onLogout },
+        ]}
+      />
+    </div>
+  );
+}

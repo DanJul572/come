@@ -4,4 +4,4 @@ export { CreateInvitationWizard } from "./components/CreateInvitationWizard";
 export { DemoEditorView } from "./components/DemoEditorView";
 export { InvitationDetailView } from "./components/InvitationDetailView";
 export { InvitationTable } from "./components/InvitationTable";
-export { StatusBadge } from "./components/StatusBadge";
+export { StatusBadge } from "@/shared/ui/status-badge";
