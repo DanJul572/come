@@ -6,6 +6,22 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH` — Versi Node dikunci ke 24
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)
+
+**Garis besar**
+- `.node-version` baru (`24`), pendamping `.nvmrc`, untuk fnm, mise, asdf, nodenv.
+- `package.json`: `engines.node` dari `>=24` menjadi `^24`, sama dengan `.nvmrc` dan image Docker `node:24`.
+- `pnpm-workspace.yaml`: `engineStrict: true`, sehingga `pnpm install` menolak versi Node selain 24.
+- README: catatan versi Node dan `fnm use` / `nvm use` di Mulai Cepat.
+
+**Masih terbuka**
+- Dicek: `pnpm install` lolos di Node 24.22.1 dan ditolak di Node 20. Di Node 26 pnpm 12 sendiri gagal jalan di mesin ini, jadi penolakan `engines` belum terlihat di sana.
+- Pindah versi otomatis saat `cd` bergantung pada setelan version manager masing-masing (fnm `--use-on-cd`); nvm-windows tetap manual (`nvm use 24`).
+
+---
+
 ## `3eb202d` — Dashboard admin: konten selebar layar
 
 **Tanggal:** 9 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)

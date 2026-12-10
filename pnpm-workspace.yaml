@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+# Refuse "pnpm install" when Node does not match "engines" in package.json (Node 24).
+engineStrict: true
 allowBuilds:
   '@prisma/engines': true
   esbuild: true

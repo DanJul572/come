@@ -4,7 +4,11 @@ Monorepo: `apps/web` (Next.js), `apps/api` (Express + Prisma + PostgreSQL), `pac
 
 ## Mulai Cepat
 
+Butuh **Node.js 24** (lihat `.nvmrc` / `.node-version`) dan pnpm (versi dari `packageManager`).
+`pnpm install` menolak berjalan di versi Node lain.
+
 ```bash
+fnm use                                        # atau: nvm use (nvm-windows: nvm use 24)
 pnpm install
 pnpm dev:db                                    # PostgreSQL (Docker, port host 5433)
 cp apps/api/.env.example apps/api/.env         # isi SESSION_SECRET dan APP_KEY
