@@ -1,5 +1,17 @@
 import { Router } from "express";
-import { whatsappController } from "./whatsapp.controller";
+import { invitationIdFromAdminUrl } from "../../shared/lib/invitation-scope";
+import { createWhatsappController, type WhatsappController } from "./whatsapp.controller";
+
+/** The same endpoints for the admin and the portal (docs/features/10-whatsapp.md §7). */
+export function whatsappRoutes(controller: WhatsappController): Router {
+  const router = Router({ mergeParams: true });
+  router.get("/wa-message", controller.getMessage);
+  router.put("/wa-message", controller.saveMessage);
+  router.delete("/wa-message", controller.resetMessage);
+  router.post("/guests/:guestId/sent", controller.markSent);
+  router.delete("/guests/:guestId/sent", controller.markUnsent);
+  return router;
+}
 
 /**
  * Mounted at /api/admin/invitations/:id (requireAdmin runs before, see app.ts).
@@ -7,11 +19,5 @@ import { whatsappController } from "./whatsapp.controller";
  * to the next router.
  */
 export function createWhatsappAdminRouter(): Router {
-  const router = Router({ mergeParams: true });
-  router.get("/wa-message", whatsappController.getMessage);
-  router.put("/wa-message", whatsappController.saveMessage);
-  router.delete("/wa-message", whatsappController.resetMessage);
-  router.post("/guests/:guestId/sent", whatsappController.markSent);
-  router.delete("/guests/:guestId/sent", whatsappController.markUnsent);
-  return router;
+  return whatsappRoutes(createWhatsappController({ kind: "admin" }, invitationIdFromAdminUrl));
 }

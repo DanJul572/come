@@ -15,6 +15,10 @@ export type ApiErrorCode =
   | "PAYLOAD_TOO_LARGE"
   | "UNSUPPORTED_MEDIA_TYPE"
   | "RATE_LIMITED"
+  /** Customer portal (docs/features/11-portal-customer.md §7). */
+  | "INVALID_PIN"
+  | "LOCKED"
+  | "PORTAL_CLOSED"
   | "INTERNAL_ERROR";
 
 export interface ApiErrorDetail {
@@ -30,6 +34,8 @@ export interface ApiErrorBody {
     code: ApiErrorCode;
     message: string;
     details?: ApiErrorDetail[];
+    /** Extra facts about the error that are not about a field, e.g. the portal's lockedUntil. */
+    meta?: Record<string, unknown>;
   };
 }
 

@@ -143,6 +143,7 @@ model Invitation {
   media              Media[]
   guests             Guest[]
   rsvps              Rsvp[]
+  portalLockouts     PortalLockout[]
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -259,4 +260,21 @@ model Rsvp {
 
   @@index([invitationId, respondedAt])
   @@map("rsvps")
+}
+
+/// Failed PIN attempts of the customer portal (docs/02-model-data.md §2.11,
+/// docs/features/11-portal-customer.md rules 3–4). `ip` is an IPv4 address, an IPv6 /56
+/// subnet, or "*" for the limit across all IPs of one invitation.
+model PortalLockout {
+  invitationId String     @map("invitation_id") @db.Uuid
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  ip           String     @db.VarChar(45)
+  /// Failures in a row; starts again from 0 once last_failed_at is older than the window.
+  failedCount  Int        @map("failed_count") @db.SmallInt
+  lastFailedAt DateTime   @map("last_failed_at") @db.Timestamptz(6)
+  lockedUntil  DateTime?  @map("locked_until") @db.Timestamptz(6)
+
+  @@id([invitationId, ip])
+  @@index([lastFailedAt])
+  @@map("portal_lockouts")
 }

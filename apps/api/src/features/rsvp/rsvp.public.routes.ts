@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { rsvpController } from "./rsvp.controller";
+import { rsvpPublicController } from "./rsvp.controller";
 import { createRsvpRateLimiter } from "./rsvp.rateLimit";
 
 /**
@@ -9,6 +9,6 @@ import { createRsvpRateLimiter } from "./rsvp.rateLimit";
  */
 export function createRsvpPublicRouter(): Router {
   const router = Router();
-  router.post("/invitations/:slug/rsvp", createRsvpRateLimiter(), rsvpController.submit);
+  router.post("/invitations/:slug/rsvp", createRsvpRateLimiter(), rsvpPublicController.submit);
   return router;
 }

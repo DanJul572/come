@@ -7,7 +7,7 @@ import {
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
 import { categoryService } from "../category";
-import { PORTAL_CLOSED_MESSAGE, guestService, type GuestActor } from "../guest";
+import { guestService, type GuestActor } from "../guest";
 import { whatsappRepository, type WhatsappInvitationRow } from "./whatsapp.repository";
 
 /**
@@ -39,7 +39,7 @@ async function requireInvitation(invitationId: string, actor: WhatsappActor, wri
     if (write) throw AppError.forbidden(WA_MESSAGE_READ_ONLY_MESSAGE);
     return invitation;
   }
-  throw AppError.forbidden(PORTAL_CLOSED_MESSAGE);
+  throw AppError.portalClosed();
 }
 
 function toIsoDay(date: Date | null): string | null {

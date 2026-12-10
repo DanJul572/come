@@ -40,8 +40,6 @@ import {
 export type GuestActor = { kind: "admin" } | { kind: "customer" };
 
 const INVITATION_NOT_FOUND_MESSAGE = "Undangan tidak ditemukan";
-/** Rule 24: what the portal shows for a draft or inactive invitation (docs/features/11-portal-customer.md). */
-export const PORTAL_CLOSED_MESSAGE = "Halaman kelola sedang tidak tersedia. Hubungi admin.";
 
 function personalLink(slug: string | null, code: string): string {
   const url = new URL(`/${slug ?? ""}`, config.appOrigin);
@@ -91,7 +89,7 @@ async function requireInvitation(invitationId: string, actor: GuestActor, write:
     if (write) throw AppError.forbidden(GUEST_READ_ONLY_MESSAGE);
     return invitation;
   }
-  throw AppError.forbidden(PORTAL_CLOSED_MESSAGE);
+  throw AppError.portalClosed();
 }
 
 async function requireGuest(tx: Prisma.TransactionClient, invitationId: string, guestId: string): Promise<GuestRow> {

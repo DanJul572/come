@@ -16,7 +16,7 @@ import {
   type RsvpSummary,
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
-import { PORTAL_CLOSED_MESSAGE, guestService, type GuestActor } from "../guest";
+import { guestService, type GuestActor } from "../guest";
 import { buildRsvpCsv, rsvpCsvFilename } from "./rsvp.export";
 import {
   isForeignKeyViolation,
@@ -63,7 +63,7 @@ async function requireInvitation(invitationId: string, actor: RsvpActor): Promis
   if (actor.kind === "admin") return invitation;
   const status = getEffectiveStatus({ status: invitation.status, endsAt: invitation.endsAt });
   if (status === "AKTIF" || status === "BERAKHIR") return invitation;
-  throw AppError.forbidden(PORTAL_CLOSED_MESSAGE);
+  throw AppError.portalClosed();
 }
 
 /**

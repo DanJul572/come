@@ -91,7 +91,7 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 - Undangan berstatus `ACTIVE` wajib punya `ends_at`.
 - `rsvp_max_pax` antara 1 dan 20.
 
-`updated_at` juga dipakai untuk mendeteksi perubahan bersamaan: form mengirim `updatedAt` yang terakhir diketahuinya, dan simpan ditolak jika berbeda ([04](features/04-undangan.md) aturan 26).
+`updated_at` juga dipakai untuk mendeteksi perubahan bersamaan: form mengirim `updatedAt` yang terakhir diketahuinya, dan simpan ditolak jika berbeda ([04](features/04-undangan.md) aturan 26). Karena itu, menyimpan `wa_message` dan membuat PIN portal baru **tidak** mengubah `updated_at` ([11](features/11-portal-customer.md) aturan 13).
 
 **Status efektif** (dihitung, tidak disimpan) — `getEffectiveStatus(invitation, now)`:
 
@@ -184,8 +184,11 @@ Indeks `(invitation_id, responded_at)` untuk daftar (jawaban terbaru di atas). R
 |---|---|---|
 | invitation_id | uuid FK | PK gabungan dengan ip |
 | ip | varchar(45) | PK gabungan |
-| failed_count | smallint | direset setelah PIN benar |
+| failed_count | smallint | kesalahan beruntun; dimulai dari 0 jika `last_failed_at` lebih dari 15 menit lalu (per IP) atau 1 jam lalu (`*`) |
+| last_failed_at | timestamptz | waktu kesalahan terakhir |
 | locked_until | timestamptz null | |
+
+`ip` berisi IPv4 apa adanya atau IPv6 yang dikelompokkan per /56. Baris `ip = '*'` adalah batas per undangan untuk semua IP ([fitur 11](features/11-portal-customer.md) aturan 3–4). PIN benar menghapus baris IP itu; "Buat PIN Baru" menghapus semua baris undangan itu. Baris tanpa kesalahan lebih dari 1 hari dihapus sesekali saat login.
 
 ## 3. Struktur Kolom `content` (jsonb)
 

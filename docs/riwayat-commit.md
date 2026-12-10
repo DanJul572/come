@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH_11A` — Portal customer tahap 11a: login PIN, penguncian, cookie portal, route portal (fitur 11)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 11 (semua rekomendasi disetujui, ditambah C5: portal dirancang untuk ponsel), spesifikasi 11 v2 (aturan 1–13), model data (`portal_lockouts.last_failed_at`, baris `*`, pengecualian `updated_at`), arsitektur (kode error portal, cookie portal).
+- **Migrasi** `portal_lockouts` (PK undangan + IP, `failed_count`, `last_failed_at`, `locked_until`).
+- **Shared:** konstanta & pesan portal (`portal/constants.ts`), `portalLoginSchema`, tipe `PortalInfo`/`PortalPinResult`, kode error `INVALID_PIN`/`LOCKED`/`PORTAL_CLOSED`, field `error.meta`.
+- **API** (`apps/api/src/features/customer-portal/`): login PIN (`timingSafeEqual`, kunci per undangan + IP IPv6 /56, batas 50 per undangan, transaksi dengan advisory lock agar request paralel tidak lolos), cookie `come_portal` bertanda tangan HMAC dengan path `/api/portal/<token>` (tanpa tabel, 30 hari, diperbarui harian), `requirePortal`, `GET /api/portal/:token`, logout, `POST /api/admin/invitations/:id/portal/regenerate-pin`.
+- **Route portal** tamu, RSVP (tanpa DELETE), WhatsApp: controller fitur 08–10 menjadi pabrik (`createXController(aktor, sumber id undangan)`) yang dipakai route admin dan portal. Upload CSV pindah ke `guest.upload.ts`. `AppError.portalClosed()` menggantikan 403 biasa di service.
+- **Perbaikan:** simpan pesan WA tidak lagi mengubah `updated_at` (sebelumnya bisa memicu 409 di form Konten admin setelah menyimpan Pesan WA).
+- **Test:** `portal.test.ts` (20 test: cookie & atributnya, salah PIN & sisa percobaan, kunci 15 menit & reset, IP lain, 422 tidak dihitung, DRAF/NONAKTIF 403 tanpa hitung, batas 50 dari banyak IP, request paralel, token lain, cookie dirusak/kedaluwarsa/diperbarui, logout, nonaktif saat session terbuka, route portal AKTIF/BERAKHIR, data undangan lain, `updated_at` tetap, PIN baru).
+
+**Masih terbuka**
+- Halaman `/kelola/[token]` dan tombol "Buat PIN Baru" (tahap 11b).
+- `media.test.ts` masih gagal di mesin ini (`EBUSY` di folder temp Windows), sama seperti sebelumnya; test lain lulus.
+
+---
+
 ## `08ee1c1` — WhatsApp tahap 10b: tab Pesan WA, tombol Kirim, menu ⋯, Link Umum (fitur 10)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)

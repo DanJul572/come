@@ -10,8 +10,9 @@ function sendError(
   code: ApiErrorCode,
   message: string,
   details?: ApiErrorDetail[],
+  meta?: Record<string, unknown>,
 ): void {
-  const body: ApiErrorBody = { error: { code, message, ...(details ? { details } : {}) } };
+  const body: ApiErrorBody = { error: { code, message, ...(details ? { details } : {}), ...(meta ? { meta } : {}) } };
   res.status(status).json(body);
 }
 
@@ -41,7 +42,7 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   }
 
   if (error instanceof AppError) {
-    sendError(res, error.status, error.code, error.message, error.details);
+    sendError(res, error.status, error.code, error.message, error.details, error.meta);
     return;
   }
 

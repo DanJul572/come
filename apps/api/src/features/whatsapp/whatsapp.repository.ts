@@ -20,8 +20,14 @@ export const whatsappRepository = {
   },
 
   /** null = follow the category default (docs/features/10-whatsapp.md rules 5–7). */
-  saveMessage(id: string, waMessage: string | null) {
-    return prisma.invitation.update({ where: { id }, data: { waMessage }, select: { waMessage: true } });
+  /**
+   * Raw SQL so updated_at stays as it is: it is the version of the admin's content form,
+   * and a WhatsApp message (often saved by the customer) must not make that form fail with
+   * 409 EDIT_CONFLICT (docs/features/11-portal-customer.md rule 13).
+   */
+  async saveMessage(id: string, waMessage: string | null) {
+    await prisma.$executeRaw`UPDATE invitations SET wa_message = ${waMessage} WHERE id = ${id}::uuid`;
+    return { waMessage };
   },
 };
 

@@ -2,14 +2,20 @@ import express, { Router, type Express } from "express";
 import helmet from "helmet";
 import { createAuthRouter, requireAdmin } from "./features/auth";
 import { createCategoryRouter } from "./features/category";
-import { createGuestAdminRouter } from "./features/guest";
+import {
+  createPortalAdminRouter,
+  createPortalAuthRouter,
+  createPortalInfoRouter,
+  requirePortal,
+} from "./features/customer-portal";
+import { createGuestAdminRouter, createGuestPortalRouter } from "./features/guest";
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaRouter } from "./features/media";
 import { createMusicRouter } from "./features/music";
 import { createPublicInvitationRouter } from "./features/public-invitation";
-import { createRsvpAdminRouter, createRsvpPublicRouter } from "./features/rsvp";
+import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
 import { createTemplateRouter } from "./features/template";
-import { createWhatsappAdminRouter } from "./features/whatsapp";
+import { createWhatsappAdminRouter, createWhatsappPortalRouter } from "./features/whatsapp";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
 import { csrfGuard } from "./shared/middlewares/csrfGuard";
@@ -54,6 +60,10 @@ export function createApp(): Express {
   app.use("/api/auth", adminSession, createAuthRouter());
   app.use("/api/admin", adminSession, requireAdmin, createAdminRouter());
 
+  // Customer portal (fitur 11): its own signed cookie, no admin session. Login and logout
+  // first; every other path needs the portal session.
+  app.use("/api/portal/:token", createPortalAuthRouter(), requirePortal, createPortalRouter());
+
   app.use("/api", apiNotFoundHandler);
   app.use(errorHandler); // must be registered LAST
 
@@ -72,8 +82,24 @@ function createAdminRouter(): Router {
   router.use("/invitations/:id", createWhatsappAdminRouter());
   router.use("/invitations/:id/guests", createGuestAdminRouter());
   router.use("/invitations/:id/rsvps", createRsvpAdminRouter());
+  router.use("/invitations/:id/portal", createPortalAdminRouter());
   router.use("/invitations", createInvitationRouter());
   router.use("/media", createMediaRouter());
   router.use("/music", createMusicRouter());
+  return router;
+}
+
+/**
+ * Every endpoint under /api/portal/:token after requirePortal. The guest, RSVP and
+ * WhatsApp features serve the customer with their own portal routes
+ * (docs/features/11-portal-customer.md §7).
+ */
+function createPortalRouter(): Router {
+  const router = Router({ mergeParams: true });
+  router.use(createPortalInfoRouter());
+  // Before the guest router: /guests/:guestId/sent belongs to WhatsApp.
+  router.use(createWhatsappPortalRouter());
+  router.use("/guests", createGuestPortalRouter());
+  router.use("/rsvps", createRsvpPortalRouter());
   return router;
 }

@@ -1,4 +1,4 @@
-import type { ApiErrorCode, ApiErrorDetail } from "@come/shared";
+import { PORTAL_CLOSED_MESSAGE, type ApiErrorCode, type ApiErrorDetail } from "@come/shared";
 
 /**
  * An EXPECTED error with a known HTTP status and a message that is safe to show to
@@ -9,13 +9,22 @@ export class AppError extends Error {
   readonly status: number;
   readonly code: ApiErrorCode;
   readonly details: ApiErrorDetail[] | undefined;
+  /** Facts that are not about a field, sent as `error.meta` (e.g. the portal's lockedUntil). */
+  readonly meta: Record<string, unknown> | undefined;
 
-  constructor(status: number, code: ApiErrorCode, message: string, details?: ApiErrorDetail[]) {
+  constructor(
+    status: number,
+    code: ApiErrorCode,
+    message: string,
+    details?: ApiErrorDetail[],
+    meta?: Record<string, unknown>,
+  ) {
     super(message);
     this.name = "AppError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.meta = meta;
   }
 
   static unauthenticated(message = "Silakan login terlebih dahulu") {
@@ -41,5 +50,10 @@ export class AppError extends Error {
 
   static rateLimited(message: string) {
     return new AppError(429, "RATE_LIMITED", message);
+  }
+
+  /** The customer portal of a draft or inactive invitation (docs/features/11-portal-customer.md rule 9). */
+  static portalClosed() {
+    return new AppError(403, "PORTAL_CLOSED", PORTAL_CLOSED_MESSAGE);
   }
 }
