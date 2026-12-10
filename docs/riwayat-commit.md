@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `PENDING` — WhatsApp tahap 10b: tab Pesan WA, tombol Kirim, menu ⋯, Link Umum (fitur 10)
+## `08ee1c1` — WhatsApp tahap 10b: tab Pesan WA, tombol Kirim, menu ⋯, Link Umum (fitur 10)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)
 
