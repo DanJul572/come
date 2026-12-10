@@ -8,7 +8,7 @@ import {
   type PortalInfo,
 } from "@come/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
 import { RsvpManager } from "@/features/rsvp";
 import { PublicLinkTools, WaMessageEditor } from "@/features/whatsapp";
@@ -123,6 +123,20 @@ function Portal({ token, info, initialTab }: PortalProps) {
   const scope = useMemo<GuestScope>(() => ({ kind: "portal", token }), [token]);
   const active = info.effectiveStatus === "AKTIF";
   useBeforeUnload(waDirty);
+  const root = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  // --portal-top: the sticky header's height (a long title wraps; the tabs join it from 768 px),
+  // so "back to the filters" stops below it instead of under it.
+  useEffect(() => {
+    const element = header.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      root.current?.style.setProperty("--portal-top", `${Math.ceil(element.getBoundingClientRect().height)}px`);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const changeTab = useCallback((next: PortalTabKey) => {
     setTab(next);
@@ -142,8 +156,8 @@ function Portal({ token, info, initialTab }: PortalProps) {
 
   return (
     // --portal-bottom: room for the tab bar on phones; sticky bars and the + button sit above it.
-    <div className="min-h-dvh bg-muted/30 [--portal-bottom:calc(4rem+env(safe-area-inset-bottom))] md:[--portal-bottom:0px]">
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+    <div ref={root} className="min-h-dvh bg-muted/30 [--portal-bottom:calc(4rem+env(safe-area-inset-bottom))] md:[--portal-bottom:0px]">
+      <header ref={header} className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto max-w-5xl px-4">
           <PortalHeader info={info} onLogout={requestLogout} />
           <PortalTabs active={tab} onChange={changeTab} dirty={dirty} variant="top" />

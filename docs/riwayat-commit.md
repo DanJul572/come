@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Pagination daftar Undangan, Tamu, dan Kehadiran (ponsel & desktop)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) §8, [`features/08-tamu.md`](features/08-tamu.md) §8, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 17 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md)
+
+**Garis besar**
+- **Tanpa perubahan API**: endpoint daftar undangan, tamu, dan RSVP sudah paginated. Yang diganti adalah tampilan web, yang sebelumnya hanya punya tombol Sebelumnya/Berikutnya (muncul setelah > 20 / > 50 baris) di desktop dan "Muat lebih banyak" di ponsel.
+- **Shared:** `shared/ui/pagination.tsx` ("Menampilkan 51–100 dari 1.000 tamu", pilihan Baris 20/50/100, `‹ Sebelumnya 1 … 4 [5] 6 … 20 Berikutnya ›`, di bawah 640 px `‹ Halaman 5 / 20 ›`), `shared/lib/pagination.ts` (nomor halaman, rentang, parse `?page=`, dengan test), `usePageSize` (jumlah baris per daftar diingat di `localStorage`), `shared/ui/load-more.tsx` (muat otomatis ±600 px sebelum ujung daftar, tombol cadangan, "Coba lagi" setelah gagal), `shared/ui/back-to-top.tsx` (tombol ↑ kiri bawah di bawah 1024 px), `shared/lib/scroll.ts`.
+- **Daftar Undangan:** halaman, status, kategori, dan pencarian disimpan di alamat (`history.replaceState` dengan state `null`, supaya `useSearchParams` Next.js ikut berubah). Kembali dari detail membuka halaman & filter yang sama; klik menu Undangan mengosongkan filter; halaman yang sudah tidak ada pindah ke halaman terakhir.
+- **Tab Tamu & Kehadiran** (admin & portal): tabel memakai pagination bersama dan menggulir kembali ke filter saat pindah halaman; kartu ponsel mendapat penanda "156 tamu · 50 ditampilkan", muat otomatis, teks "Semua N tamu sudah ditampilkan", dan tombol ↑.
+- **Portal:** tinggi header yang menempel diukur (`ResizeObserver` → `--portal-top`) agar tombol ↑ dan gulir ke filter berhenti tepat di bawah header.
+
+**Masih terbuka**
+- Dicek di browser dengan 130 tamu uji sementara di `uji-portal-andi-sinta` (sudah dihapus lagi): tabel Tamu 1280 px (Baris 20 → 8 halaman, nomor & "…", gulir ke filter), portal 375 & 360 px (muat 50 per guliran tanpa request ganda, penanda jumlah, ↑ sejajar "+ Tambah Tamu" di atas tab bar, tanpa geser samping), tab Kehadiran portal & RSVP admin, daftar Undangan (filter di alamat, Kembali dari detail, `?page=5` → halaman 1).
+- Daftar Undangan baru berisi 2 undangan, jadi nomor halaman versi ringkas (< 640 px) belum terlihat dengan data sungguhan.
+- Belum ada test komponen otomatis untuk `Pagination`/`LoadMore`.
+
+---
+
 ## `b54da67` — Portal customer tahap 11b: halaman /kelola untuk ponsel, Buat PIN Baru (fitur 11)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)

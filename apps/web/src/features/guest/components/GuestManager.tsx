@@ -14,8 +14,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useWaLinkBuilder } from "@/features/whatsapp";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
+import { usePageSize } from "@/shared/hooks/usePageSize";
 import { formatThousands } from "@/shared/lib/format";
+import { pageCountOf } from "@/shared/lib/pagination";
+import { scrollToElementIfPassed } from "@/shared/lib/scroll";
 import { Alert } from "@/shared/ui/alert";
+import { BackToTop } from "@/shared/ui/back-to-top";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -23,6 +27,8 @@ import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
+import { LoadMore } from "@/shared/ui/load-more";
+import { Pagination } from "@/shared/ui/pagination";
 import { Select } from "@/shared/ui/select";
 import type { GuestScope } from "../api/guest.api";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
@@ -59,11 +65,12 @@ const SENT_FILTERS: { value: GuestSentFilter; label: string; short: string }[] =
   { value: "yes", label: "Sudah dikirim", short: "Sudah" },
 ];
 
-const PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
+/** Cards loaded per step on phones; the table's rows per page are picked by the admin (usePageSize). */
+const PHONE_PAGE_SIZE = GUEST_PAGE_SIZE_DEFAULT;
 
 /**
  * The guest list of one invitation: the admin's Tamu tab now, the portal's later (fitur 11).
- * Desktop pages with numbers; phones get cards and "Muat lebih banyak" (§8). Kirim opens
+ * Desktop pages with numbers; phones get cards that load as they scroll (§8). Kirim opens
  * WhatsApp with the guest's message (docs/features/10-whatsapp.md).
  */
 export function GuestManager({
@@ -85,6 +92,8 @@ export function GuestManager({
   const [sent, setSent] = useState<GuestSentFilter>("all");
   const [rsvp, setRsvp] = useState<GuestRsvpFilter>("all");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("guests", GUEST_PAGE_SIZE_DEFAULT);
+  const listStart = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<GuestItem | undefined>(undefined);
@@ -94,13 +103,13 @@ export function GuestManager({
   // The admin sidebar takes ~230 px: below 1024 px the table gets too narrow, so cards are used.
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
-  const paged = useGuests(scope, { q, sent, rsvp, page, pageSize: PAGE_SIZE }, isDesktop);
-  const infinite = useGuestsInfinite(scope, { q, sent, rsvp, pageSize: PAGE_SIZE }, !isDesktop);
+  const paged = useGuests(scope, { q, sent, rsvp, page, pageSize }, isDesktop);
+  const infinite = useGuestsInfinite(scope, { q, sent, rsvp, pageSize: PHONE_PAGE_SIZE }, !isDesktop);
   const query = isDesktop ? paged : infinite;
   const first = isDesktop ? paged.data : infinite.data?.pages[0];
   const items = (isDesktop ? paged.data?.items : infinite.data?.pages.flatMap((p) => p.items)) ?? [];
   const total = first?.total ?? 0;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = pageCountOf(total, pageSize);
   const counts = first?.counts;
   const atLimit = !!first && first.counts.total >= first.limit;
   const filtered = q.length >= 2 || sent !== "all" || rsvp !== "all";
@@ -161,6 +170,12 @@ export function GuestManager({
   function resetView() {
     setPage(1);
     setSelected(new Set());
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    setSelected(new Set());
+    scrollToElementIfPassed(listStart.current);
   }
 
   function toggle(id: string) {
@@ -242,7 +257,10 @@ export function GuestManager({
       </div>
       {markError ? <Alert variant="error">{markError}</Alert> : null}
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+      <div
+        ref={listStart}
+        className="flex scroll-mt-[calc(var(--portal-top,0px)+1rem)] flex-col gap-3 lg:flex-row lg:items-end"
+      >
         <div className="space-y-1.5 lg:flex-1">
           <Label htmlFor="guest-search" className="sr-only lg:not-sr-only">
             Cari
@@ -345,6 +363,10 @@ export function GuestManager({
         </Card>
       ) : null}
 
+      {!isDesktop && infinite.isSuccess && items.length > 0 ? (
+        <ListCount total={total} loaded={items.length} filtered={filtered} />
+      ) : null}
+
       {query.isSuccess && items.length > 0 ? (
         isDesktop ? (
           <Card>
@@ -357,46 +379,33 @@ export function GuestManager({
         )
       ) : null}
 
-      {isDesktop && paged.isSuccess && total > PAGE_SIZE ? (
-        <nav aria-label="Halaman" className="flex items-center justify-between gap-4 text-sm">
-          <p className="text-muted-foreground">
-            Halaman {page} dari {pageCount} · {formatThousands(total)} tamu
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => {
-                setPage(page - 1);
-                setSelected(new Set());
-              }}
-            >
-              Sebelumnya
-            </Button>
-            <Button
-              variant="outline"
-              disabled={page >= pageCount}
-              onClick={() => {
-                setPage(page + 1);
-                setSelected(new Set());
-              }}
-            >
-              Berikutnya
-            </Button>
-          </div>
-        </nav>
+      {isDesktop && paged.isSuccess ? (
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          noun="tamu"
+          onPageChange={changePage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            resetView();
+          }}
+        />
       ) : null}
 
-      {!isDesktop && infinite.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled={infinite.isFetchingNextPage}
-          onClick={() => void infinite.fetchNextPage()}
-        >
-          {infinite.isFetchingNextPage ? "Memuat…" : `Muat lebih banyak (${formatThousands(total - items.length)} lagi)`}
-        </Button>
+      {!isDesktop && infinite.isSuccess && items.length > 0 ? (
+        <LoadMore
+          loaded={items.length}
+          total={total}
+          noun="tamu"
+          hasNextPage={infinite.hasNextPage}
+          loadingMore={infinite.isFetchingNextPage}
+          paused={infinite.isPlaceholderData || (infinite.isFetching && !infinite.isFetchingNextPage)}
+          failed={infinite.isFetchNextPageError}
+          onLoadMore={() => void infinite.fetchNextPage({ cancelRefetch: false })}
+        />
       ) : null}
+      {isDesktop ? null : <BackToTop target={listStart} label="Kembali ke pencarian tamu" />}
 
       {/* Room under the last card, so the floating button never covers its Kirim. */}
       {!readOnly && floatingAdd ? <div aria-hidden="true" className="h-16 md:hidden" /> : null}
@@ -431,6 +440,16 @@ export function GuestManager({
         </>
       )}
     </div>
+  );
+}
+
+/** Phones (docs/00-kuesioner-pagination.md C3): how much of the list is on screen, above the cards. */
+function ListCount({ total, loaded, filtered }: { total: number; loaded: number; filtered: boolean }) {
+  return (
+    <p className="text-sm text-muted-foreground tabular-nums">
+      {formatThousands(total)} {filtered ? "tamu cocok" : "tamu"}
+      {loaded < total ? ` · ${formatThousands(loaded)} ditampilkan` : null}
+    </p>
   );
 }
 

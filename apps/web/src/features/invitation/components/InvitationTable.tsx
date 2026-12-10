@@ -1,43 +1,99 @@
 "use client";
 
-import { EFFECTIVE_STATUSES, EFFECTIVE_STATUS_LABELS, toWibDate, type EffectiveStatus } from "@come/shared";
+import {
+  EFFECTIVE_STATUSES,
+  EFFECTIVE_STATUS_LABELS,
+  INVITATION_PAGE_SIZE_DEFAULT,
+  toWibDate,
+  type EffectiveStatus,
+} from "@come/shared";
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useCategories } from "@/features/category";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
+import { usePageSize } from "@/shared/hooks/usePageSize";
 import { formatDay } from "@/shared/lib/format";
+import { pageCountOf, parsePageParam } from "@/shared/lib/pagination";
+import { scrollToElementIfPassed } from "@/shared/lib/scroll";
 import { Badge } from "@/shared/ui/badge";
-import { Button, buttonClassName } from "@/shared/ui/button";
+import { buttonClassName } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
+import { Pagination } from "@/shared/ui/pagination";
 import { Select } from "@/shared/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { useInvitations } from "../queries/useInvitations";
 import { StatusBadge } from "@/shared/ui/status-badge";
 
-const PAGE_SIZE = 20;
+type UrlChanges = Partial<Record<"status" | "category" | "q" | "page", string | number | null>>;
+
+function isEffectiveStatus(value: string | null): value is EffectiveStatus {
+  return (EFFECTIVE_STATUSES as readonly string[]).includes(value ?? "");
+}
+
+/**
+ * Writes the filters into the address (`?page=3&status=AKTIF&q=andi`) without a new history
+ * entry, so Back from an invitation returns to the same page (docs/00-kuesioner-pagination.md B4).
+ * Next.js picks up history.replaceState in useSearchParams, but only for a state that is not its
+ * own: passing window.history.state along would make it ignore the change.
+ */
+function updateUrl(changes: UrlChanges) {
+  const params = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === null || value === "" || (key === "page" && value === 1)) params.delete(key);
+    else params.set(key, String(value));
+  }
+  const query = params.toString();
+  window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+}
 
 /** /admin/undangan: every invitation (not the demo), with status/category filters, search and paging. */
 export function InvitationTable() {
-  const [status, setStatus] = useState<EffectiveStatus | "">("");
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const searchParams = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const status: EffectiveStatus | "" = isEffectiveStatus(statusParam) ? statusParam : "";
+  const category = searchParams.get("category") ?? "";
+  const urlQ = searchParams.get("q") ?? "";
+  const page = parsePageParam(searchParams.get("page"));
+  const [pageSize, setPageSize] = usePageSize("invitations", INVITATION_PAGE_SIZE_DEFAULT);
+  const [search, setSearch] = useState(urlQ);
   const q = useDebouncedValue(search.trim(), 300);
+  const listStart = useRef<HTMLDivElement>(null);
+  // The q this component last wrote, to tell its own URL changes from a click on "Undangan" in the sidebar.
+  const writtenQ = useRef(urlQ);
+
+  useEffect(() => {
+    if (q === writtenQ.current) return;
+    writtenQ.current = q;
+    updateUrl({ q, page: null });
+  }, [q]);
+  useEffect(() => {
+    if (urlQ === writtenQ.current) return;
+    writtenQ.current = urlQ;
+    setSearch(urlQ);
+  }, [urlQ]);
+
   const categories = useCategories();
   const invitations = useInvitations({
     status: status || undefined,
     category: category || undefined,
-    q: q || undefined,
+    q: urlQ || undefined,
     page,
-    pageSize: PAGE_SIZE,
+    pageSize,
   });
 
   const total = invitations.data?.total ?? 0;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = status !== "" || category !== "" || q !== "";
+  const pageCount = pageCountOf(total, pageSize);
+  const filtered = status !== "" || category !== "" || urlQ !== "";
+
+  // A page past the end (an old link, fewer invitations now): go to the last page that exists.
+  const emptyPage = invitations.isSuccess && !invitations.isPlaceholderData && invitations.data.items.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPage) updateUrl({ page: pageCount });
+  }, [emptyPage, pageCount]);
 
   return (
     <div className="space-y-6">
@@ -51,7 +107,7 @@ export function InvitationTable() {
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
+      <div ref={listStart} className="grid scroll-mt-4 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
         <div className="space-y-1.5">
           <Label htmlFor="invitation-search">Cari</Label>
           <Input
@@ -59,10 +115,7 @@ export function InvitationTable() {
             type="search"
             placeholder="Judul, slug, atau nama pemesan"
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
         <div className="space-y-1.5">
@@ -70,10 +123,7 @@ export function InvitationTable() {
           <Select
             id="invitation-status"
             value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as EffectiveStatus | "");
-              setPage(1);
-            }}
+            onChange={(event) => updateUrl({ status: event.target.value, page: null })}
           >
             <option value="">Semua status</option>
             {EFFECTIVE_STATUSES.map((value) => (
@@ -88,10 +138,7 @@ export function InvitationTable() {
           <Select
             id="invitation-category"
             value={category}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => updateUrl({ category: event.target.value, page: null })}
           >
             <option value="">Semua kategori</option>
             {categories.data?.map((item) => (
@@ -171,20 +218,21 @@ export function InvitationTable() {
         </Card>
       ) : null}
 
-      {invitations.isSuccess && total > PAGE_SIZE ? (
-        <nav aria-label="Halaman" className="flex items-center justify-between gap-4 text-sm">
-          <p className="text-muted-foreground">
-            Halaman {page} dari {pageCount} · {total} undangan
-          </p>
-          <div className="flex gap-2">
-            <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              Sebelumnya
-            </Button>
-            <Button variant="outline" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
-              Berikutnya
-            </Button>
-          </div>
-        </nav>
+      {invitations.isSuccess ? (
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          noun="undangan"
+          onPageChange={(next) => {
+            updateUrl({ page: next });
+            scrollToElementIfPassed(listStart.current);
+          }}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            updateUrl({ page: null });
+          }}
+        />
       ) : null}
     </div>
   );

@@ -7,15 +7,21 @@ import {
   type RsvpItem,
   type RsvpRegisteredFilter,
 } from "@come/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { usePageSize } from "@/shared/hooks/usePageSize";
 import { formatThousands } from "@/shared/lib/format";
-import { Button, buttonClassName } from "@/shared/ui/button";
+import { pageCountOf } from "@/shared/lib/pagination";
+import { scrollToElementIfPassed } from "@/shared/lib/scroll";
+import { BackToTop } from "@/shared/ui/back-to-top";
+import { buttonClassName } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LoadError } from "@/shared/ui/load-error";
+import { LoadMore } from "@/shared/ui/load-more";
+import { Pagination } from "@/shared/ui/pagination";
 import { Select } from "@/shared/ui/select";
 import { rsvpApi, type RsvpScope } from "../api/rsvp.api";
 import { useRsvpSummary, useRsvps, useRsvpsInfinite } from "../queries/useRsvps";
@@ -30,30 +36,33 @@ interface RsvpManagerProps {
   canDelete: boolean;
 }
 
-const PAGE_SIZE = RSVP_PAGE_SIZE_DEFAULT;
+/** Cards loaded per step on phones; the table's rows per page are picked by the admin (usePageSize). */
+const PHONE_PAGE_SIZE = RSVP_PAGE_SIZE_DEFAULT;
 
 /**
  * The RSVPs of one invitation: the admin's RSVP tab now, the portal's Kehadiran tab later
  * (fitur 11). Recap cards, CSV download, search and filters, then a table from 1024 px or
- * cards with "Muat lebih banyak" below it (docs/features/09-rsvp.md §8).
+ * cards that load as they scroll below it (docs/features/09-rsvp.md §8).
  */
 export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
   const [search, setSearch] = useState("");
   const [attendance, setAttendance] = useState<RsvpAttendanceFilter>("all");
   const [registered, setRegistered] = useState<RsvpRegisteredFilter>("all");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize("rsvps", RSVP_PAGE_SIZE_DEFAULT);
+  const listStart = useRef<HTMLDivElement>(null);
   const [deleting, setDeleting] = useState<RsvpItem | null>(null);
   const q = useDebouncedValue(search.trim(), 300);
   // Same breakpoint as the guest list: the admin sidebar makes a narrower table unreadable.
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const summary = useRsvpSummary(scope);
-  const paged = useRsvps(scope, { q, attendance, registered, page, pageSize: PAGE_SIZE }, isDesktop);
-  const infinite = useRsvpsInfinite(scope, { q, attendance, registered, pageSize: PAGE_SIZE }, !isDesktop);
+  const paged = useRsvps(scope, { q, attendance, registered, page, pageSize }, isDesktop);
+  const infinite = useRsvpsInfinite(scope, { q, attendance, registered, pageSize: PHONE_PAGE_SIZE }, !isDesktop);
   const query = isDesktop ? paged : infinite;
   const items = (isDesktop ? paged.data?.items : infinite.data?.pages.flatMap((p) => p.items)) ?? [];
   const total = (isDesktop ? paged.data?.total : infinite.data?.pages[0]?.total) ?? 0;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = pageCountOf(total, pageSize);
   const filtered = q.length >= 2 || attendance !== "all" || registered !== "all";
 
   // Deleting the last RSVP of the last page: go back to the page that still exists.
@@ -94,7 +103,10 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
       {canDelete ? null : <p className="text-sm text-muted-foreground">{RSVP_PORTAL_DELETE_HINT}</p>}
 
       {/* Phones: search across, the two filters side by side below it. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
+      <div
+        ref={listStart}
+        className="grid scroll-mt-[calc(var(--portal-top,0px)+1rem)] grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]"
+      >
         <div className="col-span-2 space-y-1.5 sm:col-span-1">
           <Label htmlFor="rsvp-search">Cari</Label>
           <Input
@@ -154,6 +166,13 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
         </Card>
       ) : null}
 
+      {!isDesktop && infinite.isSuccess && items.length > 0 ? (
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {formatThousands(total)} {filtered ? "respons cocok" : "respons"}
+          {items.length < total ? ` · ${formatThousands(items.length)} ditampilkan` : null}
+        </p>
+      ) : null}
+
       {query.isSuccess && items.length > 0 ? (
         isDesktop ? (
           <Card>
@@ -166,32 +185,36 @@ export function RsvpManager({ scope, canDelete }: RsvpManagerProps) {
         )
       ) : null}
 
-      {isDesktop && paged.isSuccess && total > PAGE_SIZE ? (
-        <nav aria-label="Halaman" className="flex items-center justify-between gap-4 text-sm">
-          <p className="text-muted-foreground">
-            Halaman {page} dari {pageCount} · {formatThousands(total)} respons
-          </p>
-          <div className="flex gap-2">
-            <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              Sebelumnya
-            </Button>
-            <Button variant="outline" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
-              Berikutnya
-            </Button>
-          </div>
-        </nav>
+      {isDesktop && paged.isSuccess ? (
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          noun="respons"
+          onPageChange={(next) => {
+            setPage(next);
+            scrollToElementIfPassed(listStart.current);
+          }}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+        />
       ) : null}
 
-      {!isDesktop && infinite.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled={infinite.isFetchingNextPage}
-          onClick={() => void infinite.fetchNextPage()}
-        >
-          {infinite.isFetchingNextPage ? "Memuat…" : `Muat lebih banyak (${formatThousands(total - items.length)} lagi)`}
-        </Button>
+      {!isDesktop && infinite.isSuccess && items.length > 0 ? (
+        <LoadMore
+          loaded={items.length}
+          total={total}
+          noun="respons"
+          hasNextPage={infinite.hasNextPage}
+          loadingMore={infinite.isFetchingNextPage}
+          paused={infinite.isPlaceholderData || (infinite.isFetching && !infinite.isFetchingNextPage)}
+          failed={infinite.isFetchNextPageError}
+          onLoadMore={() => void infinite.fetchNextPage({ cancelRefetch: false })}
+        />
       ) : null}
+      {isDesktop ? null : <BackToTop target={listStart} label="Kembali ke pencarian respons" />}
 
       {canDelete && deleting ? <DeleteRsvpDialog scope={scope} rsvp={deleting} onClose={() => setDeleting(null)} /> : null}
     </div>
