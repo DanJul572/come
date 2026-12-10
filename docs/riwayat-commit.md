@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Default pagination menjadi 10 baris
+## `124ff18` — Default pagination menjadi 10 baris
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) aturan 22, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 16 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md) (status)
 
