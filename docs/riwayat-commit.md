@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `PENDING` — WhatsApp tahap 10a: pesan WA, penanda kirim, renderMessage & buildWaLink (fitur 10)
+## `fe7253a` — WhatsApp tahap 10a: pesan WA, penanda kirim, renderMessage & buildWaLink (fitur 10)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)
 
