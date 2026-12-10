@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Dashboard admin: halaman Ringkasan dan endpoint ringkasan (fitur 13)
+## `574ac20` — Dashboard admin: halaman Ringkasan dan endpoint ringkasan (fitur 13)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) · **Keputusan:** [`00-kuesioner-fitur-13.md`](00-kuesioner-fitur-13.md)
 
