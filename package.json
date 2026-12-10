@@ -9,6 +9,7 @@
     "dev:db": "docker compose -f docker-compose.dev.yml up -d",
     "dev:api": "pnpm --filter @come/api dev",
     "dev:web": "pnpm --filter @come/web dev",
+    "dev:app": "pnpm --parallel --filter @come/api --filter @come/web dev",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   }

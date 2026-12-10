@@ -15,9 +15,20 @@ cp apps/api/.env.example apps/api/.env         # isi SESSION_SECRET dan APP_KEY
 cp apps/web/.env.example apps/web/.env
 pnpm --filter @come/api db:deploy
 pnpm --filter @come/api admin:create
-pnpm dev:api                                   # http://localhost:4000
-pnpm dev:web                                   # http://localhost:3000/admin
+pnpm dev:app                                   # api (http://localhost:4000) + web (http://localhost:3000/admin)
 ```
+
+`pnpm dev:app` menjalankan api dan web sekaligus; untuk menjalankannya terpisah pakai `pnpm dev:api` dan `pnpm dev:web`.
+PostgreSQL development cukup di Docker (tidak perlu memasang PostgreSQL di host). Jika sudah ada container PostgreSQL lain, `pnpm dev:db` tidak perlu dipakai: buat user dan database-nya, lalu arahkan `DATABASE_URL` dan `TEST_DATABASE_URL` di `apps/api/.env` ke container itu.
+
+```bash
+docker exec -i postgres psql -U postgres <<'SQL'
+CREATE ROLE come LOGIN PASSWORD 'come' CREATEDB;
+CREATE DATABASE come OWNER come;
+CREATE DATABASE come_test OWNER come;
+SQL
+```
+Setelah `git pull`, jalankan lagi `pnpm install` dan `pnpm --filter @come/api db:deploy` bila ada migrasi baru.
 
 ## Menjalankan dengan Docker (web + api + postgres)
 

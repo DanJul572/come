@@ -6,6 +6,21 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Setup development: `pnpm dev:app` dan database test dari `.env`
+
+**Tanggal:** 10 Desember 2026
+
+**Garis besar**
+- **Script `dev:app`** di `package.json` menjalankan api dan web sekaligus (`pnpm --parallel`). `dev:api` dan `dev:web` tetap ada.
+- **Database test dari `.env`:** `apps/api/vitest.config.ts` kini juga membaca `TEST_DATABASE_URL` dari `apps/api/.env` (hanya variabel itu). Urutan: env proses → `.env` → default `localhost:5433/come_test`. Contohnya ditambahkan di `apps/api/.env.example`.
+- **README:** Mulai Cepat memakai `pnpm dev:app`. Ada juga catatan: PostgreSQL cukup di Docker; cara memakai container PostgreSQL yang sudah ada (SQL untuk membuat user `come` serta database `come` dan `come_test`); setelah `git pull` jalankan `pnpm install` dan `db:deploy`.
+
+**Masih terbuka**
+- `docker-compose.dev.yml` (port 5433) tetap menjadi setup bawaan. Memakai container lain diatur lewat `apps/api/.env` di mesin masing-masing.
+- `pnpm dev:app` gagal seluruhnya bila port 3000 atau 4000 sudah dipakai.
+
+---
+
 ## `574ac20` — Dashboard admin: halaman Ringkasan dan endpoint ringkasan (fitur 13)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) · **Keputusan:** [`00-kuesioner-fitur-13.md`](00-kuesioner-fitur-13.md)
