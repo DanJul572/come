@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Setup development: `pnpm dev:app` dan database test dari `.env`
+## `7aa79f0` — Setup development: `pnpm dev:app` dan database test dari `.env`
 
 **Tanggal:** 10 Desember 2026
 
