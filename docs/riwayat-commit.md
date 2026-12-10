@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `PENDING` — WhatsApp tahap 10a: pesan WA, penanda kirim, renderMessage & buildWaLink (fitur 10)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/10-whatsapp.md`](features/10-whatsapp.md) · **Keputusan:** [`00-kuesioner-fitur-10.md`](00-kuesioner-fitur-10.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 10, spesifikasi 10 v2 (aturan 1–21), catatan di 04 (tab Pesan WA di antara Tamu dan RSVP), 08 v4 (tombol Kirim & menu ⋯), 11 (route portal WhatsApp yang tinggal dipasang), 02 (`\r\n` dinormalisasi), model data (pesan sama dengan default disimpan null), arsitektur (`whatsapp/variables.ts`).
+- **Shared:** `whatsapp/message.ts`: `renderMessage()` (satu kali jalan, variabel kosong dibiarkan), `buildWaLink()` (encode UTF-8, setengah emoji diganti �), `tidyFreeGuestName()` dan `buildNamedInvitationLink()` untuk `?to=`, contoh tamu pratinjau. `waMessageField` menormalisasi `\r\n` → `\n` (juga untuk pesan default kategori). `updateWaMessageSchema`, `WaMessageDetail`, pesan-pesan UI.
+- **API** (`apps/api/src/features/whatsapp/`): `/api/admin/invitations/:id/wa-message` GET/PUT/DELETE (`{ message, isDefault, defaultMessage, context }`, pesan sama dengan default disimpan null) dan `…/guests/:guestId/sent` POST/DELETE (mengembalikan item tamu). Penanda kirim ditulis lewat `guestService.setSent()`. Service menerima aktor `admin`/`customer` untuk fitur 11; undangan demo 404. Tanpa migrasi: kolomnya sudah ada.
+- **Test:** unit (`renderMessage`, `buildWaLink`, `?to=`, normalisasi baris baru), integrasi API (default vs pesan sendiri, konteks DRAF kosong, simpan + normalisasi, 422, sama dengan default → null, kembali ke default mengikuti perubahan default kategori, kirim/kirim ulang/batal, penghitung daftar tamu, tamu undangan lain 404, admin di status apa pun, demo 404, login, aktor customer AKTIF/BERAKHIR/DRAF).
+
+**Masih terbuka**
+- Tab Pesan WA, tombol Kirim, menu ⋯, sorotan tamu berikutnya, Link Umum (tahap 10b).
+- Route portal `/api/portal/:token/wa-message` dan `…/sent` menunggu `requirePortal` di fitur 11.
+- `media.test.ts` gagal di mesin ini (`EBUSY` saat menghapus file di folder temp Windows), juga di `main` tanpa perubahan ini; test lain lulus.
+
+---
+
 ## `6efc41f` — Versi Node dikunci ke 24
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)

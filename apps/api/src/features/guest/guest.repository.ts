@@ -101,6 +101,12 @@ export const guestRepository = {
     return tx.guest.update({ where: { id }, data, include: withRsvp });
   },
 
+  /** docs/features/10-whatsapp.md rules 13–15. null when the guest is not in this invitation. */
+  async setSentAt(invitationId: string, id: string, sentAt: Date | null) {
+    const { count } = await prisma.guest.updateMany({ where: { id, invitationId }, data: { sentAt } });
+    return count === 1 ? this.findById(invitationId, id) : null;
+  },
+
   /** docs/features/09-rsvp.md rule 10: the RSVP keeps the guest's current name. */
   renameRsvp(tx: Tx, guestId: string, name: string) {
     return tx.rsvp.updateMany({ where: { guestId }, data: { name } });

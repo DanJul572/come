@@ -75,6 +75,7 @@ packages/shared/src/
 ├── guest/
 │   └── phone.ts                  # normalizePhone()
 ├── whatsapp/
+│   ├── variables.ts              # WA_MESSAGE_VARIABLES, waMessageField
 │   └── message.ts                # renderMessage(), buildWaLink()
 ├── schemas/                      # skema Zod untuk request API (dipakai form & validasi)
 ├── types/

@@ -242,6 +242,17 @@ export const guestService = {
     });
   },
 
+  /**
+   * "Sudah dikirim" on (now, also when sending again) or off: docs/features/10-whatsapp.md
+   * rules 13–17. Any status for the admin (manual marking); AKTIF only for the customer.
+   */
+  async setSent(invitationId: string, guestId: string, sent: boolean, actor: GuestActor): Promise<GuestItem> {
+    const invitation = await requireInvitation(invitationId, actor, true);
+    const row = await guestRepository.setSentAt(invitationId, guestId, sent ? new Date() : null);
+    if (!row) throw AppError.notFound(GUEST_NOT_FOUND_MESSAGE);
+    return toItem(row, invitation);
+  },
+
   /** For the import template endpoint: only checks that the invitation may be changed. */
   async assertCanImport(invitationId: string, actor: GuestActor): Promise<void> {
     await requireInvitation(invitationId, actor, true);

@@ -206,7 +206,7 @@ Tabel `category_settings`. Definisi kategori ada di kode. Lihat [02-model-data.m
 |---|---|---|
 | GET | `/api/admin/categories` | daftar kategori: `{ code, label, sectionCount, templateCount, demoInvitationId }` |
 | GET | `/api/admin/categories/:code` | detail + daftar section + `defaultWaMessage` |
-| PUT | `/api/admin/categories/:code/wa-message` | `{ defaultWaMessage }`: tidak boleh kosong, maksimal 1000 karakter, wajib berisi `{link_undangan}` (sama dengan aturan pesan di [10-whatsapp.md](10-whatsapp.md)) |
+| PUT | `/api/admin/categories/:code/wa-message` | `{ defaultWaMessage }`: tidak boleh kosong, maksimal 1000 karakter, wajib berisi `{link_undangan}`, baris baru `\r\n` dinormalisasi menjadi `\n` (sama dengan aturan pesan di [10-whatsapp.md](10-whatsapp.md) aturan 4) |
 
 ## 9. Halaman / UI
 - **`/admin/kategori`**: tabel kategori (nama, jumlah section, jumlah template), dengan tombol "Edit Demo" dan "Pesan WA Default".

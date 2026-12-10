@@ -77,7 +77,7 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | rsvp_max_pax | smallint, default 2 | maksimal jumlah orang per RSVP (1–20) |
 | music_id | uuid FK → music, null | `RESTRICT`: musik yang dirujuk tidak bisa dihapus ([06](features/06-musik.md) aturan 3) |
 | music_enabled | boolean, default false | |
-| wa_message | text null | pesan WA versi customer; null berarti memakai default kategori |
+| wa_message | text null | pesan WA versi customer; null berarti memakai default kategori. Menyimpan pesan yang sama persis dengan default juga menyimpan null ([10](features/10-whatsapp.md) aturan 6) |
 | customer_name | varchar(100) null | pemesan |
 | customer_phone | varchar(20) null | pemesan, sudah dinormalisasi |
 | preview_token | varchar(32) unik, null | dibuat saat undangan dibuat; demo: null |

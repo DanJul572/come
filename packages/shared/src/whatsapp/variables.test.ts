@@ -13,6 +13,12 @@ describe("waMessageField", () => {
     );
   });
 
+  it("turns Windows line breaks into \\n before counting", () => {
+    expect(waMessageField.parse("Halo\r\n{link_undangan}\rx")).toBe("Halo\n{link_undangan}\nx");
+    // 15 + 490 × 3 = 1485 characters as sent, 15 + 490 × 2 = 995 once normalized.
+    expect(errorOf("{link_undangan}" + "\r\nx".repeat(490))).toBeNull();
+  });
+
   it("rejects an empty message with ONE error", () => {
     const result = waMessageField.safeParse("   ");
     expect(result.error?.issues.map((issue) => issue.message)).toEqual(["Pesan wajib diisi"]);

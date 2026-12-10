@@ -126,7 +126,7 @@ Lalu, pada setiap aktivasi:
 
 ### Undangan demo
 23. Setiap kategori punya tepat satu undangan demo (`is_demo = true`). Demo dibuat otomatis saat API start dari `demoContent` di kode, hanya jika kategori itu belum punya demo. Perubahan `demoContent` di kode **tidak** menimpa demo yang sudah diedit admin.
-24. Undangan demo diedit dari halaman Kategori (tombol "Edit Demo") dengan form konten yang sama, tetapi tanpa tab Pengaturan, Tamu, RSVP, Pembayaran, dan Akses Customer. Demo tidak punya slug, `ends_at`, maupun link preview, tidak muncul di daftar undangan, dan tidak bisa dihapus. Di database, demo disimpan dengan `status = DRAFT` (hanya mengisi kolom, tidak bermakna).
+24. Undangan demo diedit dari halaman Kategori (tombol "Edit Demo") dengan form konten yang sama, tetapi tanpa tab Pengaturan, Tamu, Pesan WA, RSVP, Pembayaran, dan Akses Customer. Demo tidak punya slug, `ends_at`, maupun link preview, tidak muncul di daftar undangan, dan tidak bisa dihapus. Di database, demo disimpan dengan `status = DRAFT` (hanya mengisi kolom, tidak bermakna).
 25. Demo tidak memakai validasi penuh, tetapi admin diingatkan jika ada section aktif yang belum lengkap.
 
 ### Perubahan bersamaan
@@ -173,8 +173,9 @@ Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah
 | Konten | Accordion per section: toggle + form. Section yang punya error ditandai merah. Tombol simpan menempel di bawah layar. Peringatan jika keluar halaman saat ada perubahan yang belum disimpan (link di aplikasi, tutup/reload tab; tombol back/forward browser tidak bisa dicegah). Pindah tab tidak menghilangkan perubahan. Jika aktivasi gagal, "Buka Konten" menandai semua isian yang masih kurang. "Aktifkan" saat konten belum disimpan meminta konten disimpan dulu. |
 | Pengaturan | Template, slug, tanggal berakhir, RSVP (batas waktu, maks. orang), musik (dropdown + toggle "Musik aktif", [06](06-musik.md)), data pemesan |
 | Akses Customer | Link preview, link kelola, PIN (disembunyikan, tombol tampilkan), tombol "Salin pesan untuk customer". Tombol "Buat PIN Baru" ditambahkan di fitur [11](11-portal-customer.md). |
-| Tamu | Ditambahkan fitur [08](08-tamu.md), di antara Pengaturan dan Akses Customer: `GuestManager` (daftar, cari, filter status kirim, tambah, ubah, hapus, hapus massal, import CSV, salin link personal). Tidak ada tab Tamu di editor demo. |
-| RSVP | Ditambahkan fitur [09](09-rsvp.md), di antara Tamu dan Akses Customer: `RsvpManager` (rekap, daftar respons, cari, filter, hapus, Unduh CSV). Tidak ada tab RSVP di editor demo. |
+| Tamu | Ditambahkan fitur [08](08-tamu.md), di antara Pengaturan dan Pesan WA: `GuestManager` (daftar, cari, filter status kirim, tambah, ubah, hapus, hapus massal, import CSV, salin link personal), ditambah tombol Kirim WA dan tandai kirim dari fitur [10](10-whatsapp.md). Tidak ada tab Tamu di editor demo. |
+| Pesan WA | Ditambahkan fitur [10](10-whatsapp.md), di antara Tamu dan RSVP: editor pesan WA undangan (variabel, pratinjau, Kembalikan ke Default) dan Link Umum. Ikut tanda ● perubahan belum disimpan. Tidak ada tab Pesan WA di editor demo. |
+| RSVP | Ditambahkan fitur [09](09-rsvp.md), di antara Pesan WA dan Akses Customer: `RsvpManager` (rekap, daftar respons, cari, filter, hapus, Unduh CSV). Tidak ada tab RSVP di editor demo. |
 | Pembayaran | Ditambahkan bersama fitur [12](12-pembayaran.md). |
 
 **`/admin/kategori/[code]/demo`** (dari tombol "Edit Demo"): editor konten yang sama dengan tab Konten, dengan judul "Undangan Demo — <kategori>".

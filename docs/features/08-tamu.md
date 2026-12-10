@@ -1,6 +1,6 @@
 # Fitur 08 — Manajemen Tamu
 
-> Status: Draf v3 · 9 Desember 2026 (kolom & filter RSVP dari fitur 09)
+> Status: Draf v4 · 10 Desember 2026 (tombol Kirim & menu ⋯ dari fitur 10)
 > Keputusan tambahan: [00-kuesioner-fitur-08.md](../00-kuesioner-fitur-08.md)
 > Nama folder fitur: `guest` (API dan web).
 
@@ -17,7 +17,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
 |---|---|---|
 | API portal `/api/portal/:token/guests` dan tab Tamu di `/kelola/[token]` | [11 Portal](11-portal-customer.md) | `guest.service.ts` menerima aktor `admin`/`customer` dan memeriksa aturan 15–16 di service (sudah diuji). `GuestManager` menerima `scope` (`admin`/`portal`) dan `readOnly`. Fitur 11 cukup menambah `guest.portal.routes.ts` dan memasang komponen. |
 | Kolom status RSVP, filter `rsvp`, aturan 26 | [09 RSVP](09-rsvp.md) | **Sudah dibangun fitur 09**: field `rsvp` di setiap item, filter `rsvp`, kolom RSVP, foreign key `rsvps.guest_id → guests ON DELETE SET NULL`, dan nama RSVP ikut berubah saat nama tamu diubah. |
-| Tombol "Kirim WA", endpoint `/guests/:id/sent` | [10 WhatsApp](10-whatsapp.md) | Kolom `sent_at`, filter `sent`, penghitung "sudah dikirim", dan reset `sent_at` saat nomor berubah sudah ada. |
+| Tombol "Kirim WA", endpoint `/guests/:id/sent` | [10 WhatsApp](10-whatsapp.md) | **Sudah dibangun fitur 10**: tombol Kirim (tautan `wa.me`), tandai sudah/belum dikirim di menu ⋯, baris diperbarui di tempat tanpa memuat ulang daftar, sorotan tamu berikutnya. Endpoint `sent` ada di folder `whatsapp` dan memakai `guestService.setSent()`. |
 
 ## 3. User Story
 - Sebagai **customer**, saya ingin mengunggah daftar 300 tamu dari CSV agar tidak perlu mengetik satu per satu.
@@ -120,9 +120,9 @@ Endpoint yang sama tersedia untuk dua jenis akses:
 `POST/DELETE /:guestId/sent` ditambahkan [fitur 10](10-whatsapp.md).
 
 ## 8. Halaman / UI
-Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab: Konten · Pengaturan · Tamu · RSVP · Akses Customer) dan nanti di **portal customer**:
+Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab: Konten · Pengaturan · Tamu · Pesan WA · RSVP · Akses Customer) dan nanti di **portal customer**:
 - Toolbar: pencarian, filter status kirim, filter RSVP (Semua/Sudah merespons/Belum merespons), tombol "Tambah Tamu", tombol "Import CSV".
-- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim dan RSVP dalam satu kolom (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "Belum RSVP"), aksi (Salin Link, Edit, Hapus). Tombol Kirim WA ditambahkan fitur 10.
+- Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim dan RSVP dalam satu kolom (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "Belum RSVP"), aksi: tombol **Kirim** dan **Salin Link**, lalu menu ⋯ berisi Ubah, Tandai sudah/belum dikirim, dan Hapus ([10](10-whatsapp.md) §8). Saat `readOnly`, menu ⋯ tidak ditampilkan.
 - Penghitung: "Total 300 tamu · 120 sudah dikirim".
 - Di layar di bawah 1024 px (ponsel, tablet, atau jendela sempit, karena sidebar admin memakan tempat), tabel berganti menjadi daftar kartu dengan tombol "Muat lebih banyak"; mulai 1024 px memakai tabel dengan nomor halaman.
 - Dialog import: unduh contoh, tips format kolom nomor di Excel, laporan hasil, tombol "Unduh baris gagal".

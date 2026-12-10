@@ -9,6 +9,7 @@ import { createMusicRouter } from "./features/music";
 import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPublicRouter } from "./features/rsvp";
 import { createTemplateRouter } from "./features/template";
+import { createWhatsappAdminRouter } from "./features/whatsapp";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
 import { csrfGuard } from "./shared/middlewares/csrfGuard";
@@ -67,6 +68,8 @@ function createAdminRouter(): Router {
   const router = Router();
   router.use("/categories", createCategoryDemoRouter(), createCategoryRouter());
   router.use("/templates", createTemplateRouter());
+  // Before the guest router: /invitations/:id/{wa-message, guests/:guestId/sent} (fitur 10).
+  router.use("/invitations/:id", createWhatsappAdminRouter());
   router.use("/invitations/:id/guests", createGuestAdminRouter());
   router.use("/invitations/:id/rsvps", createRsvpAdminRouter());
   router.use("/invitations", createInvitationRouter());

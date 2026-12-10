@@ -81,6 +81,7 @@ Fitur tamu, RSVP, dan WhatsApp untuk portal ada di `/api/portal/:token/...` dan 
 
 Yang sudah disiapkan fitur lain dan tinggal dipasang di fitur ini:
 - **Tamu** ([08](08-tamu.md)): `guestService` dengan aktor `customer`; tambah `guest.portal.routes.ts`, pasang `GuestManager` dengan `scope` portal dan `readOnly` saat BERAKHIR.
+- **WhatsApp** ([10](10-whatsapp.md)): `whatsappService` dengan aktor `customer` (ubah pesan dan tandai kirim hanya saat AKTIF, lihat saat BERAKHIR); tambah `whatsapp.portal.routes.ts` (`/wa-message` GET/PUT/DELETE, `/guests/:guestId/sent` POST/DELETE), pasang `WaMessageEditor` + `PublicLinkTools` di tab Pesan WA dengan `scope` portal dan `readOnly` saat BERAKHIR. Tombol Kirim sudah menjadi bagian `GuestManager`.
 - **RSVP** ([09](09-rsvp.md)): `rsvpService` dengan aktor `customer` (lihat saat AKTIF/BERAKHIR, tidak bisa hapus); tambah `rsvp.portal.routes.ts` (`/rsvps`, `/rsvps/summary`, `/rsvps/export.csv`, tanpa DELETE), pasang `RsvpManager` dengan `scope` portal dan `canDelete={false}`.
 
 ## 8. Halaman / UI
