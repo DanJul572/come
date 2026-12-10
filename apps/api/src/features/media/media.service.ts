@@ -4,6 +4,7 @@ import {
   collectImages,
   rewriteImageUrls,
   type ApiErrorDetail,
+  type Image,
   type MediaUpload,
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
@@ -102,6 +103,20 @@ export const mediaService = {
   async ogUrlOf(invitationId: string, mediaId: string): Promise<string | null> {
     const row = await mediaRepository.findOgPath(invitationId, mediaId);
     return row?.ogPath ? uploadUrl(row.ogPath) : null;
+  },
+
+  /**
+   * One image of THIS invitation as `{ mediaId, url }`, or null if it does not exist or
+   * belongs to another invitation (fitur 12 rule 6: the proof of a payment).
+   */
+  async findOwnImage(invitationId: string, mediaId: string): Promise<Image | null> {
+    const [row] = await mediaRepository.findByIds([mediaId]);
+    return row && row.invitationId === invitationId ? { mediaId: row.id, url: uploadUrl(row.path) } : null;
+  },
+
+  /** Public URL of a stored file path, e.g. 2026/12/<id>.webp → /uploads/2026/12/<id>.webp. */
+  urlOf(path: string): string {
+    return uploadUrl(path);
   },
 
   /** Read BEFORE an invitation is deleted: its rows are gone afterwards (cascade). */

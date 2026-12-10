@@ -52,14 +52,14 @@ Admin klik Simpan konten
 ### Penyajian file
 9. File disajikan di `/uploads/...` dengan cache panjang (`Cache-Control: public, max-age=31536000, immutable`). Nama file unik, jadi tidak perlu invalidasi cache.
 10. Sampai Nginx dibuat, **Express** menyajikan folder upload (dimatikan lewat env `SERVE_UPLOADS=false` begitu Nginx mengambil alih), dan Next.js meneruskan `/uploads/*` ke API seperti `/api/*`. URL gambar tidak berubah.
-11. Semua file di `/uploads` bisa dibuka siapa pun yang tahu URL-nya. Nama file berupa UUID acak yang tidak bisa ditebak. Bukti bayar tidak pernah tampil di halaman publik (keputusan tahap 1, bisa ditinjau lagi di fitur 12).
+11. Semua file di `/uploads` bisa dibuka siapa pun yang tahu URL-nya. Nama file berupa UUID acak yang tidak bisa ditebak. Bukti bayar tidak pernah tampil di halaman publik, dan tetap disimpan di `/uploads` seperti media lain ([fitur 12](12-pembayaran.md) aturan 6, [kuesioner 12](../00-kuesioner-fitur-12.md) B3).
 
 ### Konten & rujukan
 12. Saat konten disimpan (termasuk undangan demo), setiap `mediaId` di konten harus **ada** dan **milik undangan itu**. Jika tidak, simpan ditolak (`VALIDATION_ERROR` di field gambar terkait) dengan pesan "Gambar tidak ditemukan, silakan upload ulang". `url` di konten selalu ditulis ulang dari database.
 13. Mengganti atau menghapus gambar di form hanya mengubah konten dan membuat media baru. Media lama menjadi **yatim** (tidak dirujuk oleh konten mana pun).
 
 ### Pembersihan & penghapusan
-14. Media yang masih dipakai dicari di semua "sumber rujukan": konten undangan (semua objek `{ mediaId, url }` di dalam konten, ditelusuri secara generik sehingga kategori baru tidak perlu kode tambahan) dan, setelah fitur 12, bukti bayar.
+14. Media yang masih dipakai dicari di semua "sumber rujukan": konten undangan (semua objek `{ mediaId, url }` di dalam konten, ditelusuri secara generik sehingga kategori baru tidak perlu kode tambahan) dan bukti bayar (`payments.proof_media_id`, [fitur 12](12-pembayaran.md) aturan 7). FK bukti bayar memakai `ON DELETE NO ACTION`, jadi jika pembersihan bentrok dengan penyimpanan pembayaran, database menolak penghapusan dan pembersihan mencoba lagi besok.
 15. **Pembersihan yatim** berjalan di dalam proses API: sekali 5 menit setelah start, lalu setiap 24 jam. Yang dihapus:
     - media yang tidak dirujuk dan berumur lebih dari 24 jam (baris dan file);
     - file di folder upload yang tidak punya baris di tabel `media` dan berumur lebih dari 24 jam.

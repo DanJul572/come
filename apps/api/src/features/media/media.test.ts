@@ -26,6 +26,10 @@ import { cleanupOrphanMedia } from "./media.cleanup";
 
 type Agent = ReturnType<typeof request.agent>;
 
+// libvips keeps files it read open in its cache; on Windows an open file cannot be
+// deleted, so emptying the upload folder between tests failed with EBUSY.
+sharp.cache(false);
+
 const HOUR_MS = 60 * 60 * 1000;
 
 async function loggedInAgent(): Promise<Agent> {

@@ -1,8 +1,14 @@
 import { Prisma, type InvitationStatus } from "../../generated/prisma/client";
 import { prisma } from "../../shared/lib/database";
 
-/** Every read returns the invitation with what the admin pages need from its template. */
-const withTemplate = { template: { select: { name: true, isAvailable: true } } } as const;
+/**
+ * Every read returns the invitation with what the admin pages need from its template, and
+ * how many payments it has (fitur 12 rule 10).
+ */
+const withTemplate = {
+  template: { select: { name: true, isAvailable: true } },
+  _count: { select: { payments: true } },
+} as const;
 
 export type InvitationRow = Prisma.InvitationGetPayload<{ include: typeof withTemplate }>;
 

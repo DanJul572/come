@@ -12,6 +12,7 @@ import { createGuestAdminRouter, createGuestPortalRouter } from "./features/gues
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaRouter } from "./features/media";
 import { createMusicRouter } from "./features/music";
+import { createPaymentRouter } from "./features/payment";
 import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
 import { createTemplateRouter } from "./features/template";
@@ -82,6 +83,7 @@ function createAdminRouter(): Router {
   router.use("/invitations/:id", createWhatsappAdminRouter());
   router.use("/invitations/:id/guests", createGuestAdminRouter());
   router.use("/invitations/:id/rsvps", createRsvpAdminRouter());
+  router.use("/invitations/:id/payments", createPaymentRouter());
   router.use("/invitations/:id/portal", createPortalAdminRouter());
   router.use("/invitations", createInvitationRouter());
   router.use("/media", createMediaRouter());

@@ -67,6 +67,8 @@ export interface InvitationDetail {
   previewUrl: string | null;
   /** https://domain.com/<slug>; null for the demo invitation. */
   publicUrl: string | null;
+  /** Payments recorded for it (fitur 12 rule 10: the "no payment yet" notice). */
+  paymentCount: number;
   createdAt: string;
   /** Send this back when saving content or settings (rule 26). */
   updatedAt: string;

@@ -21,14 +21,17 @@ export interface CleanupResult {
 }
 
 /**
- * Media ids still in use among `candidates` (rule 14). Content is the only source for
- * now; fitur 12 adds payment proofs here. Content can only reference media of its OWN
- * invitation (rule 12), so only the candidates' invitations need to be read.
+ * Media ids still in use among `candidates` (rule 14): images in content and payment
+ * proofs (fitur 12 rule 7). Both can only reference media of their OWN invitation (rule 12,
+ * fitur 12 rule 6), so only the candidates' invitations need to be read.
  */
 async function findReferencedIds(candidates: MediaFiles[]): Promise<Set<string>> {
   const invitationIds = [...new Set(candidates.map((media) => media.invitationId))];
-  const invitations = await mediaRepository.findInvitationContents(invitationIds);
-  return new Set(invitations.flatMap((invitation) => collectMediaIds(invitation.content)));
+  const [invitations, proofIds] = await Promise.all([
+    mediaRepository.findInvitationContents(invitationIds),
+    mediaRepository.findProofIds(invitationIds),
+  ]);
+  return new Set([...invitations.flatMap((invitation) => collectMediaIds(invitation.content)), ...proofIds]);
 }
 
 export async function cleanupOrphanMedia(now = new Date()): Promise<CleanupResult> {

@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `HASH-12A` — Pembayaran tahap 12a: tabel payments, API catatan pembayaran, bukti bayar sebagai rujukan media (fitur 12)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 12 (semua rekomendasi disetujui), spesifikasi 12 v2 (aturan 1–15: batas tanggal WIB & 2020, nominal default = sisa setelah DP, peringatan untuk undangan yang pernah aktif, demo 404, tanpa penguncian), model data 2.10 (`updated_by`, CHECK nominal, FK bukti `NO ACTION`, indeks), fitur 05 aturan 11 & 14 (bukti tetap di `/uploads`, bukti sebagai sumber rujukan), fitur 04 (tab Pembayaran), fitur 13 (pendapatan dari `revenueOfMonth`).
+- **Migrasi** `payments` + enum `payment_method`, CHECK `0 < amount <= 100.000.000`, FK `proof_media_id` → `media` dengan `ON DELETE NO ACTION`.
+- **Shared:** `payment/constants.ts` (metode & label, batas, pesan), `payment/amount.ts` (`formatRupiah`, `parseRupiahInput`, `defaultPaymentAmount`), `paymentInputSchema` (tanggal dibandingkan dengan hari ini WIB), tipe `PaymentItem`/`PaymentList`/`MonthlyRevenue`, `InvitationDetail.paymentCount`.
+- **API** (`apps/api/src/features/payment/`): `GET/POST /api/admin/invitations/:id/payments`, `PUT/DELETE …/:paymentId`; bukti harus media undangan itu (`mediaService.findOwnImage`), pelanggaran FK karena bentrok dengan pembersihan dijawab 422 di `proofMediaId`; `paymentService.revenueOfMonth(year, month)` untuk dashboard fitur 13. Detail undangan membawa `paymentCount` (`_count` di query undangan).
+- **Pembersihan media:** `findReferencedIds` ikut membaca `payments.proof_media_id`.
+- **Test:** `payment.test.ts` (14 test: admin saja, beberapa catatan & urutan & total, nominal 0 & tanggal besok WIB, semua status & demo 404, `paymentCount` tanpa mengubah `updated_at`, bukti sendiri/asing/tidak ada, pembersihan menyimpan bukti dipakai dan menghapus bukti lama, database menolak hapus bukti dipakai tetapi hapus undangan tetap jalan, kosongkan bukti & catatan, ubah/hapus/404, pendapatan per bulan tanpa demo, portal tidak bisa membaca pembayaran); test shared untuk skema (batas hari WIB pukul 00.30) dan helper rupiah.
+- **Perbaikan test:** `media.test.ts` mematikan cache sharp (`sharp.cache(false)`). Cache libvips membiarkan file hasil upload terbuka, sehingga di Windows folder upload test tidak bisa dikosongkan (`EBUSY`). Sekarang seluruh test API lulus di mesin ini (254 test).
+
+**Masih terbuka**
+- Tab Pembayaran, form, peringatan di header dan dialog aktivasi (tahap 12b).
+- Kartu pendapatan bulan ini di dashboard (fitur 13).
+
+---
+
 ## `124ff18` — Default pagination menjadi 10 baris
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) aturan 22, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 16 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md) (status)

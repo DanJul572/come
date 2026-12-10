@@ -27,6 +27,8 @@ model Admin {
   createdInvitations Invitation[]      @relation("InvitationCreatedBy")
   updatedInvitations Invitation[]      @relation("InvitationUpdatedBy")
   uploadedMedia      Media[]
+  createdPayments    Payment[]         @relation("PaymentCreatedBy")
+  updatedPayments    Payment[]         @relation("PaymentUpdatedBy")
 
   @@map("admins")
 }
@@ -144,6 +146,7 @@ model Invitation {
   guests             Guest[]
   rsvps              Rsvp[]
   portalLockouts     PortalLockout[]
+  payments           Payment[]
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -170,6 +173,8 @@ model Media {
   sizeBytes    Int        @map("size_bytes")
   uploadedById String?    @map("uploaded_by") @db.Uuid
   uploadedBy   Admin?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  /// Back-relation (no column): payments that use this image as their proof (fitur 12).
+  proofOf      Payment[]
   /// Orphan cleanup only removes media older than 24 hours (rule 15).
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
 
@@ -277,4 +282,44 @@ model PortalLockout {
   @@id([invitationId, ip])
   @@index([lastFailedAt])
   @@map("portal_lockouts")
+}
+
+/// docs/features/12-pembayaran.md rule 4.
+enum PaymentMethod {
+  TRANSFER
+  TUNAI
+  LAINNYA
+
+  @@map("payment_method")
+}
+
+/// A payment made outside the app, recorded by an admin (docs/02-model-data.md §2.10,
+/// docs/features/12-pembayaran.md). Never activates anything by itself.
+/// CHECK constraint in the migration: 0 < amount <= 100,000,000.
+model Payment {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  invitationId String        @map("invitation_id") @db.Uuid
+  invitation   Invitation    @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  /// Rupiah.
+  amount       Int
+  /// The day the customer paid; 2020-01-01 up to today in WIB (checked by the API, rule 3).
+  paidAt       DateTime      @map("paid_at") @db.Date
+  method       PaymentMethod
+  note         String?       @db.VarChar(500)
+  /// An image of the same invitation (rule 6). NO ACTION: the orphan cleanup counts it as a
+  /// reference, and the database refuses to delete it if the two ever race (rule 7). An
+  /// invitation delete still works: payments and media go in the same statement.
+  proofMediaId String?       @map("proof_media_id") @db.Uuid
+  proofMedia   Media?        @relation(fields: [proofMediaId], references: [id], onDelete: NoAction)
+  createdById  String?       @map("created_by") @db.Uuid
+  createdBy    Admin?        @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  String?       @map("updated_by") @db.Uuid
+  updatedBy    Admin?        @relation("PaymentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([invitationId, paidAt])
+  @@index([paidAt])
+  @@index([proofMediaId])
+  @@map("payments")
 }

@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v3 · 8 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05)
+> Status: Draf v4 · 10 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -167,16 +167,21 @@ Indeks `(invitation_id, responded_at)` untuk daftar (jawaban terbaru di atas). R
 
 ### 2.10 `payments`
 
+Catatan pembayaran di luar aplikasi ([fitur 12](features/12-pembayaran.md)).
+
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid PK | |
-| invitation_id | uuid FK → invitations (hapus berantai) | |
-| amount | integer | rupiah, > 0 |
-| paid_at | date | |
-| method | enum `TRANSFER`, `TUNAI`, `LAINNYA` | |
-| note | text null | |
-| proof_media_id | uuid FK → media, null | media milik undangan yang sama; dihitung sebagai rujukan oleh pembersihan yatim |
-| created_by | uuid FK → admins | |
+| invitation_id | uuid FK → invitations (hapus berantai) | indeks |
+| amount | integer | rupiah; CHECK `amount > 0 AND amount <= 100000000` |
+| paid_at | date | 2020-01-01 s.d. hari ini (WIB), dicek di API; indeks (pendapatan per bulan) |
+| method | enum `payment_method`: `TRANSFER`, `TUNAI`, `LAINNYA` | |
+| note | varchar(500) null | |
+| proof_media_id | uuid FK → media, null, `ON DELETE NO ACTION` | media milik undangan yang sama; dihitung sebagai rujukan oleh pembersihan yatim, sehingga database menolak penghapusan media yang masih dirujuk |
+| created_by | uuid FK → admins, null (`ON DELETE SET NULL`) | |
+| updated_by | uuid FK → admins, null (`ON DELETE SET NULL`) | |
+
+Mengubah pembayaran tidak mengubah `invitations.updated_at`.
 
 ### 2.11 `portal_lockouts`
 

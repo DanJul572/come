@@ -176,7 +176,7 @@ Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah
 | Tamu | Ditambahkan fitur [08](08-tamu.md), di antara Pengaturan dan Pesan WA: `GuestManager` (daftar, cari, filter status kirim, tambah, ubah, hapus, hapus massal, import CSV, salin link personal), ditambah tombol Kirim WA dan tandai kirim dari fitur [10](10-whatsapp.md). Tidak ada tab Tamu di editor demo. |
 | Pesan WA | Ditambahkan fitur [10](10-whatsapp.md), di antara Tamu dan RSVP: editor pesan WA undangan (variabel, pratinjau, Kembalikan ke Default) dan Link Umum. Ikut tanda ● perubahan belum disimpan. Tidak ada tab Pesan WA di editor demo. |
 | RSVP | Ditambahkan fitur [09](09-rsvp.md), di antara Pesan WA dan Akses Customer: `RsvpManager` (rekap, daftar respons, cari, filter, hapus, Unduh CSV). Tidak ada tab RSVP di editor demo. |
-| Pembayaran | Ditambahkan bersama fitur [12](12-pembayaran.md). |
+| Pembayaran | Ditambahkan fitur [12](12-pembayaran.md), di antara RSVP dan Akses Customer: ringkasan harga template & total tercatat, daftar catatan pembayaran, form catat/ubah dengan bukti bayar, hapus. Header detail menampilkan peringatan "Belum ada catatan pembayaran" untuk undangan yang pernah diaktifkan tanpa catatan, begitu juga dialog hasil aktivasi. Tidak ada tab Pembayaran di editor demo. |
 
 **`/admin/kategori/[code]/demo`** (dari tombol "Edit Demo"): editor konten yang sama dengan tab Konten, dengan judul "Undangan Demo — <kategori>".
 

@@ -147,6 +147,7 @@ function toDetail(row: InvitationRow): InvitationDetail {
     customerPhone: row.customerPhone,
     previewUrl: row.previewToken ? appUrl(`/preview/${row.previewToken}`) : null,
     publicUrl: row.slug ? appUrl(`/${row.slug}`) : null,
+    paymentCount: row._count.payments,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

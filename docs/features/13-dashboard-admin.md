@@ -36,7 +36,7 @@ Memberi admin gambaran cepat saat pertama login: kondisi semua undangan, undanga
 2. Jumlah per status memakai status efektif ([02-model-data.md](../02-model-data.md#25-invitations)).
 3. "Akan berakhir": status efektif AKTIF dan `ends_at` antara sekarang dan 7 hari ke depan, diurutkan dari yang paling dekat.
 4. "Draf terbaru": maksimal 5 undangan DRAF, diurutkan dari yang terakhir diubah.
-5. Pendapatan: jumlah `payments.amount` dengan `paid_at` di bulan berjalan (Asia/Jakarta).
+5. Pendapatan: jumlah `payments.amount` dengan `paid_at` di bulan berjalan (Asia/Jakarta), dari `paymentService.revenueOfMonth()` yang sudah dibuat di fitur [12](12-pembayaran.md) (aturan 14).
 6. Angka diambil saat halaman dibuka (tanpa pembaruan real-time).
 
 ## 6. Layout & Navigasi Dashboard

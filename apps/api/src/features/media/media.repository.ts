@@ -43,6 +43,15 @@ export const mediaRepository = {
     return prisma.invitation.findMany({ where: { id: { in: ids } }, select: { id: true, content: true } });
   },
 
+  /** Read-only use of the payments table: the proof images of these invitations (fitur 12 rule 7). */
+  async findProofIds(invitationIds: string[]): Promise<string[]> {
+    const rows = await prisma.payment.findMany({
+      where: { invitationId: { in: invitationIds }, proofMediaId: { not: null } },
+      select: { proofMediaId: true },
+    });
+    return rows.map((row) => row.proofMediaId!);
+  },
+
   /** Every file path the database knows, to find files on disk that have no row. */
   async findAllPaths(): Promise<Set<string>> {
     return new Set(filePathsOf(await prisma.media.findMany({ select: { path: true, ogPath: true } })));
