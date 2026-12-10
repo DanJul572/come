@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `HASH-12A` — Pembayaran tahap 12a: tabel payments, API catatan pembayaran, bukti bayar sebagai rujukan media (fitur 12)
+## `ef5baa9` — Pembayaran tahap 12a: tabel payments, API catatan pembayaran, bukti bayar sebagai rujukan media (fitur 12)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/12-pembayaran.md`](features/12-pembayaran.md) · **Keputusan:** [`00-kuesioner-fitur-12.md`](00-kuesioner-fitur-12.md)
 
