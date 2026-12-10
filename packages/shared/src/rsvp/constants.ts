@@ -1,7 +1,7 @@
 /** Limits and messages of the RSVP feature (docs/features/09-rsvp.md §5). */
 
 /** Rule 16. */
-export const RSVP_PAGE_SIZE_DEFAULT = 50;
+export const RSVP_PAGE_SIZE_DEFAULT = 10;
 export const RSVP_PAGE_SIZE_MAX = 100;
 /** Rule 15: a shorter search is ignored. */
 export const RSVP_SEARCH_MIN_LENGTH = 2;

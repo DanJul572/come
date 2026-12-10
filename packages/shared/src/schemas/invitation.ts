@@ -120,7 +120,7 @@ export const deleteInvitationSchema = z.object({
 });
 export type DeleteInvitationInput = z.infer<typeof deleteInvitationSchema>;
 
-export const INVITATION_PAGE_SIZE_DEFAULT = 20;
+export const INVITATION_PAGE_SIZE_DEFAULT = 10;
 export const INVITATION_PAGE_SIZE_MAX = 100;
 
 /** GET /api/admin/invitations?status=&category=&q=&page=&pageSize= */

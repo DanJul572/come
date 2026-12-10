@@ -90,7 +90,7 @@ Admin dan customer mengelola daftar tamu per undangan (nama + nomor HP), secara 
 ### Daftar & pencarian
 20. Urutan daftar: **terbaru ditambahkan di atas** (`created_at DESC`, lalu `id`). Tidak ada pilihan urutan lain di tahap 1.
 21. `q` (minimal 2 karakter) mencari di **nama** (tidak peka huruf besar/kecil) dan **nomor**. Jika `q` berisi angka, `q` dinormalisasi dulu dengan aturan awalan yang sama (`0812…` → `62812…`) agar bisa dicari dengan format yang biasa diketik.
-22. `pageSize` default 50, maksimal 100. Penghitung "Total X tamu · Y sudah dikirim" selalu menghitung semua tamu undangan, bukan hasil filter.
+22. `pageSize` default 10, maksimal 100. Penghitung "Total X tamu · Y sudah dikirim" selalu menghitung semua tamu undangan, bukan hasil filter.
 
 ### Hak akses & status
 23. Admin bisa mengelola tamu di undangan dengan status apa pun. Semua endpoint tamu untuk **undangan demo** mengembalikan 404, dan editor demo tidak punya tab Tamu.
@@ -125,8 +125,8 @@ Komponen `GuestManager` dipakai di **tab Tamu** pada dashboard admin (urutan tab
 - Tabel: checkbox, nama, nomor HP (format tampilan `0812-3456-7890`), status kirim dan RSVP dalam satu kolom (badge "Hadir · 2", "Ragu · 1", "Tidak Hadir", atau "Belum RSVP"), aksi: tombol **Kirim** dan **Salin Link**, lalu menu ⋯ berisi Ubah, Tandai sudah/belum dikirim, dan Hapus ([10](10-whatsapp.md) §8). Saat `readOnly`, menu ⋯ tidak ditampilkan.
 - Penghitung: "Total 300 tamu · 120 sudah dikirim".
 - Di layar di bawah 1024 px (ponsel, tablet, atau jendela sempit, karena sidebar admin memakan tempat), tabel berganti menjadi daftar kartu; mulai 1024 px memakai tabel dengan nomor halaman ([kuesioner pagination](../00-kuesioner-pagination.md)):
-  - **Tabel:** di bawahnya "Menampilkan 51–100 dari N tamu" (selalu tampil), pilihan **Baris** 20/50/100 (default 50, diingat di browser), dan `‹ Sebelumnya 1 … 4 [5] 6 … 20 Berikutnya ›` bila lebih dari satu halaman. Pindah halaman menggulir kembali ke pencarian & filter bila sudah terlewat. Halaman tidak disimpan di alamat; pindah tab mengembalikan ke halaman 1.
-  - **Kartu (ponsel/portal):** di atas daftar "156 tamu · 50 ditampilkan" (atau "N tamu cocok" saat mencari/filter). 50 tamu berikutnya dimuat otomatis saat ujung daftar mendekat (±600 px); tombol "Muat lebih banyak (N lagi)" tetap ada sebagai cadangan, dan setelah gagal muat berganti menjadi "Coba lagi" (tidak dimuat otomatis sampai ditekan). Di bawahnya "Menampilkan 150 dari 1.000 tamu" atau "Semua 1.000 tamu sudah ditampilkan". Setelah menggulir ±2 layar muncul tombol bulat **↑** (48 px) di kiri bawah, di atas tab bar portal, yang kembali ke pencarian tepat di bawah header portal yang menempel.
+  - **Tabel:** di bawahnya "Menampilkan 11–20 dari N tamu" (selalu tampil), pilihan **Baris** 10/20/50/100 (default 10, diingat di browser), dan `‹ Sebelumnya 1 … 4 [5] 6 … 20 Berikutnya ›` bila lebih dari satu halaman. Pindah halaman menggulir kembali ke pencarian & filter bila sudah terlewat. Halaman tidak disimpan di alamat; pindah tab mengembalikan ke halaman 1.
+  - **Kartu (ponsel/portal):** di atas daftar "156 tamu · 10 ditampilkan" (atau "N tamu cocok" saat mencari/filter). 10 tamu berikutnya dimuat otomatis saat ujung daftar mendekat (±600 px); tombol "Muat lebih banyak (N lagi)" tetap ada sebagai cadangan, dan setelah gagal muat berganti menjadi "Coba lagi" (tidak dimuat otomatis sampai ditekan). Di bawahnya "Menampilkan 150 dari 1.000 tamu" atau "Semua 1.000 tamu sudah ditampilkan". Setelah menggulir ±2 layar muncul tombol bulat **↑** (48 px) di kiri bawah, di atas tab bar portal, yang kembali ke pencarian tepat di bawah header portal yang menempel.
 - Dialog import: unduh contoh, tips format kolom nomor di Excel, laporan hasil, tombol "Unduh baris gagal".
 - Tab Tamu tidak ikut tanda ● "perubahan belum disimpan", karena setiap aksi tamu langsung tersimpan.
 

@@ -6,6 +6,20 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Default pagination menjadi 10 baris
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/08-tamu.md`](features/08-tamu.md) aturan 22, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 16 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md) (status)
+
+**Garis besar**
+- Atas permintaan setelah mencoba tampilannya: `INVITATION_PAGE_SIZE_DEFAULT`, `GUEST_PAGE_SIZE_DEFAULT`, dan `RSVP_PAGE_SIZE_DEFAULT` menjadi **10** (API dan web, termasuk 10 kartu per muat di ponsel/portal). Pilihan Baris menjadi 10/20/50/100; maksimal tetap 100.
+- Test default diperbarui (`guest.test.ts`, test schema shared). Dokumen 04, 08, 09 ikut diperbarui.
+
+**Masih terbuka**
+- Dicek di browser: tab Tamu admin dengan 26 tamu menjadi 3 halaman, dan request ke server hanya `page=2&pageSize=10` (data diambil per halaman).
+- `media.test.ts` masih gagal di mesin ini (`EBUSY`), sama seperti sebelumnya; test lain lulus.
+
+---
+
 ## `bc19a0d` — Pagination daftar Undangan, Tamu, dan Kehadiran (ponsel & desktop)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/04-undangan.md`](features/04-undangan.md) §8, [`features/08-tamu.md`](features/08-tamu.md) §8, [`features/09-rsvp.md`](features/09-rsvp.md) aturan 17 · **Keputusan:** [`00-kuesioner-pagination.md`](00-kuesioner-pagination.md)

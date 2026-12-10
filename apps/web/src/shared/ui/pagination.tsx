@@ -15,7 +15,7 @@ interface PaginationProps {
   /** What the rows are, for "Menampilkan 1–20 dari 120 undangan". */
   noun: string;
   onPageChange: (page: number) => void;
-  /** Shows the "Baris" picker (20 / 50 / 100). */
+  /** Shows the "Baris" picker (10 / 20 / 50 / 100). */
   onPageSizeChange?: (size: number) => void;
   className?: string;
 }

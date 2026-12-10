@@ -8,7 +8,8 @@
 > hanya berupa "Sebelumnya / Berikutnya". Kuesioner ini membahas apa yang perlu diperbaiki. Setiap pertanyaan disertai
 > **rekomendasi**; cukup tulis *"setuju"* jika sependapat.
 >
-> **Status:** semua rekomendasi disetujui (10 Desember 2026), lalu dibangun.
+> **Status:** semua rekomendasi disetujui (10 Desember 2026), lalu dibangun. Setelah dicoba, default diubah atas
+> permintaan Anda menjadi **10 baris** untuk semua daftar (pilihan Baris 10/20/50/100; di ponsel 10 kartu per muat).
 
 ---
 

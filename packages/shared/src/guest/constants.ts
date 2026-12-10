@@ -12,7 +12,7 @@ export const GUEST_IMPORT_MAX_ROWS = 1000;
 export const GUEST_IMPORT_REPORT_MAX_ROWS = 100;
 
 /** Rule 22. */
-export const GUEST_PAGE_SIZE_DEFAULT = 50;
+export const GUEST_PAGE_SIZE_DEFAULT = 10;
 export const GUEST_PAGE_SIZE_MAX = 100;
 /** Rule 21: a shorter search is ignored. */
 export const GUEST_SEARCH_MIN_LENGTH = 2;

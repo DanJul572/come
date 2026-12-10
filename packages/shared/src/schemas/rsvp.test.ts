@@ -48,13 +48,13 @@ describe("honeypot (docs/features/09-rsvp.md rule 7)", () => {
 });
 
 describe("listRsvpsQuerySchema", () => {
-  it("defaults to all filters, page 1 and 50 rows", () => {
+  it("defaults to all filters, page 1 and 10 rows", () => {
     expect(listRsvpsQuerySchema.parse({})).toEqual({
       q: undefined,
       attendance: "all",
       registered: "all",
       page: 1,
-      pageSize: 50,
+      pageSize: 10,
     });
   });
 

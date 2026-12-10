@@ -145,7 +145,7 @@ describe("guest CRUD (admin)", () => {
 
     const all: GuestListPage = (await agent.get(base(id)).expect(200)).body.data;
     expect(all.items.map((g) => g.name)).toEqual(["Siti Aminah", "Ahmad Fauzi"]);
-    expect(all).toMatchObject({ total: 2, page: 1, pageSize: 50, counts: { total: 2, sent: 1 }, limit: 1000 });
+    expect(all).toMatchObject({ total: 2, page: 1, pageSize: 10, counts: { total: 2, sent: 1 }, limit: 1000 });
 
     const byName: GuestListPage = (await agent.get(`${base(id)}?q=aMIn`).expect(200)).body.data;
     expect(byName.items.map((g) => g.name)).toEqual(["Siti Aminah"]);

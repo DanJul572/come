@@ -19,7 +19,7 @@ describe("guestInputSchema", () => {
 
 describe("listGuestsQuerySchema", () => {
   it("has defaults", () => {
-    expect(listGuestsQuerySchema.parse({})).toEqual({ q: undefined, sent: "all", rsvp: "all", page: 1, pageSize: 50 });
+    expect(listGuestsQuerySchema.parse({})).toEqual({ q: undefined, sent: "all", rsvp: "all", page: 1, pageSize: 10 });
   });
 
   it("ignores a one-character search and caps the page size", () => {

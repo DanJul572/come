@@ -79,8 +79,8 @@ Pilih kehadiran ──▶ (jika Hadir/Ragu) pilih jumlah orang ──▶ Kirim
 ### Daftar respons
 14. Filter `attendance`: `all`/`HADIR`/`TIDAK_HADIR`/`RAGU`. Filter `registered`: `all`/`yes`/`no`.
 15. `q` minimal 2 karakter, mencari di **nama** (tidak peka huruf besar/kecil) dan **nomor HP** tamu terdaftar (dinormalisasi seperti aturan 21 fitur 08).
-16. `pageSize` default 50, maksimal 100. Urutan: **jawaban terbaru di atas** (`responded_at DESC`, lalu `id`).
-17. Setiap baris: nama (dengan keterangan "Tidak terdaftar" bila bukan tamu terdaftar), nomor HP (jika terdaftar), kehadiran dan jumlah orang (badge "Hadir · 2"), waktu respons, dan tombol Hapus (admin saja, konfirmasi menyebut nama). Di bawah 1024 px tabel berganti menjadi kartu yang dimuat otomatis saat digulir, dengan penanda jumlah, tombol cadangan "Muat lebih banyak", dan tombol ↑; mulai 1024 px tabel dengan pagination bersama (Baris 20/50/100, default 50). Semuanya sama seperti daftar tamu ([08](08-tamu.md) §8).
+16. `pageSize` default 10, maksimal 100. Urutan: **jawaban terbaru di atas** (`responded_at DESC`, lalu `id`).
+17. Setiap baris: nama (dengan keterangan "Tidak terdaftar" bila bukan tamu terdaftar), nomor HP (jika terdaftar), kehadiran dan jumlah orang (badge "Hadir · 2"), waktu respons, dan tombol Hapus (admin saja, konfirmasi menyebut nama). Di bawah 1024 px tabel berganti menjadi kartu yang dimuat otomatis saat digulir, dengan penanda jumlah, tombol cadangan "Muat lebih banyak", dan tombol ↑; mulai 1024 px tabel dengan pagination bersama (Baris 10/20/50/100, default 10). Semuanya sama seperti daftar tamu ([08](08-tamu.md) §8).
 
 ### Rekap
 | Angka | Cara hitung | Tampilan |

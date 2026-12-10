@@ -95,8 +95,8 @@ describe("updateInvitationSettingsSchema", () => {
 });
 
 describe("listInvitationsQuerySchema", () => {
-  it("defaults to the first page of 20", () => {
-    expect(listInvitationsQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 });
+  it("defaults to the first page of 10", () => {
+    expect(listInvitationsQuerySchema.parse({})).toEqual({ page: 1, pageSize: 10 });
   });
 
   it("reads numbers from the query string and checks the status", () => {

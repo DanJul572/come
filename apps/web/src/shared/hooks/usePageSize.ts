@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
+export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 
 const STORAGE_PREFIX = "come:page-size:";
 const listeners = new Set<() => void>();
