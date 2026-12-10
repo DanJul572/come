@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `HASH` — Template baru Modern 01 (Pernikahan)
+## `60cf6f3` — Template baru Modern 01 (Pernikahan)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
