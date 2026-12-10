@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Dashboard admin: halaman Ringkasan dan endpoint ringkasan (fitur 13)
+
+**Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/13-dashboard-admin.md`](features/13-dashboard-admin.md) · **Keputusan:** [`00-kuesioner-fitur-13.md`](00-kuesioner-fitur-13.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 13 (semua rekomendasi disetujui), spesifikasi 13 v2 (aturan 1–14: batas 7 hari menurut kalender WIB, batas 50 baris, pengingat WhatsApp, daftar undangan pernah aktif tanpa catatan pembayaran, draf urut terakhir diubah, dimuat ulang setiap halaman dibuka), fitur 12 (daftar tanpa pembayaran juga di dashboard), arsitektur (route group `admin/(protected)/`).
+- **Shared:** tipe `DashboardSummary` dan batas daftar (`types/dashboard.ts`), helper hari kalender `addDays` / `daysBetween`.
+- **API** (`apps/api/src/features/dashboard/`): `GET /api/admin/dashboard/summary`. Jumlah per status memakai `statusWhere` yang kini diekspor fitur invitation (angka kartu = jumlah baris daftar terfilter), empat `COUNT` dalam satu transaksi; pendapatan dari `paymentService.revenueOfMonth` untuk bulan WIB berjalan; "Akan berakhir" = ACTIVE dengan `ends_at` dari sekarang sampai 23:59:59 WIB hari ke-7; draf terbaru (5); pernah aktif tanpa pembayaran (5 + total). Semua tanpa undangan demo; `today` (WIB) ikut dikirim.
+- **Web** (`apps/web/src/features/dashboard/`): halaman `/admin` menggantikan placeholder: 4 kartu status (2×2 di ponsel) yang membuka `/admin/undangan?status=…`, kartu pendapatan, daftar "Akan berakhir" dengan tombol WhatsApp (`wa.me` + teks pengingat) dan Buka, daftar "Belum ada catatan pembayaran (N)" (disembunyikan jika 0, Buka → tab Pembayaran), "Draf terbaru" dengan "diubah N hari lalu" dan "Lihat semua draf (N)", kerangka saat memuat, `LoadError`, ajakan "Buat Undangan" saat belum ada undangan. Query `staleTime: 0`, tanpa muat ulang saat fokus.
+- **Detail undangan:** membuka tab dari `?tab=` (mis. `?tab=pembayaran`).
+- **Test:** `dashboard.test.ts` (7 test: admin saja, jumlah status = daftar terfilter tanpa demo, batas hari ke-7/ke-8 & urutan, batas 50 baris, urutan & batas draf, daftar tanpa pembayaran, pendapatan pada pergantian bulan WIB); `summary-text.test.ts` (web) dan `addDays`/`daysBetween` (shared). Seluruh test lulus (shared 194, web 98, API 261).
+
+**Masih terbuka**
+- Dicek di browser dengan 2 undangan uji sementara (sudah dihapus dari database dev): kartu status, kartu Aktif → daftar terfilter (2 = 2), baris "Akan berakhir" ("Min, 13 Des 2026 · 3 hari lagi") dengan link WhatsApp berisi teks pengingat, Buka → tab Pembayaran, draf "diubah 3 hari lalu", tampilan 375 px tanpa geser samping, tanpa error konsol.
+- Belum dilihat di browser: "dan N undangan lainnya" (lebih dari 50 baris) dan tampilan "Belum ada undangan" (hanya diuji lewat test/logika).
+
+---
+
 ## `1dafe25` — Perbaikan: upload galeri macet dan terkirim ganda saat banyak foto dipilih sekaligus (fitur 05)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/05-media.md`](features/05-media.md) §8

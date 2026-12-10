@@ -13,7 +13,7 @@ Admin mencatat pembayaran yang terjadi **di luar aplikasi** (transfer, tunai, dl
 ## 3. User Story
 - Sebagai **admin**, saya ingin mencatat pembayaran customer beserta buktinya agar tersimpan rapi.
 - Sebagai **admin**, saya ingin melihat total pendapatan bulan ini (kartu di dashboard, fitur [13](13-dashboard-admin.md)).
-- Sebagai **admin**, saya ingin diingatkan jika undangan yang sudah aktif belum punya catatan pembayaran.
+- Sebagai **admin**, saya ingin diingatkan jika undangan yang sudah aktif belum punya catatan pembayaran (di detail undangan dan di dashboard, fitur [13](13-dashboard-admin.md)).
 
 ## 4. Alur
 ```
@@ -34,7 +34,7 @@ Detail undangan → tab "Pembayaran" → "Catat Pembayaran"
 7. Bukti bayar adalah **sumber rujukan** pembersihan media yatim ([05](05-media.md) aturan 14). Mengganti/menghapus bukti, atau menghapus catatan pembayaran, tidak langsung menghapus file: media lama menjadi yatim dan dibersihkan oleh pembersihan harian. FK `proof_media_id` memakai `ON DELETE NO ACTION`, sehingga database menolak penghapusan media yang masih dirujuk (bukti tidak pernah hilang diam-diam).
 8. Pembayaran bisa dicatat, diubah, dan dihapus untuk undangan dengan **status apa pun** (DRAF, AKTIF, NONAKTIF, BERAKHIR). Undangan **demo** → semua endpoint pembayaran 404, sehingga demo tidak pernah masuk pendapatan. `paymentId` milik undangan lain → 404.
 9. Mencatat pembayaran **tidak wajib** untuk mengaktifkan undangan, dan aktivasi tidak wajib ada catatan pembayaran.
-10. Peringatan *"Belum ada catatan pembayaran"* muncul di header detail undangan jika undangan **pernah diaktifkan** (`activated_at` terisi: AKTIF, NONAKTIF, atau BERAKHIR) dan belum punya satu pun catatan pembayaran, dengan tautan *"Catat sekarang"* ke tab Pembayaran. Dialog hasil aktivasi yang berhasil juga menampilkannya (tanpa konfirmasi tambahan sebelum aktivasi). Detail undangan membawa `paymentCount`.
+10. Peringatan *"Belum ada catatan pembayaran"* muncul di header detail undangan jika undangan **pernah diaktifkan** (`activated_at` terisi: AKTIF, NONAKTIF, atau BERAKHIR) dan belum punya satu pun catatan pembayaran, dengan tautan *"Catat sekarang"* ke tab Pembayaran. Dialog hasil aktivasi yang berhasil juga menampilkannya (tanpa konfirmasi tambahan sebelum aktivasi). Detail undangan membawa `paymentCount`. Undangan dengan kondisi yang sama juga didaftar di dashboard, bagian *"Belum ada catatan pembayaran"* ([13](13-dashboard-admin.md) aturan 10–11).
 11. Nominal default di form **Catat Pembayaran** memakai **harga template saat ini** (tidak ada salinan harga per undangan):
     - belum ada catatan → harga template;
     - total tercatat < harga → sisa (harga − total);

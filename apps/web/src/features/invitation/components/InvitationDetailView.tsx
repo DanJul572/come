@@ -35,10 +35,20 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
+function isTabKey(value: string | undefined): value is TabKey {
+  return TABS.some((item) => item.key === value);
+}
+
+interface InvitationDetailViewProps {
+  id: string;
+  /** `?tab=` of the address, e.g. "pembayaran" from the dashboard (fitur 13 rule 11). Unknown → Konten. */
+  initialTab?: string;
+}
+
 /** /admin/undangan/[id] (§8): header with status and actions, and the tabs. */
-export function InvitationDetailView({ id }: { id: string }) {
+export function InvitationDetailView({ id, initialTab }: InvitationDetailViewProps) {
   const invitation = useInvitation(id);
-  const [tab, setTab] = useState<TabKey>("konten");
+  const [tab, setTab] = useState<TabKey>(isTabKey(initialTab) ? initialTab : "konten");
   const [contentDirty, setContentDirty] = useState(false);
   const [settingsDirty, setSettingsDirty] = useState(false);
   const [waMessageDirty, setWaMessageDirty] = useState(false);

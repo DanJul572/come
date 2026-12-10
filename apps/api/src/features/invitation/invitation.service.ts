@@ -205,8 +205,11 @@ function contentIssuesToDetails(issues: ContentIssue[]): ApiErrorDetail[] {
   return issues.map(({ path, section, message }) => ({ path, section, message }));
 }
 
-/** Where-clause of a status filter, evaluated by PostgreSQL so paging stays correct. */
-function statusWhere(status: EffectiveStatus | undefined, now: Date): Prisma.InvitationWhereInput {
+/**
+ * Where-clause of a status filter, evaluated by PostgreSQL so paging stays correct. Also
+ * used by the dashboard counts, so a card always matches the filtered list (fitur 13 rule 4).
+ */
+export function statusWhere(status: EffectiveStatus | undefined, now: Date): Prisma.InvitationWhereInput {
   switch (status) {
     case undefined:
       return {};

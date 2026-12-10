@@ -29,6 +29,7 @@ export * from "./templates";
 export * from "./types/admin";
 export * from "./types/api";
 export * from "./types/category";
+export * from "./types/dashboard";
 export * from "./types/guest";
 export * from "./types/invitation";
 export * from "./types/media";

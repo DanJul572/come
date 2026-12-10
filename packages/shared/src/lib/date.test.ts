@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLongDate, isIsoDate } from "./date";
+import { addDays, daysBetween, formatLongDate, isIsoDate } from "./date";
 
 describe("isIsoDate", () => {
   it("accepts real dates in YYYY-MM-DD", () => {
@@ -22,5 +22,20 @@ describe("formatLongDate", () => {
 
   it("returns invalid input unchanged", () => {
     expect(formatLongDate("bukan tanggal")).toBe("bukan tanggal");
+  });
+});
+
+describe("addDays / daysBetween", () => {
+  it("moves across month and year ends", () => {
+    expect(addDays("2026-12-10", 7)).toBe("2026-12-17");
+    expect(addDays("2026-12-28", 7)).toBe("2027-01-04");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("counts whole days, negative when the target is earlier", () => {
+    expect(daysBetween("2026-12-10", "2026-12-17")).toBe(7);
+    expect(daysBetween("2026-12-10", "2026-12-10")).toBe(0);
+    expect(daysBetween("2026-12-10", "2026-11-30")).toBe(-10);
+    expect(daysBetween("2026-12-28", "2027-01-04")).toBe(7);
   });
 });

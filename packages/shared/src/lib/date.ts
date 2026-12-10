@@ -25,3 +25,15 @@ export function formatLongDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
   return longDateFormat.format(new Date(Date.UTC(year, month - 1, day)));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** "2026-12-10" + 7 → "2026-12-17". Input must be a valid YYYY-MM-DD. */
+export function addDays(isoDate: string, days: number): string {
+  return new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Whole days from one calendar date to another: ("2026-12-10", "2026-12-17") → 7; earlier → negative. */
+export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
+  return Math.round((Date.parse(`${toIsoDate}T00:00:00Z`) - Date.parse(`${fromIsoDate}T00:00:00Z`)) / DAY_MS);
+}

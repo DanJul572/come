@@ -137,12 +137,14 @@ apps/web/src/
 │   ├── kelola/[token]/page.tsx       # portal customer
 │   └── admin/
 │       ├── login/page.tsx
-│       ├── page.tsx                  # dashboard
-│       ├── undangan/...
-│       ├── template/page.tsx
-│       ├── kategori/...
-│       ├── musik/page.tsx
-│       └── akun/page.tsx
+│       └── (protected)/              # route group (tidak masuk URL): AdminGuard + AdminLayout
+│           ├── layout.tsx
+│           ├── page.tsx              # ringkasan dashboard (fitur 13)
+│           ├── undangan/...
+│           ├── template/page.tsx
+│           ├── kategori/...
+│           ├── musik/page.tsx
+│           └── akun/page.tsx
 │
 ├── features/
 │   ├── auth/
@@ -153,7 +155,7 @@ apps/web/src/
 │   │   ├── schemas/                  # skema form (re-export/turunan dari shared)
 │   │   ├── types.ts
 │   │   └── index.ts                  # pintu keluar fitur
-│   ├── dashboard/
+│   ├── dashboard/                    # AdminLayout, Sidebar, halaman ringkasan
 │   ├── category/
 │   ├── template/
 │   ├── invitation/                   # form konten & pengaturan undangan (admin)

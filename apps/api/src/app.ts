@@ -8,6 +8,7 @@ import {
   createPortalInfoRouter,
   requirePortal,
 } from "./features/customer-portal";
+import { createDashboardRouter } from "./features/dashboard";
 import { createGuestAdminRouter, createGuestPortalRouter } from "./features/guest";
 import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaRouter } from "./features/media";
@@ -78,6 +79,7 @@ export function createApp(): Express {
 function createAdminRouter(): Router {
   const router = Router();
   router.use("/categories", createCategoryDemoRouter(), createCategoryRouter());
+  router.use("/dashboard", createDashboardRouter());
   router.use("/templates", createTemplateRouter());
   // Before the guest router: /invitations/:id/{wa-message, guests/:guestId/sent} (fitur 10).
   router.use("/invitations/:id", createWhatsappAdminRouter());
