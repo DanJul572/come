@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `HASH_11A` — Portal customer tahap 11a: login PIN, penguncian, cookie portal, route portal (fitur 11)
+## `77d2167` — Portal customer tahap 11a: login PIN, penguncian, cookie portal, route portal (fitur 11)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/11-portal-customer.md`](features/11-portal-customer.md) · **Keputusan:** [`00-kuesioner-fitur-11.md`](00-kuesioner-fitur-11.md)
 
