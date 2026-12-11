@@ -51,6 +51,10 @@ services:
       # until Nginx does; then set SERVE_UPLOADS=false.
       UPLOAD_DIR: /app/uploads
       SERVE_UPLOADS: ${SERVE_UPLOADS:-true}
+      # Online payment (fitur 16). Without keys online ordering is off and "Pesan" opens WhatsApp.
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
     volumes:
       - uploads:/app/uploads
     depends_on:
@@ -75,6 +79,9 @@ services:
       API_INTERNAL_URL: http://api:4000
       # Full URLs of link previews (og:image, og:url), fitur 07.
       APP_URL: ${APP_URL:-http://localhost:3000}
+      # Contact on the landing and Kontak pages (fitur 14); empty hides the WhatsApp buttons.
+      CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     depends_on:
       api:
         condition: service_healthy

@@ -6,6 +6,19 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Dokumentasi setup proyek per proses
+
+**Tanggal:** 11 Desember 2026
+
+**Garis besar**
+- **Folder baru `docs/setup/`**: indeks `README.md` dan delapan panduan berurutan — prasyarat, database, env, menjalankan development, akun admin, Midtrans Sandbox (kunci, URL notifikasi lewat tunnel, uji bayar, menuju Production), test, dan deploy Docker. README proyek menautkannya.
+- **Docker Compose** kini meneruskan `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION` ke `api` dan `CONTACT_WHATSAPP`, `CONTACT_EMAIL` ke `web`; sebelumnya keduanya tidak sampai ke container sehingga pemesanan online dan tombol WhatsApp selalu mati saat deploy. `.env.example` root ikut diperbarui.
+
+**Masih terbuka**
+- Nginx + SSL dan backup otomatis belum dibuat (tercatat di `08-deploy-docker.md`).
+
+---
+
 ## `0b1781c` — Fitur 16: pemesanan dan pembayaran online (Midtrans), mode persiapan, Terbitkan
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)

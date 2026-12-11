@@ -4,6 +4,9 @@ Monorepo: `apps/web` (Next.js), `apps/api` (Express + Prisma + PostgreSQL), `pac
 
 ## Mulai Cepat
 
+Panduan lengkap per proses (prasyarat, database, env, admin, Midtrans Sandbox, test, deploy) ada di
+[`docs/setup/`](docs/setup/README.md). Ringkasnya:
+
 Butuh **Node.js 24** (lihat `.nvmrc` / `.node-version`) dan pnpm (versi dari `packageManager`).
 `pnpm install` menolak berjalan di versi Node lain.
 
@@ -33,7 +36,7 @@ Setelah `git pull`, jalankan lagi `pnpm install` dan `pnpm --filter @come/api db
 ## Menjalankan dengan Docker (web + api + postgres)
 
 ```bash
-cp .env.example .env                 # isi POSTGRES_PASSWORD, SESSION_SECRET, dan APP_KEY
+cp .env.example .env                 # isi POSTGRES_PASSWORD, SESSION_SECRET, dan APP_KEY (lihat docs/setup/08-deploy-docker.md)
 docker compose up -d --build
 docker compose exec api node dist/scripts/admin-create.js
 # buka http://localhost:3000/admin
@@ -47,5 +50,6 @@ docker compose exec api node dist/scripts/media-cleanup.js   # development: pnpm
 
 ## Dokumentasi
 
+- Setup & menjalankan proyek: [`docs/setup/`](docs/setup/README.md)
 - Kebutuhan bisnis: [`docs/00-overview.md`](docs/00-overview.md)
 - Gambaran garis besar tiap commit: [`docs/riwayat-commit.md`](docs/riwayat-commit.md)
