@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Fitur 14: landing page & katalog template, rencana pemesanan mandiri
+## `393f312` — Fitur 14: landing page & katalog template, rencana pemesanan mandiri
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
 
