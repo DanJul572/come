@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Fitur 16: pemesanan dan pembayaran online (Midtrans), mode persiapan, Terbitkan
+## `0b1781c` — Fitur 16: pemesanan dan pembayaran online (Midtrans), mode persiapan, Terbitkan
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
 
