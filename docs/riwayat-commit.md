@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Fitur 15: customer mengubah konten dan pengaturan dari portal
+## `681ad5e` — Fitur 15: customer mengubah konten dan pengaturan dari portal
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/15-konten-customer.md`](features/15-konten-customer.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
 
