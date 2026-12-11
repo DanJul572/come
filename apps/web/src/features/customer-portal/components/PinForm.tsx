@@ -119,7 +119,7 @@ export function PinForm({ token, sessionEnded }: { token: string; sessionEnded: 
   const complete = !digits.includes("");
 
   return (
-    <PortalCard title={PORTAL_TITLE} description={`Masukkan PIN ${PORTAL_PIN_LENGTH} digit yang dikirim admin.`}>
+    <PortalCard title={PORTAL_TITLE} description={`Masukkan PIN ${PORTAL_PIN_LENGTH} digit dari admin atau dari halaman pesanan Anda.`}>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         {sessionEnded && !error ? <Alert variant="warning">{PORTAL_SESSION_ENDED_MESSAGE}</Alert> : null}
         <fieldset disabled={locked || login.isPending} className="space-y-2">

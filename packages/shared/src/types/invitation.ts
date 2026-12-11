@@ -1,3 +1,4 @@
+import type { OrderStatus } from "../order/constants";
 import type { SectionEntry } from "../categories/types";
 import type { EffectiveStatus, InvitationStatus } from "../invitation/status";
 
@@ -20,6 +21,7 @@ export interface InvitationListItem {
   templateAvailable: boolean;
   status: InvitationStatus;
   effectiveStatus: EffectiveStatus;
+  source: InvitationSource;
   /** Main event date, YYYY-MM-DD. */
   eventDate: string | null;
   /** ISO moment (23:59:59 WIB of the chosen day). */
@@ -74,7 +76,14 @@ export interface InvitationDetail {
   updatedAt: string;
   /** Who saved content or settings last (docs/features/15-konten-customer.md rule 4). */
   updatedVia: EditChannel;
+  /** ONLINE: bought by the customer on the web (docs/features/16-pemesanan-online.md rule 22). */
+  source: InvitationSource;
+  /** The online order, if any; refunded = paid back in Midtrans (rule 16). */
+  order: { code: string; status: OrderStatus; paidAt: string | null } | null;
 }
+
+/** How the invitation was ordered: through the admin, or online. */
+export type InvitationSource = "ADMIN" | "ONLINE";
 
 /** Where a change came from: the admin pages or the customer portal (fitur 15). */
 export type EditChannel = "ADMIN" | "PORTAL";

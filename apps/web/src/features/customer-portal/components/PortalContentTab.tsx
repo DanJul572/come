@@ -7,6 +7,8 @@ import { usePortalContent, useSavePortalContent } from "../queries/usePortalCont
 
 interface PortalContentTabProps {
   token: string;
+  /** Bumped when publishing failed on content: the editor marks what is missing (fitur 16). */
+  fullCheckRequest?: number;
   onDirtyChange: (dirty: boolean) => void;
 }
 
@@ -14,7 +16,7 @@ interface PortalContentTabProps {
  * Tab Konten (docs/features/15-konten-customer.md): the admin's content editor, saved
  * through the portal. View only once the invitation ended (rule 2).
  */
-export function PortalContentTab({ token, onDirtyChange }: PortalContentTabProps) {
+export function PortalContentTab({ token, fullCheckRequest = 0, onDirtyChange }: PortalContentTabProps) {
   const content = usePortalContent(token);
   const save = useSavePortalContent(token);
   const saveContent = useCallback((input: ContentVersion) => save.mutateAsync(input), [save]);
@@ -32,6 +34,7 @@ export function PortalContentTab({ token, onDirtyChange }: PortalContentTabProps
       upload={{ portalToken: token }}
       audience="customer"
       readOnly={data.readOnly}
+      fullCheckRequest={fullCheckRequest}
       onDirtyChange={onDirtyChange}
     />
   );

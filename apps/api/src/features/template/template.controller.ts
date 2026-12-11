@@ -1,5 +1,6 @@
 import type { ApiSuccessBody, CatalogResponse, TemplateSummary } from "@come/shared";
 import type { Request, Response } from "express";
+import { config } from "../../shared/lib/config";
 import { listTemplatesQuerySchema, updateTemplateSchema } from "./template.schema";
 import { templateService } from "./template.service";
 
@@ -19,6 +20,7 @@ export const templateController = {
 
   /** GET /api/public/templates (docs/features/14-landing-katalog.md §7). */
   async catalog(_req: Request, res: Response<ApiSuccessBody<CatalogResponse>>) {
-    res.json({ data: { items: await templateService.catalog() } });
+    // Fitur 16: "Pesan" opens the online checkout only when a payment gateway is set up.
+    res.json({ data: { items: await templateService.catalog(), onlineOrder: config.paymentGateway !== null } });
   },
 };

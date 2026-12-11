@@ -6,6 +6,7 @@ import type {
   InvitationPortalAccess,
   PortalContent,
   PortalSettings,
+  PublishResult,
   SlugAvailability,
 } from "@come/shared";
 import type { Request, Response } from "express";
@@ -108,6 +109,10 @@ export const invitationPortalController = {
   async saveContent(req: Request, res: Response<ApiSuccessBody<PortalContent>>) {
     const input = saveInvitationContentSchema.parse(req.body);
     res.json({ data: await invitationService.savePortalContent(getPortalContext(res).invitationId, input) });
+  },
+
+  async publish(_req: Request, res: Response<ApiSuccessBody<PublishResult>>) {
+    res.json({ data: await invitationService.publish(getPortalContext(res).invitationId) });
   },
 
   async settings(_req: Request, res: Response<ApiSuccessBody<PortalSettings>>) {

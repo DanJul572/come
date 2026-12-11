@@ -18,8 +18,9 @@ tambahan slug terlarang untuk rute baru.
 **Tidak termasuk:** checkout dan pembayaran (fitur [16](16-pemesanan-online.md)), konten landing yang bisa diubah
 admin (teks ditulis di kode), blog, testimoni, multi-bahasa.
 
-**Sementara (sampai fitur 16):** tombol **Pesan** membuka WhatsApp admin dengan pesan berisi nama template (alur
-lama). Fitur 16 cukup mengganti satu fungsi (`getOrderHref`) agar tombol mengarah ke `/pesan/<template>`.
+**Sejak fitur 16:** tombol **Pesan** mengarah ke checkout `/pesan/<template>` jika API punya gateway pembayaran
+(`onlineOrder` di respons katalog). Tanpa gateway (produksi tanpa kunci Midtrans) tombol kembali membuka WhatsApp
+admin. Keputusannya tetap di satu fungsi, `getOrderHref`.
 
 ## 3. User Story
 - Sebagai **calon customer**, saya ingin melihat semua template beserta harganya dari ponsel.
@@ -47,8 +48,9 @@ Footer ──▶ /syarat-ketentuan · /kebijakan-refund · /kontak
 5. **Kontak**: nomor WhatsApp admin dari env web `CONTACT_WHATSAPP` (dinormalisasi `normalizePhone`, contoh
    `6281234567890`) dan email opsional `CONTACT_EMAIL`. Keduanya opsional agar development tetap jalan. Tanpa
    `CONTACT_WHATSAPP`: tombol Pesan sementara dan tombol WhatsApp di halaman lain tidak ditampilkan.
-6. **Tombol Pesan sementara** (sebelum fitur 16): `wa.me/<CONTACT_WHATSAPP>` dengan teks
-   *"Halo, saya ingin memesan undangan digital dengan template {nama} ({harga})."* Dibuka di tab baru.
+6. **Tombol Pesan**: `/pesan/<template>` di tab yang sama saat pemesanan online aktif (fitur 16). Jika tidak:
+   `wa.me/<CONTACT_WHATSAPP>` dengan teks *"Halo, saya ingin memesan undangan digital dengan template {nama}
+   ({harga})."*, dibuka di tab baru.
 7. **Bilah demo**: di `/demo/<template>` muncul bilah menempel di bawah layar berisi nama template, harga, dan tombol
    **Pesan template ini**, dengan tombol tutup (×). Bilah hanya tampil jika template ada di katalog (aturan 1) dan
    tombol Pesan tersedia (aturan 5–6). Bilah tidak menutupi tombol musik template (ada ruang di kanan).

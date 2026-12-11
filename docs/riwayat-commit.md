@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Fitur 16: pemesanan dan pembayaran online (Midtrans), mode persiapan, Terbitkan
+
+**Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
+
+**Garis besar**
+- **Database** (migrasi `20261211130000_online_orders`): tabel `orders` (status `order_status`, `amount > 0`), `invitations.source` (`ADMIN`/`ONLINE`), metode `ONLINE` di `payment_method`, dan `payments.order_id` unik.
+- **Gateway** (`features/order/gateway/`): antarmuka satu pintu dengan implementasi `midtrans` (Snap, Status API, tanda tangan SHA512) dan `mock`. Env API `PAYMENT_GATEWAY`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION` (`config.ts`, `.env.example`). Tanpa kunci: `mock` di development, pemesanan online mati di produksi; `mock` di produksi membuat API menolak start.
+- **API pesanan**: `POST /api/public/orders` (10 per jam per IP, harga disalin, kode `COME-YYYYMMDD-XXXXXX`, batas bayar 24 jam), `GET …/:token`, `POST …/check` (maks. sekali per 10 detik), `POST …/simulate` (hanya mock), webhook `POST /api/public/payments/midtrans/notification` (tanda tangan → konfirmasi ke Status API → cek nominal), `GET /api/admin/orders`. Pemrosesan status idempoten dalam satu transaksi dengan `SELECT … FOR UPDATE`; lunas membuat undangan DRAF online (slug `u-xxxxxxxx`, link kelola + PIN) dan catatan pembayaran `ONLINE`.
+- **Mode persiapan & Terbitkan**: `getPortalAccessLevel` mendapat level `prepare` (DRAF dengan `source = ONLINE`). Konten, pengaturan (slug masih bisa diubah), media, dan tamu terbuka; pesan WA hanya baca; kirim/tandai terkirim dan RSVP ditolak. `POST /api/portal/:token/publish` menjalankan validasi aktivasi dan mengisi `ends_at` = min(acara + 30 hari, lunas + 12 bulan). Aktivasi admin atas undangan online mempertahankan PIN customer.
+- **Admin API**: filter `source` daftar undangan, `source`/`order` di detail, pembayaran ONLINE `locked` (ubah/hapus 409), dashboard `paidNotPublished`, katalog publik memberi `onlineOrder`.
+- **Web**: `/pesan/<template>` (form + Bayar), `/pesanan/<token>` (hitung mundur, snap.js dengan client key dari API, tombol simulasi mock, link kelola + PIN + Kirim ke WhatsApp saya), tombol Pesan landing/demo ke checkout (`getOrderHref`). Portal: banner persiapan, tab Konten/Tamu, tombol **Terbitkan** di header + `PublishDialog`. Admin: menu **Pesanan**, filter/badge sumber, info pesanan + peringatan refund, gembok di catatan ONLINE, daftar *"Sudah bayar, belum terbit"* dengan WhatsApp pengingat.
+- **Test**: `order.test.ts` (23 kasus, termasuk Midtrans dengan fetch palsu), `order/constants.test.ts`, `portal/access.test.ts`, `landing/lib/order.test.ts`. Alur mock dicek di browser 375 px: checkout → lunas → login PIN → Terbitkan gagal (bagian ditandai) → isi → ganti slug → Terbitkan → AKTIF.
+
+**Masih terbuka**
+- Uji dengan Midtrans Sandbox: isi kunci di `apps/api/.env` dan daftarkan URL notifikasi publik (ngrok/Cloudflare Tunnel).
+- Halaman admin (Pesanan, badge, dashboard) belum dicek di browser; baru dicek lewat test API dan typecheck.
+- Teks S&K dan Kebijakan Refund masih draf (fitur 14).
+
+---
+
 ## `681ad5e` — Fitur 15: customer mengubah konten dan pengaturan dari portal
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/15-konten-customer.md`](features/15-konten-customer.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)

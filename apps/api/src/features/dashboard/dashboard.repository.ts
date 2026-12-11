@@ -50,6 +50,26 @@ export const dashboardRepository = {
     });
   },
 
+  /** Fitur 16 rule 23: oldest payment first, the ones waiting longest. */
+  async findPaidNotPublished(where: Prisma.InvitationWhereInput, take: number) {
+    const [rows, total] = await prisma.$transaction([
+      prisma.invitation.findMany({
+        where,
+        select: {
+          id: true,
+          title: true,
+          customerName: true,
+          customerPhone: true,
+          order: { select: { paidAt: true } },
+        },
+        orderBy: [{ order: { paidAt: "asc" } }, { id: "asc" }],
+        take,
+      }),
+      prisma.invitation.count({ where }),
+    ]);
+    return { rows, total };
+  },
+
   async findUnpaidActivated(where: Prisma.InvitationWhereInput, take: number) {
     const [rows, total] = await prisma.$transaction([
       prisma.invitation.findMany({

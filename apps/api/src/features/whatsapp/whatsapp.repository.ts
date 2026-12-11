@@ -11,6 +11,7 @@ export const whatsappRepository = {
         isDemo: true,
         status: true,
         endsAt: true,
+        source: true,
         categoryCode: true,
         waMessage: true,
         title: true,

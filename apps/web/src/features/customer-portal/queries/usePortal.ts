@@ -64,3 +64,15 @@ export function usePortalLogout(token: string) {
     },
   });
 }
+
+/**
+ * "Terbitkan" (fitur 16 rule 18). Everything of this portal is fetched again afterwards:
+ * the status, the end date and the editors' base version all changed.
+ */
+export function usePortalPublish(token: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => portalApi.publish(token),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => belongsToPortal(query.queryKey, token) }),
+  });
+}

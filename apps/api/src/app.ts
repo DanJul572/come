@@ -13,6 +13,7 @@ import { createGuestAdminRouter, createGuestPortalRouter } from "./features/gues
 import { createCategoryDemoRouter, createInvitationPortalRouter, createInvitationRouter } from "./features/invitation";
 import { createMediaPortalRouter, createMediaRouter } from "./features/media";
 import { createMusicPortalRouter, createMusicRouter } from "./features/music";
+import { createOrderAdminRouter, createOrderPublicRouter } from "./features/order";
 import { createPaymentRouter } from "./features/payment";
 import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
@@ -57,7 +58,13 @@ export function createApp(): Express {
 
   // Invitation pages (fitur 07), the RSVP form (fitur 09) and the landing page's
   // catalog (fitur 14): no login, no session.
-  app.use("/api/public", createPublicInvitationRouter(), createRsvpPublicRouter(), createTemplatePublicRouter());
+  app.use(
+    "/api/public",
+    createPublicInvitationRouter(),
+    createRsvpPublicRouter(),
+    createTemplatePublicRouter(),
+    createOrderPublicRouter(),
+  );
 
   const adminSession = createAdminSession();
   app.use("/api/auth", adminSession, createAuthRouter());
@@ -91,6 +98,7 @@ function createAdminRouter(): Router {
   router.use("/invitations", createInvitationRouter());
   router.use("/media", createMediaRouter());
   router.use("/music", createMusicRouter());
+  router.use("/orders", createOrderAdminRouter());
   return router;
 }
 

@@ -1,5 +1,6 @@
 import {
   MEDIA_NOT_FOUND_MESSAGE,
+  ONLINE_PAYMENT_LOCKED_MESSAGE,
   PAYMENT_NOT_FOUND_MESSAGE,
   type MonthlyRevenue,
   type PaymentData,
@@ -30,11 +31,19 @@ function toItem(row: PaymentRow): PaymentItem {
     paidAt: toIsoDay(row.paidAt),
     method: row.method,
     note: row.note,
+    locked: row.method === "ONLINE",
+    orderCode: row.order?.code ?? null,
     proof: row.proofMedia ? { mediaId: row.proofMedia.id, url: mediaService.urlOf(row.proofMedia.path) } : null,
     createdByName: row.createdBy?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** Fitur 16 rule 14: a payment recorded from an online order cannot be changed or deleted. */
+async function assertAdminWritable(invitationId: string, paymentId: string): Promise<void> {
+  const row = await paymentRepository.findOne(invitationId, paymentId);
+  if (row?.method === "ONLINE") throw AppError.conflict(ONLINE_PAYMENT_LOCKED_MESSAGE);
 }
 
 /** Rule 8: any status; the demo invitation has no payments (404, as if it did not exist). */
@@ -98,6 +107,7 @@ export const paymentService = {
   /** Rule 12: no locking, the last save wins. The old proof becomes an orphan (rule 7). */
   async update(invitationId: string, paymentId: string, input: PaymentData, adminId: string): Promise<PaymentItem> {
     await requireInvitation(invitationId);
+    await assertAdminWritable(invitationId, paymentId);
     const data = await toWrite(invitationId, input, adminId);
     let row: PaymentRow | null;
     try {
@@ -113,6 +123,7 @@ export const paymentService = {
   /** Rule 12. The proof file stays until the daily orphan cleanup (rule 7). */
   async remove(invitationId: string, paymentId: string): Promise<void> {
     await requireInvitation(invitationId);
+    await assertAdminWritable(invitationId, paymentId);
     if (!(await paymentRepository.delete(invitationId, paymentId))) throw AppError.notFound(PAYMENT_NOT_FOUND_MESSAGE);
   },
 

@@ -3,10 +3,18 @@
 export const PAYMENT_METHODS = ["TRANSFER", "TUNAI", "LAINNYA"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+/**
+ * Methods a STORED payment can have: the admin's, plus ONLINE, recorded by the system when
+ * an online order is paid (docs/features/16-pemesanan-online.md rule 14) and never editable.
+ */
+export const RECORDED_PAYMENT_METHODS = [...PAYMENT_METHODS, "ONLINE"] as const;
+export type RecordedPaymentMethod = (typeof RECORDED_PAYMENT_METHODS)[number];
+
+export const PAYMENT_METHOD_LABELS: Record<RecordedPaymentMethod, string> = {
   TRANSFER: "Transfer",
   TUNAI: "Tunai",
   LAINNYA: "Lainnya",
+  ONLINE: "Online (Midtrans)",
 };
 
 /** Rule 2. */

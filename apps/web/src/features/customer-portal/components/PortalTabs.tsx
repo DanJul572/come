@@ -23,7 +23,13 @@ export function isPortalPanel(value: unknown): value is PortalPanelKey {
   return value === "pengaturan" || isPortalTab(value);
 }
 
+/** Preparing a paid online order (fitur 16 rule 17): no WhatsApp message or RSVPs yet. */
+export const PREPARING_TABS: readonly PortalTabKey[] = ["konten", "tamu"];
+export const ALL_TABS: readonly PortalTabKey[] = PORTAL_TABS.map((tab) => tab.key);
+
 interface PortalTabsProps {
+  /** The tabs shown, in PORTAL_TABS order. */
+  tabs: readonly PortalTabKey[];
   /** Pengaturan selects no tab. */
   active: PortalPanelKey;
   onChange: (tab: PortalTabKey) => void;
@@ -36,7 +42,7 @@ interface PortalTabsProps {
  * The portal's tabs: a bar at the bottom of the screen on phones, where the thumb is,
  * and a row under the header from 768 px (docs/features/11-portal-customer.md §8).
  */
-export function PortalTabs({ active, onChange, dirty, variant }: PortalTabsProps) {
+export function PortalTabs({ tabs, active, onChange, dirty, variant }: PortalTabsProps) {
   const bottom = variant === "bottom";
   return (
     <div
@@ -44,11 +50,12 @@ export function PortalTabs({ active, onChange, dirty, variant }: PortalTabsProps
       aria-label="Bagian halaman kelola"
       className={cn(
         bottom
-          ? "fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-30 grid border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
           : "hidden gap-1 border-b md:flex",
+        bottom && (tabs.length === 2 ? "grid-cols-2" : "grid-cols-4"),
       )}
     >
-      {PORTAL_TABS.map(({ key, label, Icon }) => {
+      {PORTAL_TABS.filter((tab) => tabs.includes(tab.key)).map(({ key, label, Icon }) => {
         const selected = key === active;
         return (
           <button

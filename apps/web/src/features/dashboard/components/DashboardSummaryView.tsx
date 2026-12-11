@@ -10,6 +10,7 @@ import { EndingSoonList } from "./EndingSoonList";
 import { RecentDraftList } from "./RecentDraftList";
 import { RevenueCard } from "./RevenueCard";
 import { StatusCards } from "./StatusCards";
+import { PaidNotPublishedList } from "./PaidNotPublishedList";
 import { UnpaidList } from "./UnpaidList";
 
 /** /admin: the Ringkasan page (docs/features/13-dashboard-admin.md §4 and §8). */
@@ -49,6 +50,7 @@ function SummaryContent({ data }: { data: DashboardSummary }) {
       <RevenueCard revenue={data.revenueThisMonth} />
       <EndingSoonList endingSoon={data.endingSoon} today={today} />
       <UnpaidList unpaid={data.unpaidActivated} />
+      <PaidNotPublishedList items={data.paidNotPublished} today={today} />
       <RecentDraftList drafts={data.recentDrafts} draftCount={statusCounts.DRAF} today={today} />
     </div>
   );

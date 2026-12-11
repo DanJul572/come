@@ -7,7 +7,7 @@ import {
   getDemoInvitation,
   readGuestNameParam,
 } from "@/features/invitation-view";
-import { DemoOrderBar, getCatalogTemplate, getOrderHref } from "@/features/landing";
+import { DemoOrderBar, getCatalogTemplate, getOrderHref, isOnlineOrderOn } from "@/features/landing";
 import { getServerEnv } from "@/shared/lib/server-env";
 
 export async function generateMetadata({ params }: PageProps<"/demo/[template]">): Promise<Metadata> {
@@ -24,9 +24,13 @@ export async function generateMetadata({ params }: PageProps<"/demo/[template]">
  */
 export default async function DemoPage({ params, searchParams }: PageProps<"/demo/[template]">) {
   const { template } = await params;
-  const [demo, forSale] = await Promise.all([getDemoInvitation(template), getCatalogTemplate(template)]);
+  const [demo, forSale, onlineOrder] = await Promise.all([
+    getDemoInvitation(template),
+    getCatalogTemplate(template),
+    isOnlineOrderOn(),
+  ]);
   if (!demo) notFound();
-  const orderHref = forSale ? getOrderHref(forSale, getServerEnv().contactWhatsapp) : null;
+  const orderHref = forSale ? getOrderHref(forSale, { onlineOrder, contactWhatsapp: getServerEnv().contactWhatsapp }) : null;
   return (
     <>
       <InvitationPage result={demo} mode="demo" freeName={readGuestNameParam((await searchParams).to)} />

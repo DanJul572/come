@@ -10,8 +10,13 @@ import {
   getCategory,
   getContentValidationMode,
   getEffectiveStatus,
+  PUBLISH_EVENT_PASSED_MESSAGE,
+  PUBLISH_FAILED_MESSAGE,
+  canChangeInPortal,
   getPortalAccessLevel,
   getSlugFormatError,
+  onlineEndsAtDay,
+  toWibDate,
   validateContent,
   type AnyCategoryDefinition,
   type ApiErrorDetail,
@@ -29,12 +34,14 @@ import {
   type ListInvitationsQuery,
   type PortalContent,
   type PortalSettings,
+  type PublishResult,
   type SaveInvitationContentInput,
   type SlugAvailability,
   type UpdateDemoMusicInput,
   type UpdateInvitationSettingsData,
   type UpdatePortalSettingsData,
 } from "@come/shared";
+import { randomBytes } from "node:crypto";
 import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../shared/errors/AppError";
 import { config } from "../../shared/lib/config";
@@ -133,6 +140,7 @@ function toListItem(row: InvitationRow, now: Date): InvitationListItem {
     templateAvailable: row.template?.isAvailable ?? true,
     status: row.status,
     effectiveStatus: effectiveStatusOf(row, now),
+    source: row.source,
     eventDate: toIsoDay(row.eventDate),
     endsAt: row.endsAt?.toISOString() ?? null,
     customerName: row.customerName,
@@ -170,6 +178,10 @@ function toDetail(row: InvitationRow): InvitationDetail {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     updatedVia: row.updatedVia,
+    source: row.source,
+    order: row.order
+      ? { code: row.order.code, status: row.order.status, paidAt: row.order.paidAt?.toISOString() ?? null }
+      : null,
   };
 }
 
@@ -192,7 +204,7 @@ function toPortalContent(row: InvitationRow): PortalContent {
     templateSlug: row.templateSlug ?? "",
     content: row.content as unknown as InvitationContent,
     effectiveStatus: effectiveStatusOf(row),
-    readOnly: getPortalAccessLevel(row) !== "write",
+    readOnly: !canChangeInPortal(getPortalAccessLevel(row)),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -207,7 +219,7 @@ function toPortalSettings(row: InvitationRow): PortalSettings {
     rsvpMaxPax: row.rsvpMaxPax,
     musicId: row.musicId,
     musicEnabled: row.musicEnabled,
-    readOnly: getPortalAccessLevel(row) !== "write",
+    readOnly: !canChangeInPortal(getPortalAccessLevel(row)),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -285,6 +297,25 @@ export function statusWhere(status: EffectiveStatus | undefined, now: Date): Pri
   }
 }
 
+/** What createFromOrder needs of an order. */
+export interface OnlineOrderInput {
+  categoryCode: string;
+  templateSlug: string;
+  customerName: string;
+  customerPhone: string;
+}
+
+const TEMPORARY_SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+/** Fitur 16 rule 13: "u-" + 8 random characters, changeable by the customer before publishing. */
+async function freeTemporarySlug(tx: Prisma.TransactionClient): Promise<string> {
+  for (;;) {
+    const bytes = randomBytes(8);
+    const slug = `u-${Array.from(bytes, (byte) => TEMPORARY_SLUG_ALPHABET[byte % 36]).join("")}`;
+    if (!(await tx.invitation.findUnique({ where: { slug }, select: { id: true } }))) return slug;
+  }
+}
+
 function portalUrlOf(token: string): string {
   return appUrl(`/kelola/${token}`);
 }
@@ -294,10 +325,74 @@ function portalUrlOf(token: string): string {
 // ---------------------------------------------------------------------------
 
 export const invitationService = {
+  /**
+   * Fitur 16 rule 13: the invitation of a paid online order, made INSIDE the order's
+   * transaction so a repeated notification never makes a second one. DRAF with its portal
+   * (token + PIN) already, a temporary slug u-xxxxxxxx and the category's starting content.
+   */
+  async createFromOrder(tx: Prisma.TransactionClient, order: OnlineOrderInput): Promise<{ id: string }> {
+    const category = requireCategoryOf(order);
+    const content = createDefaultContent(category) as InvitationContent;
+    const row = await tx.invitation.create({
+      data: {
+        categoryCode: category.code,
+        templateSlug: order.templateSlug,
+        slug: await freeTemporarySlug(tx),
+        content: toJson(content),
+        ...derivedFields(category, content),
+        source: "ONLINE",
+        customerName: order.customerName,
+        customerPhone: order.customerPhone,
+        previewToken: generateToken(),
+        portalToken: generateToken(),
+        portalPinEncrypted: encryptPin(generatePin()),
+      },
+      select: { id: true },
+    });
+    return row;
+  },
+
+  /**
+   * "Terbitkan" in the portal (fitur 16 rules 18–19): the activation checks of 04 §4.3, then
+   * AKTIF with ends_at = min(event + 30 days, payment + 12 months). Only for a paid online
+   * draft; once published only the admin changes the end date.
+   */
+  async publish(id: string, now: Date = new Date()): Promise<PublishResult> {
+    const row = await requireCustomerInvitation(id, true);
+    if (effectiveStatusOf(row, now) !== "DRAF") throw AppError.conflict("Undangan sudah diterbitkan");
+    const paidAt = row.order?.paidAt;
+    if (row.source !== "ONLINE" || !paidAt) throw AppError.conflict("Undangan ini tidak bisa diterbitkan dari portal");
+
+    const details: ApiErrorDetail[] = [];
+    const content = validateContent(requireCategoryOf(row), row.content, "full");
+    if (!content.success) details.push(...contentIssuesToDetails(content.issues));
+    const slugError = row.slug ? getSlugFormatError(row.slug) : "Slug wajib diisi";
+    if (slugError) details.push({ path: "slug", message: slugError });
+    if (row.template && !row.template.isAvailable) {
+      details.push({ path: "templateSlug", message: "Template ini tidak tersedia lagi. Hubungi admin." });
+    }
+    const endsAt = endOfDayWib(onlineEndsAtDay(toIsoDay(row.eventDate), toWibDate(paidAt)));
+    if (row.rsvpDeadline && row.rsvpDeadline.getTime() > endsAt.getTime()) {
+      details.push({ path: "rsvpDeadline", message: `${RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE} (${toWibDate(endsAt)})` });
+    }
+    if (details.length > 0) throw new AppError(422, "VALIDATION_ERROR", PUBLISH_FAILED_MESSAGE, details);
+    if (endsAt.getTime() <= now.getTime()) throw new AppError(422, "VALIDATION_ERROR", PUBLISH_EVENT_PASSED_MESSAGE);
+
+    const published = await invitationRepository.updateIfStatus(id, ["DRAFT"], {
+      status: "ACTIVE",
+      activatedAt: now,
+      endsAt,
+      ...authorship({ kind: "customer" }),
+    });
+    if (!published) throw AppError.conflict("Status undangan baru saja berubah. Muat ulang halaman.");
+    return { publicUrl: appUrl(`/${row.slug}`), endsAt: endsAt.toISOString() };
+  },
+
   async list(query: ListInvitationsQuery): Promise<InvitationListPage> {
     const now = new Date();
     const where: Prisma.InvitationWhereInput = { isDemo: false, ...statusWhere(query.status, now) };
     if (query.category) where.categoryCode = query.category;
+    if (query.source) where.source = query.source;
     if (query.q) {
       const contains = { contains: query.q, mode: "insensitive" } as const;
       where.AND = [{ OR: [{ title: contains }, { slug: contains }, { customerName: contains }] }];
@@ -544,12 +639,14 @@ export const invitationService = {
     if (details.length > 0) throw new AppError(422, "VALIDATION_ERROR", ACTIVATION_FAILED_MESSAGE, details);
 
     const firstActivation = row.activatedAt === null || row.portalToken === null || row.portalPinEncrypted === null;
-    const pin = firstActivation ? generatePin() : decryptPin(row.portalPinEncrypted!);
+    // An online draft already has its portal and PIN (fitur 16 rule 13): the customer keeps them.
+    const hasPin = row.portalToken !== null && row.portalPinEncrypted !== null;
+    const pin = hasPin ? decryptPin(row.portalPinEncrypted!) : generatePin();
     const data: Prisma.InvitationUncheckedUpdateManyInput = { status: "ACTIVE", ...authorship({ kind: "admin", adminId }) };
     if (firstActivation) {
       data.activatedAt = row.activatedAt ?? now;
       data.portalToken = row.portalToken ?? generateToken();
-      data.portalPinEncrypted = encryptPin(pin);
+      if (!hasPin) data.portalPinEncrypted = encryptPin(pin);
     }
 
     const activated = await invitationRepository.updateIfStatus(id, ["DRAFT", "INACTIVE"], data);

@@ -40,4 +40,6 @@ export interface CatalogTemplate {
 
 export interface CatalogResponse {
   items: CatalogTemplate[];
+  /** A payment gateway is set up: "Pesan" opens the online checkout, otherwise WhatsApp (fitur 16). */
+  onlineOrder: boolean;
 }

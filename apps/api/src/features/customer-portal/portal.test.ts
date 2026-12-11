@@ -127,6 +127,8 @@ describe("POST /api/portal/:token/login", () => {
       endsAt: expect.any(String),
       eventDate: pernikahan.getEventDate(pernikahan.demoContent),
       readOnly: false,
+      preparing: false,
+      previewUrl: expect.stringMatching(/^http:\/\/localhost:3000\/preview\//),
     });
   });
 

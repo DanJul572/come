@@ -1,5 +1,5 @@
 import type { Image } from "../categories/types";
-import type { PaymentMethod } from "../payment/constants";
+import type { RecordedPaymentMethod } from "../payment/constants";
 
 /** API response shapes of the payment endpoints (docs/features/12-pembayaran.md §7). */
 
@@ -9,8 +9,12 @@ export interface PaymentItem {
   amount: number;
   /** YYYY-MM-DD */
   paidAt: string;
-  method: PaymentMethod;
+  method: RecordedPaymentMethod;
   note: string | null;
+  /** ONLINE: recorded from a paid order, cannot be changed or deleted (fitur 16 rule 14). */
+  locked: boolean;
+  /** The online order it came from, e.g. "COME-20261211-AB12CD". */
+  orderCode: string | null;
   /** Shown on admin pages only (rule 6). */
   proof: Image | null;
   /** null when the admin no longer exists. */

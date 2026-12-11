@@ -107,7 +107,7 @@ apps/api/src/
 │   ├── public-invitation/
 │   ├── payment/
 │   ├── dashboard/
-│   └── order/                    # pesanan online & gateway Midtrans (fitur 16, rencana)
+│   └── order/                    # pesanan online & gateway Midtrans/mock (fitur 16)
 ├── shared/
 │   ├── middlewares/              # errorHandler, csrfGuard (middleware yang tidak bergantung pada fitur)
 │   ├── lib/                      # prisma, logger, config (env), session
@@ -132,10 +132,9 @@ prisma/
 ```
 apps/web/src/
 ├── app/                              # HANYA routing; halaman tipis yang memanggil fitur
-│   ├── (site)/                       # route group: landing `/` + syarat-ketentuan, kebijakan-refund, kontak (fitur 14)
+│   ├── (site)/                       # route group: landing `/` + syarat-ketentuan, kebijakan-refund, kontak (fitur 14),
+│   │                                 #   pesan/[template] (checkout) dan pesanan/[token] (status pesanan) (fitur 16)
 │   ├── robots.ts  sitemap.ts         # fitur 14
-│   ├── pesan/[template]/page.tsx     # checkout (fitur 16, rencana)
-│   ├── pesanan/[token]/page.tsx      # status pesanan (fitur 16, rencana)
 │   ├── [slug]/page.tsx               # undangan publik
 │   ├── demo/[template]/page.tsx      # demo template
 │   ├── preview/[token]/page.tsx      # preview customer

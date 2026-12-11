@@ -1,4 +1,4 @@
-import { LayoutDashboard, LayoutTemplate, Mail, Music, Tags, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, LayoutTemplate, Mail, Music, ShoppingBag, Tags, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -12,6 +12,7 @@ export interface NavItem {
 export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Ringkasan", href: "/admin", icon: LayoutDashboard },
   { label: "Undangan", href: "/admin/undangan", icon: Mail },
+  { label: "Pesanan", href: "/admin/pesanan", icon: ShoppingBag },
   { label: "Template", href: "/admin/template", icon: LayoutTemplate },
   { label: "Kategori", href: "/admin/kategori", icon: Tags },
   { label: "Musik", href: "/admin/musik", icon: Music },

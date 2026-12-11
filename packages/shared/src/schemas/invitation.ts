@@ -127,6 +127,8 @@ export const INVITATION_PAGE_SIZE_MAX = 100;
 export const listInvitationsQuerySchema = z.object({
   status: z.enum(EFFECTIVE_STATUSES, { error: "Status tidak valid" }).optional(),
   category: z.string().trim().min(1).optional(),
+  /** Fitur 16 rule 22: ordered through the admin or online. */
+  source: z.enum(["ADMIN", "ONLINE"], { error: "Sumber tidak valid" }).optional(),
   q: z.string().trim().max(100, { error: "Pencarian maksimal 100 karakter" }).optional(),
   page: z.coerce.number({ error: "Halaman tidak valid" }).int().min(1, { error: "Halaman tidak valid" }).default(1),
   pageSize: z.coerce

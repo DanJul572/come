@@ -2,4 +2,4 @@
 export { ensureDemoInvitations } from "./invitation.demo";
 export { createInvitationPortalRouter } from "./invitation.portal.routes";
 export { createCategoryDemoRouter, createInvitationRouter } from "./invitation.routes";
-export { invitationService, statusWhere, type InvitationActor } from "./invitation.service";
+export { invitationService, statusWhere, type InvitationActor, type OnlineOrderInput } from "./invitation.service";

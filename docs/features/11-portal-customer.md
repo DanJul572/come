@@ -68,7 +68,7 @@ Tab "Akses Customer" ──▶ "Buat PIN Baru" ──▶ konfirmasi
 
 | Status | Akses portal |
 |---|---|
-| DRAF | Tertutup (403 `PORTAL_CLOSED`). Pengecualian fitur [16](16-pemesanan-online.md): DRAF yang sudah punya link kelola (dibeli online) → mode persiapan |
+| DRAF | Tertutup (403 `PORTAL_CLOSED`). Pengecualian fitur [16](16-pemesanan-online.md): DRAF yang dibeli online (`source = ONLINE`) → mode persiapan (Konten, Tamu, Pengaturan, Terbitkan) |
 | AKTIF | Penuh: kelola tamu, pesan WA, kirim, lihat & unduh RSVP |
 | NONAKTIF | Tertutup (403 `PORTAL_CLOSED`) |
 | BERAKHIR | Hanya baca: lihat tamu, lihat pesan WA, lihat & unduh RSVP |

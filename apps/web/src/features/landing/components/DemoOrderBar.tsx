@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { formatRupiah } from "@/shared/lib/format";
+import { orderLinkProps } from "../lib/order";
 
 interface DemoOrderBarProps {
   name: string;
@@ -35,9 +36,7 @@ export function DemoOrderBar({ name, price, orderHref }: DemoOrderBarProps) {
           <p className="text-xs text-white/70">{formatRupiah(price)}</p>
         </div>
         <a
-          href={orderHref}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...orderLinkProps(orderHref)}
           className="inline-flex h-11 shrink-0 items-center rounded-full bg-white px-5 text-sm font-semibold text-black hover:bg-white/90"
         >
           Pesan template ini

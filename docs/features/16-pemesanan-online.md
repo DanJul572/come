@@ -1,6 +1,6 @@
 # Fitur 16 — Pemesanan & Pembayaran Online (Midtrans)
 
-> Status: Draf v1 · 11 Desember 2026 · **belum dibangun**
+> Status: v2 · 11 Desember 2026 · **dibangun** (diuji dengan gateway `mock`; uji Midtrans Sandbox menunggu kunci)
 > Keputusan: [00-kuesioner-fitur-14.md](../00-kuesioner-fitur-14.md) (A1 tahap 3, A2, C1–C6, D1–D3, F1–F2, G, H)
 > Membutuhkan fitur [14](14-landing-katalog.md) dan [15](15-konten-customer.md). Mengubah prinsip 4 di
 > [00-overview.md](../00-overview.md): pembayaran bisa di luar aplikasi (admin) **atau** online (Midtrans).
@@ -54,7 +54,8 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
 7. Customer membayar tepat harga template; biaya Midtrans ditanggung penjual.
 
 ### Verifikasi pembayaran
-8. Webhook dikecualikan dari `csrfGuard` **hanya** untuk path notifikasi. Wajib:
+8. Webhook tidak perlu pengecualian `csrfGuard`: notifikasi Midtrans berupa JSON tanpa header `Origin`, yang
+   memang dilewatkan guard. Wajib:
    `signature_key = SHA512(order_id + status_code + gross_amount + ServerKey)` cocok, `gross_amount` sama dengan
    `orders.amount`, lalu status dikonfirmasi ulang ke Status API sebelum diproses.
 9. Lunas = `settlement`, atau `capture` dengan `fraud_status = accept`. `deny/failure` → FAILED, `cancel` →
@@ -62,9 +63,10 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
 10. Pemrosesan **idempoten** dalam satu transaksi dengan kunci baris `orders`: notifikasi ganda tidak membuat
     undangan atau pembayaran kedua. Transisi dari PAID hanya ke REFUNDED.
 11. Halaman pesanan memicu cek status ke Midtrans (paling sering sekali per 10 detik per pesanan) sebagai cadangan.
-12. **Gateway**: modul dengan `createTransaction`, `getStatus`, `verifySignature`. Implementasi `midtrans` dan
-    `mock`, dipilih env `PAYMENT_GATEWAY` (default `mock` jika `MIDTRANS_SERVER_KEY` kosong). `mock` **ditolak
-    saat `NODE_ENV=production`**. Mode `mock` menampilkan tombol *Simulasikan lunas / gagal / kedaluwarsa* di
+12. **Gateway**: modul dengan `createTransaction`, `getStatus`, `verifyNotification`. Implementasi `midtrans` dan
+    `mock`, dipilih env `PAYMENT_GATEWAY`. Jika kosong: `midtrans` bila kunci terisi, selain itu `mock` di
+    development/test dan **pemesanan online mati** di produksi (tombol Pesan kembali ke WhatsApp, katalog memberi
+    `onlineOrder: false`). `mock` **ditolak saat `NODE_ENV=production`** (API tidak mau start). Mode `mock` menampilkan tombol *Simulasikan lunas / gagal / kedaluwarsa* di
     halaman pesanan, yang memakai jalur pemrosesan yang sama (kecuali cek tanda tangan).
 
 ### Setelah lunas
@@ -78,8 +80,11 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
     Undangan tidak dinonaktifkan otomatis.
 
 ### Mode persiapan & terbit
-17. Portal undangan DRAF yang **sudah punya `portal_token`** dibuka dalam **mode persiapan**: tab Konten (default),
-    Pengaturan (slug), Tamu, Pratinjau. Pesan WA dan Kirim belum aktif. DRAF tanpa portal dan NONAKTIF tetap tertutup.
+17. Portal undangan DRAF dengan `source = ONLINE` dibuka dalam **mode persiapan** (`getPortalAccessLevel` →
+    `prepare`): tab Konten (default) dan Tamu, Pengaturan (slug masih bisa diubah) dari menu ⋯, Pratinjau lewat link
+    preview. Pesan WA hanya bisa dibaca (dipakai daftar tamu), tidak bisa diubah; Kirim/tandai terkirim dan Kehadiran
+    belum aktif (403 `PORTAL_PREPARING_MESSAGE`). DRAF buatan admin dan NONAKTIF tetap tertutup. Jika admin
+    mengaktifkan undangan online dari panel admin, PIN customer tetap sama.
 18. **Terbitkan** (`POST /api/portal/:token/publish`) menjalankan validasi aktivasi [04](04-undangan.md) §4.3
     (konten wajib, slug valid, template tersedia), lalu AKTIF. Error ditandai per section.
 19. `ends_at` dihitung saat terbit **pertama**: `min(tanggal acara + 30 hari, tanggal lunas + 12 bulan)`, pukul
@@ -112,39 +117,54 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
 | GET | `/api/admin/orders` | daftar pesanan (filter, pagination) |
 
 Env API: `PAYMENT_GATEWAY`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`.
-Env web: `MIDTRANS_CLIENT_KEY` dan `MIDTRANS_IS_PRODUCTION` untuk memuat `snap.js`.
+Web tidak butuh env Midtrans: `GET /api/public/orders/:token` mengirim `snap.clientKey` (kunci publik) dan
+`isProduction` untuk memuat `snap.js`.
 
 ## 8. Halaman / UI
 - **`/pesan/<template>`**: ringkasan template (gambar mini, nama, harga), form aturan 2, tombol **Bayar
   Rp150.000**. Mobile-first.
 - **`/pesanan/<token>`** (`noindex`, `no-referrer`): status (Menunggu + hitung mundur + "Bayar sekarang" / Lunas /
   Kedaluwarsa / Gagal), aturan 15 saat lunas.
-- **Portal mode persiapan**: banner *"Undangan belum terbit. Lengkapi isi lalu tekan Terbitkan."*, tombol
-  **Terbitkan** menempel di bawah, dialog hasil berisi link undangan.
-- **Admin**: menu Pesanan, badge sumber, daftar dashboard aturan 23, info pesanan di tab Pembayaran.
+- **Portal mode persiapan**: banner *"Undangan belum terbit. Lengkapi isinya, lalu tekan Terbitkan."*, tombol
+  **Terbitkan** di header yang menempel di atas (bagian bawah sudah dipakai bilah Simpan dan navigasi tab). Dialog:
+  konfirmasi → daftar yang belum lengkap (bagian Konten ditandai lewat **Lengkapi Konten**, slug/batas RSVP lewat
+  **Buka Pengaturan**) → hasil berisi link undangan, Salin, Lihat Undangan, Kirim ke Tamu. Perubahan yang belum
+  disimpan harus disimpan dulu.
+- **Admin**: menu **Pesanan** (`/admin/pesanan`), filter **Sumber** + badge *"Dibeli online"* di daftar undangan,
+  badge dan baris pesanan (kode, status, waktu lunas) di detail, peringatan refund, catatan ONLINE terkunci (ikon
+  gembok) di tab Pembayaran, daftar dashboard aturan 23 dengan tombol WhatsApp pengingat.
 
-## 9. Struktur Kode (rencana)
+## 9. Struktur Kode
 ```
+packages/shared/src/order/constants.ts      # status, label, batas, onlineEndsAtDay (aturan 19), pesan
+packages/shared/src/schemas/order.ts        # createOrderSchema, simulateOrderSchema, listOrdersQuerySchema
+packages/shared/src/types/order.ts          # PublicOrder, AdminOrderItem, PublishResult
+packages/shared/src/portal/access.ts        # level "prepare" (aturan 17)
+apps/api/prisma/migrations/20261211130000_online_orders/
 apps/api/src/features/order/
-├── order.public.routes.ts  order.admin.routes.ts  order.controller.ts
-├── order.service.ts        # checkout, proses notifikasi (idempoten), kedaluwarsa
-├── order.repository.ts
-├── gateway/ (gateway.ts, midtrans.gateway.ts, mock.gateway.ts)
+├── gateway/ (gateway.ts, midtrans.gateway.ts, mock.gateway.ts, index.ts)
+├── order.service.ts        # checkout, proses status (idempoten, kunci baris), kedaluwarsa, cek, simulasi, webhook
+├── order.repository.ts  order.controller.ts  order.public.routes.ts  order.admin.routes.ts  order.rateLimit.ts
 └── order.test.ts
-apps/web/src/app/pesan/[template]/page.tsx  pesanan/[token]/page.tsx  admin/(protected)/pesanan/page.tsx
-apps/web/src/features/order/
+apps/api/src/features/invitation/invitation.service.ts   # createFromOrder, publish
+apps/web/src/app/(site)/pesan/[template]/  (site)/pesanan/[token]/  admin/(protected)/pesanan/
+apps/web/src/features/order/                # CheckoutPage/Form, OrderStatusView, useSnap, OrderTable
+apps/web/src/features/customer-portal/components/PublishDialog.tsx
 ```
 
 ## 10. Kriteria Penerimaan
-- [ ] Pesanan baru berharga sama dengan harga template saat checkout.
-- [ ] Notifikasi dengan tanda tangan atau nominal salah ditolak dan tidak mengubah apa pun.
-- [ ] Notifikasi lunas yang dikirim dua kali hanya membuat satu undangan dan satu catatan pembayaran.
-- [ ] Setelah lunas, halaman pesanan menampilkan link kelola + PIN yang bisa dipakai masuk portal.
-- [ ] Mode persiapan: konten bisa diisi; Terbitkan ditolak jika konten wajib belum lengkap; berhasil → AKTIF dengan
+- [x] Pesanan baru berharga sama dengan harga template saat checkout.
+- [x] Notifikasi dengan tanda tangan atau nominal salah ditolak dan tidak mengubah apa pun.
+- [x] Notifikasi lunas yang dikirim dua kali hanya membuat satu undangan dan satu catatan pembayaran.
+- [x] Setelah lunas, halaman pesanan menampilkan link kelola + PIN yang bisa dipakai masuk portal.
+- [x] Mode persiapan: konten bisa diisi; Terbitkan ditolak jika konten wajib belum lengkap; berhasil → AKTIF dengan
       `ends_at` sesuai aturan 19.
-- [ ] Pembayaran online masuk pendapatan bulan ini dan tidak bisa diubah/dihapus admin.
-- [ ] Mode `mock` tidak bisa aktif di produksi.
-- [ ] Seluruh alur bisa diuji di development tanpa akun Midtrans (mode `mock`), dan dengan Sandbox setelah kunci diisi.
+- [x] Pembayaran online masuk pendapatan bulan ini dan tidak bisa diubah/dihapus admin.
+- [x] Mode `mock` tidak bisa aktif di produksi.
+- [x] Seluruh alur bisa diuji di development tanpa akun Midtrans (mode `mock`).
+- [ ] Alur yang sama lolos dengan Midtrans Sandbox setelah kunci diisi.
 
 ## 11. Pertanyaan Terbuka
-- Kunci Sandbox Midtrans disiapkan pemilik usaha menjelang pengujian akhir fitur ini.
+- Kunci Sandbox Midtrans disiapkan pemilik usaha untuk pengujian akhir: `MIDTRANS_SERVER_KEY`,
+  `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false` di `apps/api/.env`, lalu URL notifikasi publik (ngrok atau
+  Cloudflare Tunnel) ke `/api/public/payments/midtrans/notification` di dashboard Midtrans.

@@ -3,6 +3,7 @@ import type {
   PortalInfo,
   PortalMusicOption,
   PortalSettings,
+  PublishResult,
   SaveInvitationContentInput,
   UpdatePortalSettingsInput,
 } from "@come/shared";
@@ -31,4 +32,6 @@ export const portalApi = {
       body: input,
     }),
   music: (token: string) => apiRequest<PortalMusicOption[]>(`${base(token)}/music`),
+  /** docs/features/16-pemesanan-online.md rule 18. */
+  publish: (token: string) => apiRequest<PublishResult>(`${base(token)}/publish`, { method: "POST" }),
 };

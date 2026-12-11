@@ -6,7 +6,8 @@ import {
   GUEST_PHONE_TAKEN_MESSAGE,
   GUEST_READ_ONLY_MESSAGE,
   formatPhone,
-  getEffectiveStatus,
+  PORTAL_PREPARING_MESSAGE,
+  getPortalAccessLevel,
   guestDuplicateInFileMessage,
   normalizePhoneQuery,
   type BulkDeleteGuestsInput,
@@ -83,9 +84,10 @@ async function requireInvitation(invitationId: string, actor: GuestActor, write:
   if (!invitation || invitation.isDemo) throw AppError.notFound(INVITATION_NOT_FOUND_MESSAGE);
   if (actor.kind === "admin") return invitation;
 
-  const status = getEffectiveStatus({ status: invitation.status, endsAt: invitation.endsAt });
-  if (status === "AKTIF") return invitation;
-  if (status === "BERAKHIR") {
+  // Fitur 16 rule 17: guests can already be added while a paid online order is prepared.
+  const access = getPortalAccessLevel(invitation);
+  if (access === "write" || access === "prepare") return invitation;
+  if (access === "read") {
     if (write) throw AppError.forbidden(GUEST_READ_ONLY_MESSAGE);
     return invitation;
   }
@@ -246,6 +248,10 @@ export const guestService = {
    */
   async setSent(invitationId: string, guestId: string, sent: boolean, actor: GuestActor): Promise<GuestItem> {
     const invitation = await requireInvitation(invitationId, actor, true);
+    // Nothing can be sent before the invitation is published (fitur 16 rule 17).
+    if (actor.kind === "customer" && getPortalAccessLevel(invitation) === "prepare") {
+      throw AppError.forbidden(PORTAL_PREPARING_MESSAGE);
+    }
     const row = await guestRepository.setSentAt(invitationId, guestId, sent ? new Date() : null);
     if (!row) throw AppError.notFound(GUEST_NOT_FOUND_MESSAGE);
     return toItem(row, invitation);

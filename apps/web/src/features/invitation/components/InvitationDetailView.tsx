@@ -1,6 +1,6 @@
 "use client";
 
-import { toWibDate } from "@come/shared";
+import { ORDER_STATUS_LABELS, toWibDate } from "@come/shared";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
@@ -11,6 +11,7 @@ import { formatDateTime, formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
 import { Alert } from "@/shared/ui/alert";
+import { Badge } from "@/shared/ui/badge";
 import { buttonClassName } from "@/shared/ui/button";
 import { CopyButton } from "@/shared/ui/copy-button";
 import { LoadError } from "@/shared/ui/load-error";
@@ -114,6 +115,10 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
                 {data.title || <span className="text-muted-foreground italic">Belum ada judul</span>}
               </h1>
               <StatusBadge status={data.effectiveStatus} />
+              {/* Fitur 16 rule 22. */}
+              {data.source === "ONLINE" ? (
+                <Badge className="border-transparent bg-sky-100 text-sky-800">Dibeli online</Badge>
+              ) : null}
             </div>
             <p className="text-sm text-muted-foreground">
               <span className="font-mono">/{data.slug}</span> · {data.categoryLabel} · {data.templateName}
@@ -122,6 +127,12 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
             {/* Fitur 15 rule 4: the last save of content or settings came from the portal. */}
             {data.updatedVia === "PORTAL" ? (
               <p className="text-sm text-muted-foreground">Terakhir diubah customer, {formatDateTime(data.updatedAt)}</p>
+            ) : null}
+            {data.order ? (
+              <p className="text-sm text-muted-foreground">
+                Pesanan <span className="font-mono">{data.order.code}</span> · {ORDER_STATUS_LABELS[data.order.status]}
+                {data.order.paidAt ? `, ${formatDateTime(data.order.paidAt)}` : ""}
+              </p>
             ) : null}
           </div>
           <div className="flex flex-wrap items-start gap-2">
@@ -171,6 +182,17 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
             >
               Catat sekarang
             </button>
+          </p>
+        ) : null}
+        {/* Fitur 16 rule 16: refunded in Midtrans; the invitation is not closed by itself. */}
+        {data.order?.status === "REFUNDED" ? (
+          <Alert variant="warning">
+            Pembayaran pesanan online ini sudah dikembalikan (refund). Nonaktifkan undangan jika tidak boleh dipakai lagi.
+          </Alert>
+        ) : null}
+        {data.source === "ONLINE" && data.effectiveStatus === "DRAF" ? (
+          <p className="text-sm text-muted-foreground">
+            Sudah dibayar online. Customer sedang menyiapkan isi dan akan menerbitkannya sendiri dari halaman kelola.
           </p>
         ) : null}
         {data.effectiveStatus === "BERAKHIR" ? (

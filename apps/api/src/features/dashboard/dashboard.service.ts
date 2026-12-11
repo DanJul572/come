@@ -1,6 +1,7 @@
 import {
   DASHBOARD_ENDING_SOON_DAYS,
   DASHBOARD_ENDING_SOON_LIMIT,
+  DASHBOARD_PAID_NOT_PUBLISHED_DAYS,
   DASHBOARD_SHORT_LIST_LIMIT,
   EFFECTIVE_STATUSES,
   addDays,
@@ -37,12 +38,21 @@ export const dashboardService = {
       payments: { none: {} },
     };
 
-    const [counts, revenue, endingSoon, recentDrafts, unpaid] = await Promise.all([
+    // Fitur 16 rule 23: bought online, paid at least 7 days ago, still DRAF.
+    const paidNotPublishedWhere: Prisma.InvitationWhereInput = {
+      ...notDemo,
+      source: "ONLINE",
+      status: "DRAFT",
+      order: { paidAt: { lte: new Date(now.getTime() - DASHBOARD_PAID_NOT_PUBLISHED_DAYS * 24 * 60 * 60 * 1000) } },
+    };
+
+    const [counts, revenue, endingSoon, recentDrafts, unpaid, paidNotPublished] = await Promise.all([
       dashboardRepository.countEach(EFFECTIVE_STATUSES.map((status) => ({ ...notDemo, ...statusWhere(status, now) }))),
       paymentService.revenueOfMonth(year, month),
       dashboardRepository.findEndingSoon(endingSoonWhere, DASHBOARD_ENDING_SOON_LIMIT),
       dashboardRepository.findRecentDrafts({ ...notDemo, ...statusWhere("DRAF", now) }, DASHBOARD_SHORT_LIST_LIMIT),
       dashboardRepository.findUnpaidActivated(unpaidWhere, DASHBOARD_SHORT_LIST_LIMIT),
+      dashboardRepository.findPaidNotPublished(paidNotPublishedWhere, DASHBOARD_SHORT_LIST_LIMIT),
     ]);
 
     const statusCounts = Object.fromEntries(
@@ -78,6 +88,16 @@ export const dashboardService = {
           activatedAt: row.activatedAt!.toISOString(), // the where-clause requires activated_at
         })),
         total: unpaid.total,
+      },
+      paidNotPublished: {
+        items: paidNotPublished.rows.map((row) => ({
+          id: row.id,
+          title: row.title,
+          customerName: row.customerName,
+          customerPhone: row.customerPhone,
+          paidAt: row.order!.paidAt!.toISOString(), // the where-clause requires a paid order
+        })),
+        total: paidNotPublished.total,
       },
       today,
     };

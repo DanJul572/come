@@ -19,6 +19,9 @@ export type ApiErrorCode =
   | "INVALID_PIN"
   | "LOCKED"
   | "PORTAL_CLOSED"
+  /** Online orders (docs/features/16-pemesanan-online.md): no gateway set up (503), or it failed (502). */
+  | "ONLINE_ORDER_DISABLED"
+  | "GATEWAY_ERROR"
   | "INTERNAL_ERROR";
 
 export interface ApiErrorDetail {

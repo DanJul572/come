@@ -22,7 +22,7 @@ export const mediaRepository = {
 
   /** Read-only use of the invitations table: may the customer upload (fitur 15 rule 2)? */
   findInvitationStatus(id: string) {
-    return prisma.invitation.findUnique({ where: { id }, select: { isDemo: true, status: true, endsAt: true } });
+    return prisma.invitation.findUnique({ where: { id }, select: { isDemo: true, status: true, endsAt: true, source: true } });
   },
 
   countOfInvitation(invitationId: string) {

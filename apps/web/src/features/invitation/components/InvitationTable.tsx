@@ -6,6 +6,7 @@ import {
   INVITATION_PAGE_SIZE_DEFAULT,
   toWibDate,
   type EffectiveStatus,
+  type InvitationSource,
 } from "@come/shared";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -29,7 +30,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useInvitations } from "../queries/useInvitations";
 import { StatusBadge } from "@/shared/ui/status-badge";
 
-type UrlChanges = Partial<Record<"status" | "category" | "q" | "page", string | number | null>>;
+type UrlChanges = Partial<Record<"status" | "category" | "source" | "q" | "page", string | number | null>>;
+
+const SOURCE_LABELS: Record<InvitationSource, string> = { ADMIN: "Lewat admin", ONLINE: "Dibeli online" };
+
+function isInvitationSource(value: string | null): value is InvitationSource {
+  return value === "ADMIN" || value === "ONLINE";
+}
 
 function isEffectiveStatus(value: string | null): value is EffectiveStatus {
   return (EFFECTIVE_STATUSES as readonly string[]).includes(value ?? "");
@@ -57,6 +64,8 @@ export function InvitationTable() {
   const statusParam = searchParams.get("status");
   const status: EffectiveStatus | "" = isEffectiveStatus(statusParam) ? statusParam : "";
   const category = searchParams.get("category") ?? "";
+  const sourceParam = searchParams.get("source");
+  const source: InvitationSource | "" = isInvitationSource(sourceParam) ? sourceParam : "";
   const urlQ = searchParams.get("q") ?? "";
   const page = parsePageParam(searchParams.get("page"));
   const [pageSize, setPageSize] = usePageSize("invitations", INVITATION_PAGE_SIZE_DEFAULT);
@@ -81,6 +90,7 @@ export function InvitationTable() {
   const invitations = useInvitations({
     status: status || undefined,
     category: category || undefined,
+    source: source || undefined,
     q: urlQ || undefined,
     page,
     pageSize,
@@ -88,7 +98,7 @@ export function InvitationTable() {
 
   const total = invitations.data?.total ?? 0;
   const pageCount = pageCountOf(total, pageSize);
-  const filtered = status !== "" || category !== "" || urlQ !== "";
+  const filtered = status !== "" || category !== "" || source !== "" || urlQ !== "";
 
   // A page past the end (an old link, fewer invitations now): go to the last page that exists.
   const emptyPage = invitations.isSuccess && !invitations.isPlaceholderData && invitations.data.items.length === 0 && page > 1;
@@ -109,8 +119,8 @@ export function InvitationTable() {
         </Link>
       </div>
 
-      <div ref={listStart} className="grid scroll-mt-4 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
-        <div className="space-y-1.5">
+      <div ref={listStart} className="grid scroll-mt-4 gap-3 sm:grid-cols-3 lg:grid-cols-[minmax(0,1fr)_11rem_11rem_11rem]">
+        <div className="space-y-1.5 sm:col-span-3 lg:col-span-1">
           <Label htmlFor="invitation-search">Cari</Label>
           <Input
             id="invitation-search"
@@ -146,6 +156,21 @@ export function InvitationTable() {
             {categories.data?.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="invitation-source">Sumber</Label>
+          <Select
+            id="invitation-source"
+            value={source}
+            onChange={(event) => updateUrl({ source: event.target.value, page: null })}
+          >
+            <option value="">Semua sumber</option>
+            {(["ADMIN", "ONLINE"] as const).map((value) => (
+              <option key={value} value={value}>
+                {SOURCE_LABELS[value]}
               </option>
             ))}
           </Select>
@@ -197,6 +222,9 @@ export function InvitationTable() {
                         {item.title || <span className="text-muted-foreground italic">Belum ada judul</span>}
                       </Link>
                       <p className="font-mono text-xs text-muted-foreground">/{item.slug}</p>
+                      {item.source === "ONLINE" ? (
+                        <Badge className="mt-1 border-transparent bg-sky-100 text-sky-800">Dibeli online</Badge>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <p>{item.categoryLabel}</p>

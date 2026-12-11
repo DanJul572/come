@@ -8,6 +8,8 @@ export const DASHBOARD_ENDING_SOON_LIMIT = 50;
 export const DASHBOARD_SHORT_LIST_LIMIT = 5;
 /** "Akan berakhir" runs until the end of this day after today, in WIB (rule 6). */
 export const DASHBOARD_ENDING_SOON_DAYS = 7;
+/** "Sudah bayar, belum terbit": paid online at least this many days ago (fitur 16 rule 23). */
+export const DASHBOARD_PAID_NOT_PUBLISHED_DAYS = 7;
 
 /** An AKTIF invitation that ends within 7 days (rules 6–9). */
 export interface EndingSoonItem {
@@ -38,6 +40,15 @@ export interface UnpaidItem {
   activatedAt: string;
 }
 
+/** Bought online, paid more than a week ago, still not published (fitur 16 rule 23). */
+export interface PaidNotPublishedItem {
+  id: string;
+  title: string;
+  customerName: string | null;
+  customerPhone: string | null;
+  paidAt: string;
+}
+
 export interface DashboardSummary {
   /** Same filter as the invitation list, demo excluded (rule 4). */
   statusCounts: Record<EffectiveStatus, number>;
@@ -49,6 +60,8 @@ export interface DashboardSummary {
   recentDrafts: RecentDraftItem[];
   /** items: at most DASHBOARD_SHORT_LIST_LIMIT; total: all of them. */
   unpaidActivated: { items: UnpaidItem[]; total: number };
+  /** items: at most DASHBOARD_SHORT_LIST_LIMIT; total: all of them. */
+  paidNotPublished: { items: PaidNotPublishedItem[]; total: number };
   /** Today in WIB (YYYY-MM-DD), so "N hari lagi/lalu" does not depend on the device clock (rule 3). */
   today: string;
 }

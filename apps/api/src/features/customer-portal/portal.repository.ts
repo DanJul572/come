@@ -12,6 +12,8 @@ const portalInvitationSelect = {
   portalToken: true,
   portalPinEncrypted: true,
   portalPinVersion: true,
+  previewToken: true,
+  source: true,
 } satisfies Prisma.InvitationSelect;
 
 export type PortalInvitationRow = Prisma.InvitationGetPayload<{ select: typeof portalInvitationSelect }>;

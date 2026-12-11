@@ -77,7 +77,8 @@ function PaymentForm({ invitationId, payment, defaultAmount, onClose, onChanged 
     defaultValues: {
       amount: payment?.amount ?? defaultAmount,
       paidAt: payment?.paidAt ?? today,
-      method: payment?.method ?? "TRANSFER",
+      // ONLINE payments are never edited here (fitur 16 rule 14).
+      method: payment && payment.method !== "ONLINE" ? payment.method : "TRANSFER",
       note: payment?.note ?? "",
       proof: payment?.proof ?? null,
     },

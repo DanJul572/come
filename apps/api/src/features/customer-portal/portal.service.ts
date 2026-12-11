@@ -10,6 +10,7 @@ import {
   PORTAL_NOT_ACTIVATED_MESSAGE,
   PORTAL_NOT_FOUND_MESSAGE,
   getEffectiveStatus,
+  getPortalAccessLevel,
   portalInvalidPinMessage,
   portalLoginSchema,
   type PortalInfo,
@@ -102,15 +103,15 @@ function isLocked(row: LockoutRow | undefined, now: Date): row is LockoutRow & {
 export const portalService = {
   /**
    * The invitation behind a portal token, if its portal is open (rule 9): unknown token or
-   * the demo → 404, DRAF/NONAKTIF → 403 PORTAL_CLOSED. Read on EVERY portal request, so
+   * the demo → 404, NONAKTIF → 403 PORTAL_CLOSED. A DRAF with a token is a paid online
+   * order being prepared (fitur 16 rule 17). Read on EVERY portal request, so
    * deactivating an invitation closes its portal at once.
    */
   async openInvitation(token: string): Promise<PortalInvitationRow> {
     if (!isPortalTokenShaped(token)) throw notFound();
     const row = await portalRepository.findByToken(token);
     if (!row || row.isDemo || !row.portalPinEncrypted) throw notFound();
-    const status = getEffectiveStatus({ status: row.status, endsAt: row.endsAt });
-    if (status !== "AKTIF" && status !== "BERAKHIR") throw AppError.portalClosed();
+    if (getPortalAccessLevel(row) === "closed") throw AppError.portalClosed();
     return row;
   },
 
@@ -166,7 +167,11 @@ export const portalService = {
       effectiveStatus,
       endsAt: invitation.endsAt?.toISOString() ?? null,
       eventDate: toIsoDay(invitation.eventDate),
-      readOnly: effectiveStatus !== "AKTIF",
+      readOnly: getPortalAccessLevel(invitation) === "read",
+      preparing: getPortalAccessLevel(invitation) === "prepare",
+      previewUrl: invitation.previewToken
+        ? new URL(`/preview/${invitation.previewToken}`, config.appOrigin).toString()
+        : null,
     };
   },
 

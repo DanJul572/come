@@ -5,7 +5,11 @@ import { prisma } from "../../shared/lib/database";
 const withRelations = {
   proofMedia: { select: { id: true, path: true } },
   createdBy: { select: { name: true } },
+  order: { select: { code: true } },
 } as const;
+
+/** ONLINE rows are recorded by the system and never written by the admin (fitur 16 rule 14). */
+const adminWritable = { method: { not: "ONLINE" } } as const;
 
 export type PaymentRow = Prisma.PaymentGetPayload<{ include: typeof withRelations }>;
 
@@ -50,13 +54,13 @@ export const paymentRepository = {
 
   /** null when the payment no longer exists (deleted by another admin meanwhile). */
   async update(invitationId: string, id: string, data: PaymentWrite) {
-    const { count } = await prisma.payment.updateMany({ where: { id, invitationId }, data });
+    const { count } = await prisma.payment.updateMany({ where: { id, invitationId, ...adminWritable }, data });
     return count === 1 ? this.findOne(invitationId, id) : null;
   },
 
   /** false when there was nothing to delete. */
   async delete(invitationId: string, id: string): Promise<boolean> {
-    const { count } = await prisma.payment.deleteMany({ where: { id, invitationId } });
+    const { count } = await prisma.payment.deleteMany({ where: { id, invitationId, ...adminWritable } });
     return count === 1;
   },
 

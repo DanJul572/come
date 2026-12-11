@@ -3,6 +3,7 @@
 import {
   PORTAL_CLOSED_MESSAGE,
   PORTAL_NOT_FOUND_MESSAGE,
+  PORTAL_PREPARING_BANNER,
   PORTAL_READ_ONLY_BANNER,
   PORTAL_TITLE,
   type PortalInfo,
@@ -25,7 +26,8 @@ import { PortalCard } from "./PortalCard";
 import { PortalHeader } from "./PortalHeader";
 import { PortalContentTab } from "./PortalContentTab";
 import { PortalSettingsTab } from "./PortalSettingsTab";
-import { PortalTabs, isPortalPanel, type PortalPanelKey } from "./PortalTabs";
+import { ALL_TABS, PREPARING_TABS, PortalTabs, isPortalPanel, type PortalPanelKey } from "./PortalTabs";
+import { PublishDialog } from "./PublishDialog";
 
 /**
  * /kelola/<token> (docs/features/11-portal-customer.md §4.2, §8): decides between the
@@ -113,11 +115,15 @@ interface PortalProps {
 }
 
 function Portal({ token, info, initialTab }: PortalProps) {
+  // Preparing a paid online order (fitur 16 rule 17): Konten and Tamu only, until published.
+  const tabs = info.preparing ? PREPARING_TABS : ALL_TABS;
+  const allowed = (key: PortalPanelKey) => key === "pengaturan" || tabs.includes(key);
   // The portal only renders in the browser (after GET /api/portal/:token), so the URL can be
   // read here: after Keluar and a new login the tab is still the one in the address bar.
   const [tab, setTab] = useState<PortalPanelKey>(() => {
     const fromUrl = new URL(window.location.href).searchParams.get("tab");
-    return isPortalPanel(fromUrl) ? fromUrl : initialTab;
+    const wanted = isPortalPanel(fromUrl) ? fromUrl : initialTab;
+    return allowed(wanted) ? wanted : "konten";
   });
   // Konten and Pengaturan load when first opened, then stay mounted (hidden) like Pesan WA,
   // so switching tabs keeps unsaved edits.
@@ -127,6 +133,8 @@ function Portal({ token, info, initialTab }: PortalProps) {
   const [settingsDirty, setSettingsDirty] = useState(false);
   const anyDirty = waDirty || contentDirty || settingsDirty;
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [contentCheck, setContentCheck] = useState(0);
   const logout = usePortalLogout(token);
   const scope = useMemo<GuestScope>(() => ({ kind: "portal", token }), [token]);
   const active = info.effectiveStatus === "AKTIF";
@@ -157,6 +165,11 @@ function Portal({ token, info, initialTab }: PortalProps) {
   }, []);
   const openWaMessage = useCallback(() => changeTab("pesan"), [changeTab]);
   const openSettings = useCallback(() => changeTab("pengaturan"), [changeTab]);
+  const openGuests = useCallback(() => changeTab("tamu"), [changeTab]);
+  const showContentErrors = useCallback(() => {
+    changeTab("konten");
+    setContentCheck((count) => count + 1);
+  }, [changeTab]);
   const dirty = useMemo(() => {
     const keys = new Set<PortalPanelKey>();
     if (contentDirty) keys.add("konten");
@@ -179,17 +192,19 @@ function Portal({ token, info, initialTab }: PortalProps) {
             onOpenSettings={openSettings}
             settingsDirty={settingsDirty}
             onLogout={requestLogout}
+            onPublish={() => setPublishOpen(true)}
           />
-          <PortalTabs active={tab} onChange={changeTab} dirty={dirty} variant="top" />
+          <PortalTabs tabs={tabs} active={tab} onChange={changeTab} dirty={dirty} variant="top" />
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-[calc(var(--portal-bottom)+1.5rem)]">
         {info.readOnly ? <Alert variant="warning">{PORTAL_READ_ONLY_BANNER}</Alert> : null}
+        {info.preparing ? <Alert variant="warning">{PORTAL_PREPARING_BANNER}</Alert> : null}
 
         {visited.has("konten") ? (
           <section role="tabpanel" id="portal-panel-konten" aria-label="Konten" hidden={tab !== "konten"}>
-            <PortalContentTab token={token} onDirtyChange={setContentDirty} />
+            <PortalContentTab token={token} fullCheckRequest={contentCheck} onDirtyChange={setContentDirty} />
           </section>
         ) : null}
         {visited.has("pengaturan") ? (
@@ -204,15 +219,17 @@ function Portal({ token, info, initialTab }: PortalProps) {
               scope={scope}
               readOnly={info.readOnly}
               invitationActive={active}
-              onOpenWaMessage={openWaMessage}
+              onOpenWaMessage={info.preparing ? undefined : openWaMessage}
               floatingAdd
             />
           </section>
         ) : null}
         {/* Stays mounted while hidden: switching tabs keeps an unsaved message. */}
-        <section role="tabpanel" id="portal-panel-pesan" aria-label="Pesan WA" hidden={tab !== "pesan"}>
-          <WaMessagePanel scope={scope} info={info} onDirtyChange={setWaDirty} />
-        </section>
+        {info.preparing ? null : (
+          <section role="tabpanel" id="portal-panel-pesan" aria-label="Pesan WA" hidden={tab !== "pesan"}>
+            <WaMessagePanel scope={scope} info={info} onDirtyChange={setWaDirty} />
+          </section>
+        )}
         {tab === "kehadiran" ? (
           <section role="tabpanel" id="portal-panel-kehadiran" aria-label="Kehadiran">
             <RsvpManager scope={scope} canDelete={false} />
@@ -220,7 +237,17 @@ function Portal({ token, info, initialTab }: PortalProps) {
         ) : null}
       </main>
 
-      <PortalTabs active={tab} onChange={changeTab} dirty={dirty} variant="bottom" />
+      <PortalTabs tabs={tabs} active={tab} onChange={changeTab} dirty={dirty} variant="bottom" />
+
+      <PublishDialog
+        token={token}
+        open={publishOpen}
+        onClose={() => setPublishOpen(false)}
+        unsaved={anyDirty}
+        onShowContentErrors={showContentErrors}
+        onOpenSettings={openSettings}
+        onOpenGuests={openGuests}
+      />
 
       <Dialog
         open={confirmLogout}

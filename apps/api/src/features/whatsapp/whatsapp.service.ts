@@ -1,6 +1,7 @@
 import {
   WA_MESSAGE_READ_ONLY_MESSAGE,
-  getEffectiveStatus,
+  PORTAL_PREPARING_MESSAGE,
+  getPortalAccessLevel,
   type GuestItem,
   type UpdateWaMessageInput,
   type WaMessageDetail,
@@ -33,10 +34,16 @@ async function requireInvitation(invitationId: string, actor: WhatsappActor, wri
   if (!invitation || invitation.isDemo) throw AppError.notFound(INVITATION_NOT_FOUND_MESSAGE);
   if (actor.kind === "admin") return invitation;
 
-  const status = getEffectiveStatus({ status: invitation.status, endsAt: invitation.endsAt });
-  if (status === "AKTIF") return invitation;
-  if (status === "BERAKHIR") {
+  const access = getPortalAccessLevel(invitation);
+  if (access === "write") return invitation;
+  if (access === "read") {
     if (write) throw AppError.forbidden(WA_MESSAGE_READ_ONLY_MESSAGE);
+    return invitation;
+  }
+  // A paid online order being prepared (fitur 16 rule 17): the default message can be read
+  // (the guest list builds its links with it), changing and sending start after publishing.
+  if (access === "prepare") {
+    if (write) throw AppError.forbidden(PORTAL_PREPARING_MESSAGE);
     return invitation;
   }
   throw AppError.portalClosed();

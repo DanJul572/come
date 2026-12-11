@@ -33,7 +33,30 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().min(1, { error: "UPLOAD_DIR wajib diisi" }),
   /** Express serves /uploads until Nginx does (rule 10). Set "false" once Nginx serves it. */
   SERVE_UPLOADS: z.enum(["true", "false"]).default("true"),
+  /**
+   * Payment gateway of online orders (docs/features/16-pemesanan-online.md rule 12).
+   * Empty = midtrans when MIDTRANS_SERVER_KEY is set, otherwise mock (development and test)
+   * or no online ordering at all (production). mock is refused in production.
+   */
+  PAYMENT_GATEWAY: z.preprocess((value) => (value === "" ? undefined : value), z.enum(["midtrans", "mock"]).optional()),
+  MIDTRANS_SERVER_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  MIDTRANS_CLIENT_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  /** false = Sandbox (test money), true = real payments. */
+  MIDTRANS_IS_PRODUCTION: z.enum(["true", "false"]).default("false"),
 });
+
+/** Which gateway online orders use; null = online ordering is off (fitur 16 rule 12). */
+function resolvePaymentGateway(env: z.infer<typeof envSchema>): "midtrans" | "mock" | null {
+  const hasKeys = env.MIDTRANS_SERVER_KEY !== undefined && env.MIDTRANS_CLIENT_KEY !== undefined;
+  const chosen = env.PAYMENT_GATEWAY ?? (hasKeys ? "midtrans" : env.NODE_ENV === "production" ? null : "mock");
+  if (chosen === "midtrans" && !hasKeys) {
+    throw new Error("PAYMENT_GATEWAY=midtrans membutuhkan MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY");
+  }
+  if (chosen === "mock" && env.NODE_ENV === "production") {
+    throw new Error("PAYMENT_GATEWAY=mock tidak boleh dipakai di produksi");
+  }
+  return chosen;
+}
 
 function loadConfig() {
   const result = envSchema.safeParse(process.env);
@@ -50,6 +73,8 @@ function loadConfig() {
     appOrigin: new URL(env.APP_URL).origin,
     uploadDir: path.resolve(env.UPLOAD_DIR),
     serveUploads: env.SERVE_UPLOADS === "true",
+    paymentGateway: resolvePaymentGateway(env),
+    midtransIsProduction: env.MIDTRANS_IS_PRODUCTION === "true",
   };
 }
 

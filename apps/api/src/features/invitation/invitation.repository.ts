@@ -8,6 +8,7 @@ import { prisma } from "../../shared/lib/database";
 const withTemplate = {
   template: { select: { name: true, isAvailable: true } },
   _count: { select: { payments: true } },
+  order: { select: { code: true, status: true, paidAt: true } },
 } as const;
 
 export type InvitationRow = Prisma.InvitationGetPayload<{ include: typeof withTemplate }>;

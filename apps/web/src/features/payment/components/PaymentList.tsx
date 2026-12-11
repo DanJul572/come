@@ -1,7 +1,7 @@
 "use client";
 
 import { PAYMENT_METHOD_LABELS, type PaymentItem } from "@come/shared";
-import { Pencil, Trash2 } from "lucide-react";
+import { Lock, Pencil, Trash2 } from "lucide-react";
 import { formatRupiah } from "@/shared/lib/format";
 import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
@@ -29,6 +29,18 @@ function ProofButton({ payment, onShowProof }: { payment: PaymentItem; onShowPro
 }
 
 function ActionsMenu({ payment, onEdit, onDelete }: Pick<PaymentListProps, "onEdit" | "onDelete"> & { payment: PaymentItem }) {
+  // Recorded from a paid online order: no edit or delete (fitur 16 rule 14).
+  if (payment.locked) {
+    return (
+      <span
+        className="inline-flex size-9 items-center justify-center text-muted-foreground"
+        title="Dicatat otomatis dari pesanan online, tidak bisa diubah"
+      >
+        <Lock className="size-4" />
+        <span className="sr-only">Dicatat otomatis dari pesanan online, tidak bisa diubah</span>
+      </span>
+    );
+  }
   return (
     <DropdownMenu
       label={`Aksi untuk pembayaran ${formatRupiah(payment.amount)} tanggal ${formatPaidAt(payment.paidAt)}`}

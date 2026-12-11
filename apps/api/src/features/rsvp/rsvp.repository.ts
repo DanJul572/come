@@ -58,7 +58,7 @@ export const rsvpRepository = {
   findInvitation(id: string) {
     return prisma.invitation.findUnique({
       where: { id },
-      select: { id: true, isDemo: true, slug: true, status: true, endsAt: true },
+      select: { id: true, isDemo: true, slug: true, status: true, endsAt: true, source: true },
     });
   },
 

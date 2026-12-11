@@ -77,6 +77,7 @@ model Template {
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   invitations  Invitation[]
+  orders       Order[]
 
   @@index([categoryCode])
   @@map("templates")
@@ -98,6 +99,14 @@ enum EditChannel {
   PORTAL
 
   @@map("edit_channel")
+}
+
+/// How an invitation was ordered (docs/features/16-pemesanan-online.md rule 22).
+enum InvitationSource {
+  ADMIN
+  ONLINE
+
+  @@map("invitation_source")
 }
 
 /// One invitation (docs/02-model-data.md §2.5), or the demo invitation of a category
@@ -146,6 +155,8 @@ model Invitation {
   createdBy          Admin?           @relation("InvitationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById        String?          @map("updated_by") @db.Uuid
   updatedBy          Admin?           @relation("InvitationUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  /// ONLINE = made by the system from a paid order (fitur 16 rule 13).
+  source             InvitationSource @default(ADMIN)
   /// Who saved content or settings last; PORTAL leaves updated_by empty (fitur 15 rule 4).
   updatedVia         EditChannel      @default(ADMIN) @map("updated_via")
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -157,6 +168,7 @@ model Invitation {
   rsvps              Rsvp[]
   portalLockouts     PortalLockout[]
   payments           Payment[]
+  order              Order?
 
   @@unique([categoryCode], map: "invitations_one_demo_per_category", where: { isDemo: true })
   @@index([categoryCode])
@@ -301,6 +313,8 @@ enum PaymentMethod {
   TRANSFER
   TUNAI
   LAINNYA
+  /// Recorded by the system from a paid online order; the admin cannot change it (fitur 16 rule 14).
+  ONLINE
 
   @@map("payment_method")
 }
@@ -327,6 +341,9 @@ model Payment {
   createdBy    Admin?        @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById  String?       @map("updated_by") @db.Uuid
   updatedBy    Admin?        @relation("PaymentUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  /// The online order it records (method ONLINE); one payment per order (fitur 16 rule 10).
+  orderId      String?       @unique @map("order_id") @db.Uuid
+  order        Order?        @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -334,4 +351,50 @@ model Payment {
   @@index([paidAt])
   @@index([proofMediaId])
   @@map("payments")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+  CANCELLED
+  REFUNDED
+
+  @@map("order_status")
+}
+
+/// An online order paid through the gateway (docs/02-model-data.md §2.12,
+/// docs/features/16-pemesanan-online.md). The invitation is made once it is paid.
+model Order {
+  id                   String      @id @default(uuid(7)) @db.Uuid
+  /// COME-YYYYMMDD-XXXXXX, the gateway's order_id.
+  code                 String      @unique @db.VarChar(32)
+  /// The order page /pesanan/<token>.
+  token                String      @unique @db.VarChar(32)
+  templateSlug         String      @map("template_slug") @db.VarChar(50)
+  template             Template    @relation(fields: [templateSlug], references: [slug], onDelete: Restrict)
+  /// Rupiah: the template's price at checkout (rule 3).
+  amount               Int
+  customerName         String      @map("customer_name") @db.VarChar(100)
+  customerPhone        String      @map("customer_phone") @db.VarChar(20)
+  customerEmail        String?     @map("customer_email") @db.VarChar(150)
+  status               OrderStatus @default(PENDING)
+  /// From the gateway, e.g. qris, bank_transfer, gopay.
+  paymentType          String?     @map("payment_type") @db.VarChar(30)
+  gatewayTransactionId String?     @map("gateway_transaction_id") @db.VarChar(64)
+  snapToken            String?     @map("snap_token") @db.VarChar(64)
+  expiresAt            DateTime    @map("expires_at") @db.Timestamptz(6)
+  paidAt               DateTime?   @map("paid_at") @db.Timestamptz(6)
+  invitationId         String?     @unique @map("invitation_id") @db.Uuid
+  invitation           Invitation? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  /// The last notification or status answer of the gateway, for tracing.
+  lastNotification     Json?       @map("last_notification")
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  payment              Payment?
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
 }

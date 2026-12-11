@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { formatRupiah } from "@/shared/lib/format";
+import { orderLinkProps } from "../lib/order";
 
 export interface CatalogItem extends CatalogTemplate {
   /** Where "Pesan" goes, or null (no button). Computed on the server (getOrderHref). */
@@ -102,9 +103,7 @@ function TemplateCard({ item }: { item: CatalogItem }) {
         </Link>
         {item.orderHref ? (
           <a
-            href={item.orderHref}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...orderLinkProps(item.orderHref)}
             className="inline-flex h-11 items-center justify-center rounded-full bg-clay px-3 text-sm font-medium text-white hover:bg-clay-deep"
           >
             Pesan

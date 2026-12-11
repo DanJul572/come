@@ -1,6 +1,6 @@
 # Fitur 15 — Konten Undangan oleh Customer (Portal)
 
-> Status: v2 · 11 Desember 2026 · **dibangun** (mode persiapan DRAF menyusul di fitur 16)
+> Status: v2 · 11 Desember 2026 · **dibangun** (mode persiapan DRAF dibangun di fitur 16)
 > Keputusan: [00-kuesioner-fitur-14.md](../00-kuesioner-fitur-14.md) (A1 tahap 2, B1–B4)
 > Mengubah prinsip 1 di [00-overview.md](../00-overview.md): konten tidak lagi hanya dikerjakan admin.
 

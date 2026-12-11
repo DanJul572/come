@@ -16,6 +16,10 @@ export interface PortalInfo {
   eventDate: string | null;
   /** BERAKHIR: everything is view only (rule 9). */
   readOnly: boolean;
+  /** A paid online order not published yet: preparation mode (docs/features/16-pemesanan-online.md rule 17). */
+  preparing: boolean;
+  /** https://domain.com/preview/<token>: how it looks before it is published. */
+  previewUrl: string | null;
 }
 
 /** POST /api/admin/invitations/:id/portal/regenerate-pin */

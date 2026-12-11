@@ -7,6 +7,7 @@ import type {
   InvitationPortalAccess,
   PortalPinResult,
   SaveInvitationContentInput,
+  InvitationSource,
   SlugAvailability,
   UpdateDemoMusicInput,
   UpdateInvitationSettingsInput,
@@ -16,6 +17,8 @@ import { apiRequest } from "@/shared/lib/http";
 export interface InvitationListFilter {
   status?: EffectiveStatus | undefined;
   category?: string | undefined;
+  /** Fitur 16 rule 22. */
+  source?: InvitationSource | undefined;
   q?: string | undefined;
   page?: number | undefined;
   pageSize?: number | undefined;

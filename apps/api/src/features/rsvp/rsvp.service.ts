@@ -4,7 +4,9 @@ import {
   RSVP_NOT_FOUND_MESSAGE,
   createRsvpSchema,
   formatPhone,
+  PORTAL_PREPARING_MESSAGE,
   getEffectiveStatus,
+  getPortalAccessLevel,
   getSlugFormatError,
   isGuestCodeFormat,
   normalizePhoneQuery,
@@ -61,8 +63,10 @@ async function requireInvitation(invitationId: string, actor: RsvpActor): Promis
   const invitation = await rsvpRepository.findInvitation(invitationId);
   if (!invitation || invitation.isDemo) throw AppError.notFound(INVITATION_NOT_FOUND_MESSAGE);
   if (actor.kind === "admin") return invitation;
-  const status = getEffectiveStatus({ status: invitation.status, endsAt: invitation.endsAt });
-  if (status === "AKTIF" || status === "BERAKHIR") return invitation;
+  const access = getPortalAccessLevel(invitation);
+  if (access === "write" || access === "read") return invitation;
+  // A paid online order being prepared (fitur 16 rule 17): no RSVPs before publishing.
+  if (access === "prepare") throw AppError.forbidden(PORTAL_PREPARING_MESSAGE);
   throw AppError.portalClosed();
 }
 
