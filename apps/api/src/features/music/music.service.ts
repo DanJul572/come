@@ -3,6 +3,7 @@ import {
   type CreateMusicData,
   type ListMusicQuery,
   type MusicItem,
+  type PortalMusicOption,
   type UpdateMusicData,
 } from "@come/shared";
 import { AppError } from "../../shared/errors/AppError";
@@ -30,6 +31,18 @@ async function countUses(id: string): Promise<number> {
 }
 
 export const musicService = {
+  /**
+   * GET /api/portal/:token/music (docs/features/15-konten-customer.md rule 5): the active
+   * music plus the invitation's own if it was deactivated (06 rule 3). No usage counts.
+   */
+  async portalOptions(invitationId: string): Promise<PortalMusicOption[]> {
+    const { musicId } = await invitationService.getPortalSettings(invitationId);
+    const rows = await musicRepository.findMany({});
+    return rows
+      .filter((row) => row.isActive || row.id === musicId)
+      .map((row) => ({ id: row.id, title: row.title, url: row.url, isActive: row.isActive }));
+  },
+
   async list(query: ListMusicQuery): Promise<MusicItem[]> {
     const [rows, usedCounts] = await Promise.all([
       musicRepository.findMany({ isActive: query.active }),

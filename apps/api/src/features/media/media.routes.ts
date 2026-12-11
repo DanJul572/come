@@ -3,7 +3,7 @@ import { Router, type RequestHandler } from "express";
 import multer from "multer";
 import { AppError } from "../../shared/errors/AppError";
 import { mediaController } from "./media.controller";
-import { createUploadRateLimiter } from "./media.rateLimit";
+import { createPortalUploadRateLimiter, createUploadRateLimiter } from "./media.rateLimit";
 
 /**
  * multer keeps the file in memory: it is at most 5 MB and sharp reads it from a Buffer,
@@ -15,7 +15,7 @@ const parseUpload = multer({
 }).single("file");
 
 /** multer's own errors become the API's error format (§7). */
-const uploadFile: RequestHandler = (req, res, next) => {
+export const uploadFile: RequestHandler = (req, res, next) => {
   parseUpload(req, res, (error: unknown) => {
     if (!error) return next();
     if (error instanceof multer.MulterError) {
@@ -40,5 +40,15 @@ export function createMediaRouter(): Router {
   const router = Router();
   // Rate limit BEFORE parsing, so a rejected request costs no upload processing.
   router.post("/", createUploadRateLimiter(), uploadFile, mediaController.upload);
+  return router;
+}
+
+/**
+ * Mounted at /api/portal/:token/media, behind requirePortal (see app.ts): the customer's
+ * uploads (docs/features/15-konten-customer.md rule 6).
+ */
+export function createMediaPortalRouter(): Router {
+  const router = Router({ mergeParams: true });
+  router.post("/", createPortalUploadRateLimiter(), uploadFile, mediaController.uploadPortal);
   return router;
 }

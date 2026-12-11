@@ -1,7 +1,8 @@
-import type { ApiSuccessBody, MusicItem } from "@come/shared";
+import type { ApiSuccessBody, MusicItem, PortalMusicOption } from "@come/shared";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { AppError } from "../../shared/errors/AppError";
+import { getPortalContext } from "../../shared/lib/portal-context";
 import { createMusicSchema, listMusicQuerySchema, updateMusicSchema } from "./music.schema";
 import { MUSIC_NOT_FOUND_MESSAGE, musicService } from "./music.service";
 
@@ -37,5 +38,12 @@ export const musicController = {
   async remove(req: Request<IdParams>, res: Response) {
     await musicService.remove(musicId(req));
     res.status(204).end();
+  },
+};
+
+/** The customer's music choices, behind requirePortal (docs/features/15-konten-customer.md §7). */
+export const musicPortalController = {
+  async list(_req: Request, res: Response<ApiSuccessBody<PortalMusicOption[]>>) {
+    res.json({ data: await musicService.portalOptions(getPortalContext(res).invitationId) });
   },
 };

@@ -13,6 +13,7 @@ export * from "./media/collect";
 export * from "./media/constants";
 export * from "./payment/amount";
 export * from "./payment/constants";
+export * from "./portal/access";
 export * from "./portal/constants";
 export * from "./rsvp/constants";
 export * from "./schemas/auth";

@@ -147,3 +147,24 @@ export const checkSlugQuerySchema = z.object({
   invitationId: z.uuid({ error: "invitationId tidak valid" }).optional(),
 });
 export type CheckSlugQuery = z.infer<typeof checkSlugQuerySchema>;
+
+/**
+ * PUT /api/portal/:token/settings (docs/features/15-konten-customer.md rule 5): what the
+ * customer may change. The end date is not sent: the API checks the RSVP deadline against
+ * the stored one.
+ */
+export const updatePortalSettingsSchema = z
+  .object({
+    slug: slugField,
+    rsvpDeadline: optionalDayField,
+    rsvpMaxPax: updateInvitationSettingsSchema.shape.rsvpMaxPax,
+    musicId: z.uuid({ error: "Musik tidak valid" }).nullable(),
+    musicEnabled: z.boolean({ error: "Harus true atau false" }),
+    updatedAt: updatedAtField,
+  })
+  .refine((input) => !input.musicEnabled || input.musicId !== null, {
+    error: MUSIC_REQUIRED_WHEN_ENABLED_MESSAGE,
+    path: ["musicEnabled"],
+  });
+export type UpdatePortalSettingsInput = z.input<typeof updatePortalSettingsSchema>;
+export type UpdatePortalSettingsData = z.output<typeof updatePortalSettingsSchema>;

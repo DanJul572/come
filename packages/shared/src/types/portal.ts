@@ -1,3 +1,4 @@
+import type { InvitationContent } from "./invitation";
 import type { EffectiveStatus } from "../invitation/status";
 
 /**
@@ -27,4 +28,40 @@ export interface PortalLoginErrorMeta {
   remainingAttempts?: number;
   /** ISO timestamp. */
   lockedUntil?: string;
+}
+
+/** GET /api/portal/:token/content (docs/features/15-konten-customer.md §7). */
+export interface PortalContent {
+  categoryCode: string;
+  templateSlug: string;
+  content: InvitationContent;
+  effectiveStatus: EffectiveStatus;
+  /** BERAKHIR: shown, never saved. */
+  readOnly: boolean;
+  /** Send back when saving content or settings. */
+  updatedAt: string;
+}
+
+/** GET /api/portal/:token/settings */
+export interface PortalSettings {
+  title: string;
+  slug: string;
+  /** true once the invitation was ever active (docs/features/04-undangan.md rule 5). */
+  slugLocked: boolean;
+  /** ISO timestamp, set by the admin; the RSVP deadline may not pass it. */
+  endsAt: string | null;
+  rsvpDeadline: string | null;
+  rsvpMaxPax: number;
+  musicId: string | null;
+  musicEnabled: boolean;
+  readOnly: boolean;
+  updatedAt: string;
+}
+
+/** One choice of GET /api/portal/:token/music: active music, plus the saved one if inactive. */
+export interface PortalMusicOption {
+  id: string;
+  title: string;
+  url: string;
+  isActive: boolean;
 }

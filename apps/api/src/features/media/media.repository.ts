@@ -20,6 +20,15 @@ export const mediaRepository = {
     return (await prisma.invitation.count({ where: { id } })) === 1;
   },
 
+  /** Read-only use of the invitations table: may the customer upload (fitur 15 rule 2)? */
+  findInvitationStatus(id: string) {
+    return prisma.invitation.findUnique({ where: { id }, select: { isDemo: true, status: true, endsAt: true } });
+  },
+
+  countOfInvitation(invitationId: string) {
+    return prisma.media.count({ where: { invitationId } });
+  },
+
   findByIds(ids: string[]) {
     return prisma.media.findMany({ where: { id: { in: ids } }, select: fileColumns });
   },

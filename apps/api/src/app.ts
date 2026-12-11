@@ -10,9 +10,9 @@ import {
 } from "./features/customer-portal";
 import { createDashboardRouter } from "./features/dashboard";
 import { createGuestAdminRouter, createGuestPortalRouter } from "./features/guest";
-import { createCategoryDemoRouter, createInvitationRouter } from "./features/invitation";
-import { createMediaRouter } from "./features/media";
-import { createMusicRouter } from "./features/music";
+import { createCategoryDemoRouter, createInvitationPortalRouter, createInvitationRouter } from "./features/invitation";
+import { createMediaPortalRouter, createMediaRouter } from "./features/media";
+import { createMusicPortalRouter, createMusicRouter } from "./features/music";
 import { createPaymentRouter } from "./features/payment";
 import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
@@ -106,5 +106,9 @@ function createPortalRouter(): Router {
   router.use(createWhatsappPortalRouter());
   router.use("/guests", createGuestPortalRouter());
   router.use("/rsvps", createRsvpPortalRouter());
+  // Fitur 15: content, settings, music choices and uploads of the customer.
+  router.use(createInvitationPortalRouter());
+  router.use("/music", createMusicPortalRouter());
+  router.use("/media", createMediaPortalRouter());
   return router;
 }

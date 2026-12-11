@@ -357,7 +357,7 @@ export function SettingsForm({
       {saved && !isDirty ? <Alert variant="success">Pengaturan berhasil disimpan.</Alert> : null}
       {conflict ? (
         <Alert variant="error" className="flex flex-wrap items-center justify-between gap-2">
-          <span>Undangan sudah diubah oleh admin lain. Muat ulang untuk melihat perubahan terbaru.</span>
+          <span>Undangan sudah diubah oleh admin lain atau customer. Muat ulang untuk melihat perubahan terbaru.</span>
           <Button variant="outline" onClick={() => void reload()}>
             Muat Ulang
           </Button>

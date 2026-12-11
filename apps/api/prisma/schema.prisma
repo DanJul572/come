@@ -92,6 +92,14 @@ enum InvitationStatus {
   @@map("invitation_status")
 }
 
+/// Where a change came from: the admin pages or the customer portal (docs/features/15-konten-customer.md).
+enum EditChannel {
+  ADMIN
+  PORTAL
+
+  @@map("edit_channel")
+}
+
 /// One invitation (docs/02-model-data.md §2.5), or the demo invitation of a category
 /// (is_demo, exactly one per category, created by the sync at API start).
 /// CHECK constraints in the migration: a non-demo invitation has slug, template and
@@ -138,6 +146,8 @@ model Invitation {
   createdBy          Admin?           @relation("InvitationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById        String?          @map("updated_by") @db.Uuid
   updatedBy          Admin?           @relation("InvitationUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  /// Who saved content or settings last; PORTAL leaves updated_by empty (fitur 15 rule 4).
+  updatedVia         EditChannel      @default(ADMIN) @map("updated_via")
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   /// Also the version for optimistic locking of content/settings saves (rule 26).
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -161,22 +171,24 @@ model Invitation {
 /// Never updated after insert, so there is no updated_at. The files live in UPLOAD_DIR;
 /// deleting a row does NOT delete its files (the media service does that).
 model Media {
-  id           String     @id @default(uuid(7)) @db.Uuid
-  invitationId String     @map("invitation_id") @db.Uuid
-  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  id           String      @id @default(uuid(7)) @db.Uuid
+  invitationId String      @map("invitation_id") @db.Uuid
+  invitation   Invitation  @relation(fields: [invitationId], references: [id], onDelete: Cascade)
   /// Relative to UPLOAD_DIR, e.g. 2026/12/<id>.webp. Public URL = /uploads/<path>.
-  path         String     @db.VarChar(100)
+  path         String      @db.VarChar(100)
   /// JPEG 1200×630 for link previews; only for the cover photo (rule 6).
-  ogPath       String?    @map("og_path") @db.VarChar(100)
+  ogPath       String?     @map("og_path") @db.VarChar(100)
   width        Int
   height       Int
-  sizeBytes    Int        @map("size_bytes")
-  uploadedById String?    @map("uploaded_by") @db.Uuid
-  uploadedBy   Admin?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  sizeBytes    Int         @map("size_bytes")
+  uploadedById String?     @map("uploaded_by") @db.Uuid
+  uploadedBy   Admin?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  /// PORTAL = uploaded by the customer (uploaded_by empty), counted for the quota (fitur 15 rule 6).
+  uploadedVia  EditChannel @default(ADMIN) @map("uploaded_via")
   /// Back-relation (no column): payments that use this image as their proof (fitur 12).
   proofOf      Payment[]
   /// Orphan cleanup only removes media older than 24 hours (rule 15).
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([invitationId])
   @@index([createdAt])

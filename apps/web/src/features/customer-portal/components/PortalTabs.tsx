@@ -1,9 +1,10 @@
 "use client";
 
-import { MessageSquareText, SquareCheckBig, Users, type LucideIcon } from "lucide-react";
+import { MessageSquareText, PencilLine, SquareCheckBig, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 export const PORTAL_TABS = [
+  { key: "konten", label: "Konten", Icon: PencilLine },
   { key: "tamu", label: "Tamu", Icon: Users },
   { key: "pesan", label: "Pesan WA", Icon: MessageSquareText },
   { key: "kehadiran", label: "Kehadiran", Icon: SquareCheckBig },
@@ -15,11 +16,19 @@ export function isPortalTab(value: unknown): value is PortalTabKey {
   return PORTAL_TABS.some((tab) => tab.key === value);
 }
 
+/** What the portal shows: a tab, or Pengaturan, opened from the ⋯ menu (fitur 15 §8). */
+export type PortalPanelKey = PortalTabKey | "pengaturan";
+
+export function isPortalPanel(value: unknown): value is PortalPanelKey {
+  return value === "pengaturan" || isPortalTab(value);
+}
+
 interface PortalTabsProps {
-  active: PortalTabKey;
+  /** Pengaturan selects no tab. */
+  active: PortalPanelKey;
   onChange: (tab: PortalTabKey) => void;
   /** Tabs with unsaved changes get the ● marker. */
-  dirty: ReadonlySet<PortalTabKey>;
+  dirty: ReadonlySet<PortalPanelKey>;
   variant: "top" | "bottom";
 }
 
@@ -35,7 +44,7 @@ export function PortalTabs({ active, onChange, dirty, variant }: PortalTabsProps
       aria-label="Bagian halaman kelola"
       className={cn(
         bottom
-          ? "fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
           : "hidden gap-1 border-b md:flex",
       )}
     >

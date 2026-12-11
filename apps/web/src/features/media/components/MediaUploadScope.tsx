@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import type { MediaUploadTarget } from "../api/media.api";
 
 interface MediaUploadScopeValue {
-  invitationId: string;
+  target: MediaUploadTarget;
   /** Marks one field as busy; returns the function that ends it. */
   beginActivity: () => () => void;
 }
@@ -12,16 +13,17 @@ const ScopeContext = createContext<MediaUploadScopeValue | null>(null);
 
 /**
  * Wraps a form with image fields (content editor, later the payment form):
- * - every upload inside belongs to `invitationId` (docs/features/05-media.md rule 5);
+ * - every upload inside belongs to `invitationId` (docs/features/05-media.md rule 5), or
+ *   goes through the customer portal of `portalToken` (docs/features/15-konten-customer.md);
  * - `onBusyChange` tells the form while an upload is still running, so it can keep its
  *   Save button disabled (§8).
  */
 export function MediaUploadScope({
   invitationId,
+  portalToken,
   onBusyChange,
   children,
-}: {
-  invitationId: string;
+}: ({ invitationId: string; portalToken?: undefined } | { portalToken: string; invitationId?: undefined }) & {
   onBusyChange?: (busy: boolean) => void;
   children: ReactNode;
 }) {
@@ -41,7 +43,14 @@ export function MediaUploadScope({
     };
   }, []);
 
-  const value = useMemo(() => ({ invitationId, beginActivity }), [invitationId, beginActivity]);
+  const target = useMemo<MediaUploadTarget>(
+    () =>
+      portalToken === undefined
+        ? { kind: "admin", invitationId: invitationId ?? "" }
+        : { kind: "portal", token: portalToken },
+    [invitationId, portalToken],
+  );
+  const value = useMemo(() => ({ target, beginActivity }), [target, beginActivity]);
   return <ScopeContext.Provider value={value}>{children}</ScopeContext.Provider>;
 }
 

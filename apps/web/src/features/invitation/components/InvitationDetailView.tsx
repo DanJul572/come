@@ -7,7 +7,7 @@ import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest"
 import { PaymentTab } from "@/features/payment";
 import { RsvpManager, type RsvpScope } from "@/features/rsvp";
 import { PublicLinkTools, WaMessageEditor, useRefreshWaMessage } from "@/features/whatsapp";
-import { formatDay } from "@/shared/lib/format";
+import { formatDateTime, formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
 import { cn } from "@/shared/lib/utils";
 import { Alert } from "@/shared/ui/alert";
@@ -119,6 +119,10 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
               <span className="font-mono">/{data.slug}</span> · {data.categoryLabel} · {data.templateName}
               {data.endsAt ? ` · berakhir ${formatDay(toWibDate(data.endsAt))}` : ""}
             </p>
+            {/* Fitur 15 rule 4: the last save of content or settings came from the portal. */}
+            {data.updatedVia === "PORTAL" ? (
+              <p className="text-sm text-muted-foreground">Terakhir diubah customer, {formatDateTime(data.updatedAt)}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-start gap-2">
             {data.previewUrl ? (

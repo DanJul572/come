@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  PORTAL_EDIT_CONFLICT_MESSAGE,
   getCategory,
   getContentValidationMode,
   validateContent,
   type AnyCategoryDefinition,
   type ContentIssue,
+  type EffectiveStatus,
   type InvitationContent,
   type InvitationDetail,
   type ValidationMode,
@@ -24,48 +26,89 @@ import { useSaveContent } from "../../queries/mutations";
 import { IssuesProvider } from "./issues-context";
 import { SectionPanel } from "./SectionPanel";
 
-interface ContentEditorProps {
-  invitation: InvitationDetail;
+/** The content being edited and the version it came from. */
+export interface ContentVersion {
+  content: InvitationContent;
+  updatedAt: string;
+}
+
+/** What the editor needs to know about the invitation, from the admin or the portal API. */
+export interface ContentSource extends ContentVersion {
+  categoryCode: string;
+  isDemo: boolean;
+  effectiveStatus: EffectiveStatus;
+}
+
+export interface ContentEditorCoreProps {
+  source: ContentSource;
+  /** Saves and returns the stored version; errors are the API's (422, 409 EDIT_CONFLICT). */
+  save: (input: ContentVersion) => Promise<ContentVersion>;
+  /** Fetches the content again (after EDIT_CONFLICT). */
+  onReload: () => Promise<ContentVersion | undefined>;
+  /** Where images go: the admin's invitation, or the customer portal (fitur 15). */
+  upload: { invitationId: string } | { portalToken: string };
+  /** Who edits: the customer sees other texts and the save bar above the portal's tab bar. */
+  audience?: "admin" | "customer";
+  /** View only (an ended invitation in the portal): no switches, no inputs, no save bar. */
+  readOnly?: boolean;
   /**
    * Increase to check the content as on activation and mark what is missing (after
    * "Aktifkan" failed). 0 = never asked.
    */
   fullCheckRequest?: number;
   onDirtyChange?: (dirty: boolean) => void;
+}
+
+interface ContentEditorProps {
+  invitation: InvitationDetail;
+  fullCheckRequest?: number;
+  onDirtyChange?: (dirty: boolean) => void;
   /** Fetches the invitation again (after EDIT_CONFLICT). */
   onReload: () => Promise<InvitationDetail | undefined>;
 }
 
+/** Tab "Konten" of the admin and the demo editor (§4.2, §8, rules 8–11, 24–26), saved through the admin API. */
+export function ContentEditor({ invitation, ...props }: ContentEditorProps) {
+  const save = useSaveContent(invitation.id);
+  const saveContent = useCallback((input: ContentVersion) => save.mutateAsync(input), [save]);
+  return <ContentEditorCore {...props} source={invitation} save={saveContent} upload={{ invitationId: invitation.id }} />;
+}
+
 /**
- * Tab "Konten" and the demo editor (§4.2, §8, rules 8–11, 24–26): one panel per
- * section, in the category's order. The category's own schemas (@come/shared) check
- * the content before it is sent, so the admin sees the same messages as the API.
+ * The content editor itself: one panel per section, in the category's order. The
+ * category's own schemas (@come/shared) check the content before it is sent, so the
+ * editor shows the same messages as the API. Used by the admin (above) and by the
+ * customer portal (docs/features/15-konten-customer.md).
  */
-export function ContentEditor(props: ContentEditorProps) {
-  const category = getCategory(props.invitation.categoryCode);
-  const forms = getSectionForms(props.invitation.categoryCode);
+export function ContentEditorCore(props: ContentEditorCoreProps) {
+  const category = getCategory(props.source.categoryCode);
+  const forms = getSectionForms(props.source.categoryCode);
   if (!category || !forms) {
-    return <Alert variant="error">Kategori {props.invitation.categoryCode} tidak dikenal oleh aplikasi ini.</Alert>;
+    return <Alert variant="error">Kategori {props.source.categoryCode} tidak dikenal oleh aplikasi ini.</Alert>;
   }
   return <Editor {...props} category={category} forms={forms} />;
 }
 
 function Editor({
-  invitation,
+  source,
+  save,
+  onReload,
+  upload,
+  audience = "admin",
+  readOnly = false,
   fullCheckRequest = 0,
   onDirtyChange,
-  onReload,
   category,
   forms,
-}: ContentEditorProps & { category: AnyCategoryDefinition; forms: Readonly<Record<string, ComponentType>> }) {
-  const save = useSaveContent(invitation.id);
-  const form = useForm<InvitationContent>({ defaultValues: invitation.content });
+}: ContentEditorCoreProps & { category: AnyCategoryDefinition; forms: Readonly<Record<string, ComponentType>> }) {
+  const form = useForm<InvitationContent>({ defaultValues: source.content });
   const { isDirty, isSubmitting } = form.formState;
-  const edit = useEditBase(invitation.updatedAt, isDirty, () => form.reset(invitation.content));
+  const edit = useEditBase(source.updatedAt, isDirty, () => form.reset(source.content));
+  const customer = audience === "customer";
 
-  const isDemo = invitation.isDemo;
+  const isDemo = source.isDemo;
   // Rule 8 (rule 24 for the demo): what saving requires.
-  const saveMode: ValidationMode = isDemo ? "draft" : getContentValidationMode(invitation.effectiveStatus);
+  const saveMode: ValidationMode = isDemo ? "draft" : getContentValidationMode(source.effectiveStatus);
 
   const check = useCallback(
     (values: unknown, mode: ValidationMode): ContentIssue[] => {
@@ -79,7 +122,7 @@ function Editor({
   const [checkMode, setCheckMode] = useState<ValidationMode | null>(null);
   const [errors, setErrors] = useState<ContentIssue[]>([]);
   // Rule 25: the demo is saved as a draft, but incomplete enabled sections are pointed out.
-  const [warnings, setWarnings] = useState<ContentIssue[]>(() => (isDemo ? check(invitation.content, "full") : []));
+  const [warnings, setWarnings] = useState<ContentIssue[]>(() => (isDemo ? check(source.content, "full") : []));
   const [openSections, setOpenSections] = useState<ReadonlySet<string>>(
     () => new Set(category.sections.slice(0, 1).map((section) => section.key)),
   );
@@ -151,7 +194,7 @@ function Editor({
   }, [fullCheckRequest, check, form, reveal]);
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (uploading) return;
+    if (uploading || readOnly) return;
     setServerError(null);
     setStatus("idle");
     const blocking = check(values, saveMode);
@@ -163,7 +206,7 @@ function Editor({
       return;
     }
     try {
-      const updated = await save.mutateAsync({ content: values, updatedAt: edit.base });
+      const updated = await save({ content: values, updatedAt: edit.base });
       form.reset(updated.content);
       edit.setBase(updated.updatedAt);
       recheck(updated.content);
@@ -196,8 +239,8 @@ function Editor({
 
   function undo() {
     // If the server moved on meanwhile, go back to ITS version, not the stale one.
-    const target = edit.isStale ? invitation.content : (form.formState.defaultValues as InvitationContent);
-    if (edit.isStale) edit.setBase(invitation.updatedAt);
+    const target = edit.isStale ? source.content : (form.formState.defaultValues as InvitationContent);
+    if (edit.isStale) edit.setBase(source.updatedAt);
     form.reset(target);
     recheck(target);
     setServerError(null);
@@ -210,11 +253,13 @@ function Editor({
 
   return (
     <FormProvider {...form}>
-      <MediaUploadScope invitationId={invitation.id} onBusyChange={setUploading}>
+      <MediaUploadScope {...upload} onBusyChange={setUploading}>
         <IssuesProvider value={issues}>
           <form onSubmit={onSubmit} noValidate className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <p className="max-w-2xl text-sm text-muted-foreground">{modeHint(isDemo, saveMode)}</p>
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {readOnly ? READ_ONLY_HINT : customer ? CUSTOMER_HINT : modeHint(isDemo, saveMode)}
+              </p>
               <Button
                 variant="outline"
                 onClick={() =>
@@ -231,6 +276,7 @@ function Editor({
                 <SectionPanel
                   key={section.key}
                   section={section}
+                  readOnly={readOnly}
                   open={openSections.has(section.key)}
                   onOpenChange={(open) =>
                     setOpenSections((previous) => {
@@ -241,42 +287,60 @@ function Editor({
                     })
                   }
                 >
-                  {SectionForm ? <SectionForm /> : <p className="text-sm text-muted-foreground">Form belum tersedia.</p>}
+                  {/* A disabled fieldset turns every input, upload and remove button inside off. */}
+                  <fieldset disabled={readOnly} className="min-w-0 space-y-4">
+                    {SectionForm ? <SectionForm /> : <p className="text-sm text-muted-foreground">Form belum tersedia.</p>}
+                  </fieldset>
                 </SectionPanel>
               );
             })}
 
-            {/* Sticks to the bottom of the screen (§8), so saving is always one click away. */}
-            <div className="sticky bottom-0 z-20 -mx-4 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] backdrop-blur md:-mx-6 md:px-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <SaveStatus
-                  status={status}
-                  serverError={serverError}
-                  errorCount={errors.length}
-                  activationOnly={checkMode === "full" && saveMode === "draft"}
-                  warningSections={warningSections}
-                  isDirty={isDirty}
-                  uploading={uploading}
-                  onReload={() => void reload()}
-                />
-                <div className="flex flex-wrap gap-2">
-                  {isDirty ? (
-                    <Button variant="ghost" onClick={undo} disabled={isSubmitting}>
-                      Batalkan perubahan
+            {/* Sticks to the bottom of the screen (§8), so saving is always one click away; in the
+                portal above its tab bar (fitur 15). Not shown when the content is view only. */}
+            {readOnly ? null : (
+              <div
+                className={cn(
+                  "sticky z-20 -mx-4 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] backdrop-blur",
+                  customer ? "bottom-[var(--portal-bottom)]" : "bottom-0 md:-mx-6 md:px-6",
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <SaveStatus
+                    status={status}
+                    serverError={serverError}
+                    errorCount={errors.length}
+                    activationOnly={checkMode === "full" && saveMode === "draft"}
+                    warningSections={warningSections}
+                    isDirty={isDirty}
+                    uploading={uploading}
+                    onReload={() => void reload()}
+                    conflictMessage={customer ? PORTAL_EDIT_CONFLICT_MESSAGE : ADMIN_CONFLICT_MESSAGE}
+                  />
+                  <div className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
+                    {isDirty ? (
+                      <Button variant="ghost" onClick={undo} disabled={isSubmitting}>
+                        Batalkan perubahan
+                      </Button>
+                    ) : null}
+                    <Button type="submit" disabled={isSubmitting || !isDirty || uploading}>
+                      {isSubmitting ? "Menyimpan…" : uploading ? "Menunggu upload selesai" : "Simpan Konten"}
                     </Button>
-                  ) : null}
-                  <Button type="submit" disabled={isSubmitting || !isDirty || uploading}>
-                    {isSubmitting ? "Menyimpan…" : uploading ? "Menunggu upload selesai" : "Simpan Konten"}
-                  </Button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </form>
         </IssuesProvider>
       </MediaUploadScope>
     </FormProvider>
   );
 }
+
+const ADMIN_CONFLICT_MESSAGE =
+  "Undangan sudah diubah oleh admin lain atau customer. Muat ulang untuk melihat perubahan terbaru.";
+const CUSTOMER_HINT =
+  "Buka section untuk mengubah isinya. Isian bertanda * di section aktif harus lengkap agar bisa disimpan. Perubahan langsung tampil di undangan setelah disimpan.";
+const READ_ONLY_HINT = "Undangan sudah berakhir, jadi isinya hanya bisa dilihat.";
 
 function modeHint(isDemo: boolean, mode: ValidationMode): string {
   if (isDemo) {
@@ -297,6 +361,7 @@ function SaveStatus({
   isDirty,
   uploading,
   onReload,
+  conflictMessage,
 }: {
   status: "idle" | "saved" | "conflict";
   serverError: string | null;
@@ -306,12 +371,13 @@ function SaveStatus({
   isDirty: boolean;
   uploading: boolean;
   onReload: () => void;
+  conflictMessage: string;
 }) {
   const base = "text-sm";
   if (status === "conflict") {
     return (
       <div role="alert" className={cn(base, "flex flex-wrap items-center gap-2 text-destructive")}>
-        <span>Undangan sudah diubah oleh admin lain. Muat ulang untuk melihat perubahan terbaru.</span>
+        <span>{conflictMessage}</span>
         <Button variant="outline" onClick={onReload}>
           Muat Ulang
         </Button>

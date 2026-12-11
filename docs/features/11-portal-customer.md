@@ -101,8 +101,8 @@ Route portal fitur lain (semua di bawah `requirePortal`, aktor `customer`):
 ## 8. Halaman / UI
 
 **`/kelola/[token]`** (dirancang untuk ponsel, `noindex`, `Referrer-Policy: no-referrer`):
-- **Header ringkas:** judul undangan, badge status, tanggal berakhir (baris kecil), menu ⋯ berisi "Lihat Undangan" (tab baru) dan "Keluar".
-- **Navigasi tab di bawah layar** di ponsel (Tamu · Pesan WA · Kehadiran, dengan ikon, memperhitungkan area aman iPhone); dari 768 px tab pindah ke atas. Tab aktif disimpan di URL (`?tab=tamu|pesan|kehadiran`), default Tamu.
+- **Header ringkas:** judul undangan, badge status, tanggal berakhir (baris kecil), menu ⋯ berisi "Pengaturan" (fitur 15), "Lihat Undangan" (tab baru) dan "Keluar".
+- **Navigasi tab di bawah layar** di ponsel (Konten · Tamu · Pesan WA · Kehadiran, dengan ikon, memperhitungkan area aman iPhone); dari 768 px tab pindah ke atas. Tab aktif disimpan di URL (`?tab=konten|tamu|pesan|kehadiran|pengaturan`), default Konten sejak fitur 15. Konten dan Pengaturan: lihat [15](15-konten-customer.md).
   - **Tamu**: `GuestManager` — ringkasan kemajuan kirim dengan bilah, chip filter status kirim, pencarian lebar penuh, kartu tamu dengan tombol Kirim besar, tombol melayang "+ Tambah Tamu", Import CSV di menu ⋯ daftar.
   - **Pesan WA**: `WaMessageEditor` + `PublicLinkTools`, tombol Simpan/Batalkan menempel di bawah saat ada perubahan, tanda ● di tab dan peringatan keluar halaman.
   - **Kehadiran**: `RsvpManager` tanpa hapus (rekap 2 × 2, kartu, Unduh CSV, info "hubungi admin").

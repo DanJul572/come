@@ -8,4 +8,5 @@ export {
   saveInvitationContentSchema,
   updateDemoMusicSchema,
   updateInvitationSettingsSchema,
+  updatePortalSettingsSchema,
 } from "@come/shared";

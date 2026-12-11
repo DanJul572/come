@@ -130,7 +130,7 @@ Lalu, pada setiap aktivasi:
 25. Demo tidak memakai validasi penuh, tetapi admin diingatkan jika ada section aktif yang belum lengkap.
 
 ### Perubahan bersamaan
-26. Form Konten dan Pengaturan mengirim `updatedAt` terakhir yang diketahuinya. Jika data di server sudah berubah, simpan ditolak (409 `EDIT_CONFLICT`) dengan pesan "Undangan sudah diubah oleh admin lain. Muat ulang halaman untuk melihat perubahan terbaru."
+26. Form Konten dan Pengaturan mengirim `updatedAt` terakhir yang diketahuinya. Jika data di server sudah berubah, simpan ditolak (409 `EDIT_CONFLICT`) dengan pesan "Undangan sudah diubah oleh admin lain atau customer. Muat ulang halaman untuk melihat perubahan terbaru." (sejak fitur 15 customer juga bisa menyimpan dari portal)
     - Jika data di server berubah saat form tidak punya perubahan, form langsung memakai data baru. Jika form punya perubahan yang belum disimpan, perubahan itu tidak ditimpa dan simpan berikutnya ditolak, kecuali perubahan di server berasal dari simpanan admin yang sama di tab browser itu (misalnya menyimpan Konten saat Pengaturan sedang diubah).
 
 ## 6. Struktur Data
@@ -158,7 +158,7 @@ Format error validasi konten:
   "details": [ { "path": "acara.items.0.alamat", "section": "acara", "message": "Wajib diisi" } ] } }
 ```
 
-Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah diubah admin lain), `422 VALIDATION_ERROR` (aktivasi gagal, template tidak tersedia, `ends_at` lewat).
+Error lain: `409 CONFLICT` (slug sudah dipakai), `409 EDIT_CONFLICT` (data sudah diubah admin lain atau customer), `422 VALIDATION_ERROR` (aktivasi gagal, template tidak tersedia, `ends_at` lewat).
 
 ## 8. Halaman / UI
 

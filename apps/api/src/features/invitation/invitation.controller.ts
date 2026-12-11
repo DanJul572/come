@@ -4,11 +4,14 @@ import type {
   InvitationDetail,
   InvitationListPage,
   InvitationPortalAccess,
+  PortalContent,
+  PortalSettings,
   SlugAvailability,
 } from "@come/shared";
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { AppError } from "../../shared/errors/AppError";
+import { getPortalContext } from "../../shared/lib/portal-context";
 import { getCurrentAdmin } from "../auth";
 import {
   checkSlugQuerySchema,
@@ -18,6 +21,7 @@ import {
   saveInvitationContentSchema,
   updateDemoMusicSchema,
   updateInvitationSettingsSchema,
+  updatePortalSettingsSchema,
 } from "./invitation.schema";
 import { invitationService } from "./invitation.service";
 
@@ -57,7 +61,7 @@ export const invitationController = {
   async saveContent(req: Request<IdParams>, res: Response<ApiSuccessBody<InvitationDetail>>) {
     const id = invitationId(req);
     const input = saveInvitationContentSchema.parse(req.body);
-    res.json({ data: await invitationService.saveContent(id, input, getCurrentAdmin(res).id) });
+    res.json({ data: await invitationService.saveContent(id, input, { kind: "admin", adminId: getCurrentAdmin(res).id }) });
   },
 
   async updateSettings(req: Request<IdParams>, res: Response<ApiSuccessBody<InvitationDetail>>) {
@@ -94,3 +98,31 @@ export const invitationController = {
     res.json({ data: await invitationService.updateDemoMusic(req.params.code, input, getCurrentAdmin(res).id) });
   },
 };
+
+/** The customer's side, behind requirePortal (docs/features/15-konten-customer.md §7). */
+export const invitationPortalController = {
+  async content(_req: Request, res: Response<ApiSuccessBody<PortalContent>>) {
+    res.json({ data: await invitationService.getPortalContent(getPortalContext(res).invitationId) });
+  },
+
+  async saveContent(req: Request, res: Response<ApiSuccessBody<PortalContent>>) {
+    const input = saveInvitationContentSchema.parse(req.body);
+    res.json({ data: await invitationService.savePortalContent(getPortalContext(res).invitationId, input) });
+  },
+
+  async settings(_req: Request, res: Response<ApiSuccessBody<PortalSettings>>) {
+    res.json({ data: await invitationService.getPortalSettings(getPortalContext(res).invitationId) });
+  },
+
+  async updateSettings(req: Request, res: Response<ApiSuccessBody<PortalSettings>>) {
+    const input = updatePortalSettingsSchema.parse(req.body);
+    res.json({ data: await invitationService.updatePortalSettings(getPortalContext(res).invitationId, input) });
+  },
+
+  async checkSlug(req: Request, res: Response<ApiSuccessBody<SlugAvailability>>) {
+    const { slug } = portalCheckSlugSchema.parse(req.query);
+    res.json({ data: await invitationService.checkPortalSlug(getPortalContext(res).invitationId, slug) });
+  },
+};
+
+const portalCheckSlugSchema = z.object({ slug: z.string({ error: "Isi slug" }) });

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { musicController } from "./music.controller";
+import { musicController, musicPortalController } from "./music.controller";
 
 /**
  * Mounted at /api/admin/music. requireAdmin is applied once for all of
@@ -11,5 +11,12 @@ export function createMusicRouter(): Router {
   router.post("/", musicController.create);
   router.put("/:id", musicController.update);
   router.delete("/:id", musicController.remove);
+  return router;
+}
+
+/** Mounted at /api/portal/:token/music, behind requirePortal (see app.ts). */
+export function createMusicPortalRouter(): Router {
+  const router = Router({ mergeParams: true });
+  router.get("/", musicPortalController.list);
   return router;
 }

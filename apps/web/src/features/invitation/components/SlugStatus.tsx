@@ -7,11 +7,13 @@ interface SlugStatusProps {
   slug: string;
   invitationId?: string;
   initialSlug?: string;
+  /** Checked through the customer portal instead of the admin API (fitur 15). */
+  portalToken?: string;
 }
 
 /** Live feedback under a slug input: the full link, and whether the slug can be used (rule 4). */
-export function SlugStatus({ id, slug, invitationId, initialSlug }: SlugStatusProps) {
-  const check = useSlugCheck(slug, { invitationId, initialSlug });
+export function SlugStatus({ id, slug, invitationId, initialSlug, portalToken }: SlugStatusProps) {
+  const check = useSlugCheck(slug, { invitationId, initialSlug, portalToken });
   const normalized = slug.trim().toLowerCase();
 
   return (

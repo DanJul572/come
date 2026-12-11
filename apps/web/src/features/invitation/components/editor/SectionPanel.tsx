@@ -18,9 +18,12 @@ export function SectionPanel({
   section,
   open,
   onOpenChange,
+  readOnly = false,
   children,
 }: {
   section: AnySectionDefinition;
+  /** The on/off switch is shown but cannot be changed (fitur 15: an ended invitation). */
+  readOnly?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
@@ -84,7 +87,7 @@ export function SectionPanel({
                 checked={field.value === true}
                 onCheckedChange={field.onChange}
                 onBlur={field.onBlur}
-                disabled={section.required}
+                disabled={section.required || readOnly}
                 aria-label={`Tampilkan section ${section.label} di undangan`}
                 title={section.required ? "Section wajib selalu tampil" : undefined}
               />

@@ -72,7 +72,12 @@ export interface InvitationDetail {
   createdAt: string;
   /** Send this back when saving content or settings (rule 26). */
   updatedAt: string;
+  /** Who saved content or settings last (docs/features/15-konten-customer.md rule 4). */
+  updatedVia: EditChannel;
 }
+
+/** Where a change came from: the admin pages or the customer portal (fitur 15). */
+export type EditChannel = "ADMIN" | "PORTAL";
 
 /** POST /api/admin/invitations/:id/activate */
 export interface InvitationActivation {

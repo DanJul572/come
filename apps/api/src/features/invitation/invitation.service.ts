@@ -1,5 +1,8 @@
 import {
   MUSIC_NOT_SELECTABLE_MESSAGE,
+  PORTAL_EDIT_CONFLICT_MESSAGE,
+  PORTAL_READ_ONLY_MESSAGE,
+  RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE,
   SLUG_LOCKED_MESSAGE,
   SLUG_TAKEN_MESSAGE,
   createDefaultContent,
@@ -7,6 +10,7 @@ import {
   getCategory,
   getContentValidationMode,
   getEffectiveStatus,
+  getPortalAccessLevel,
   getSlugFormatError,
   validateContent,
   type AnyCategoryDefinition,
@@ -23,10 +27,13 @@ import {
   type InvitationListPage,
   type InvitationPortalAccess,
   type ListInvitationsQuery,
+  type PortalContent,
+  type PortalSettings,
   type SaveInvitationContentInput,
   type SlugAvailability,
   type UpdateDemoMusicInput,
   type UpdateInvitationSettingsData,
+  type UpdatePortalSettingsData,
 } from "@come/shared";
 import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../shared/errors/AppError";
@@ -47,7 +54,19 @@ import {
  */
 
 export const EDIT_CONFLICT_MESSAGE =
-  "Undangan sudah diubah oleh admin lain. Muat ulang halaman untuk melihat perubahan terbaru.";
+  "Undangan sudah diubah oleh admin lain atau customer. Muat ulang halaman untuk melihat perubahan terbaru.";
+
+/**
+ * Who changes content or settings: an admin, or the customer through the portal
+ * (docs/features/15-konten-customer.md). The customer's saves leave updated_by empty.
+ */
+export type InvitationActor = { kind: "admin"; adminId: string } | { kind: "customer" };
+
+function authorship(actor: InvitationActor) {
+  return actor.kind === "admin"
+    ? { updatedById: actor.adminId, updatedVia: "ADMIN" as const }
+    : { updatedById: null, updatedVia: "PORTAL" as const };
+}
 export const TEMPLATE_UNAVAILABLE_MESSAGE = "Template tidak tersedia, ganti template di tab Pengaturan";
 export const TEMPLATE_NOT_SELECTABLE_MESSAGE = "Template ini tidak bisa dipilih";
 export const ENDS_AT_REQUIRED_MESSAGE = "Tanggal berakhir wajib diisi";
@@ -150,6 +169,46 @@ function toDetail(row: InvitationRow): InvitationDetail {
     paymentCount: row._count.payments,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    updatedVia: row.updatedVia,
+  };
+}
+
+/**
+ * The invitation of a portal request, if the customer may see it (fitur 15 rule 2, the
+ * same rule as the portal itself). `write` = the customer wants to change something.
+ */
+async function requireCustomerInvitation(id: string, write: boolean): Promise<InvitationRow> {
+  const row = await invitationRepository.findById(id);
+  if (!row || row.isDemo) throw AppError.notFound("Undangan tidak ditemukan");
+  const access = getPortalAccessLevel(row);
+  if (access === "closed") throw AppError.portalClosed();
+  if (write && access === "read") throw AppError.forbidden(PORTAL_READ_ONLY_MESSAGE);
+  return row;
+}
+
+function toPortalContent(row: InvitationRow): PortalContent {
+  return {
+    categoryCode: row.categoryCode,
+    templateSlug: row.templateSlug ?? "",
+    content: row.content as unknown as InvitationContent,
+    effectiveStatus: effectiveStatusOf(row),
+    readOnly: getPortalAccessLevel(row) !== "write",
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function toPortalSettings(row: InvitationRow): PortalSettings {
+  return {
+    title: row.title,
+    slug: row.slug ?? "",
+    slugLocked: row.activatedAt !== null,
+    endsAt: row.endsAt?.toISOString() ?? null,
+    rsvpDeadline: row.rsvpDeadline?.toISOString() ?? null,
+    rsvpMaxPax: row.rsvpMaxPax,
+    musicId: row.musicId,
+    musicEnabled: row.musicEnabled,
+    readOnly: getPortalAccessLevel(row) !== "write",
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -166,12 +225,14 @@ async function requireRealInvitation(id: string): Promise<InvitationRow> {
   return row;
 }
 
-function assertUnchanged(row: InvitationRow, updatedAt: string): void {
-  if (row.updatedAt.getTime() !== new Date(updatedAt).getTime()) throw editConflict();
+function assertUnchanged(row: InvitationRow, updatedAt: string, actor?: InvitationActor): void {
+  if (row.updatedAt.getTime() !== new Date(updatedAt).getTime()) throw editConflict(actor);
 }
 
-function editConflict(): AppError {
-  return new AppError(409, "EDIT_CONFLICT", EDIT_CONFLICT_MESSAGE);
+/** The customer is told the same thing without the word "admin" (fitur 15 rule 4). */
+function editConflict(actor?: InvitationActor): AppError {
+  const message = actor?.kind === "customer" ? PORTAL_EDIT_CONFLICT_MESSAGE : EDIT_CONFLICT_MESSAGE;
+  return new AppError(409, "EDIT_CONFLICT", message);
 }
 
 function slugTaken(): AppError {
@@ -274,7 +335,7 @@ export const invitationService = {
       const updated = await invitationRepository.update(row.id, {
         musicId: input.musicId,
         musicEnabled: input.musicEnabled,
-        updatedById: adminId,
+        ...authorship({ kind: "admin", adminId }),
       });
       return toDetail(updated);
     } catch (error) {
@@ -319,7 +380,7 @@ export const invitationService = {
         customerPhone: input.customerPhone,
         previewToken: generateToken(),
         createdById: adminId,
-        updatedById: adminId,
+        ...authorship({ kind: "admin", adminId }),
       });
       return toDetail(row);
     } catch (error) {
@@ -328,11 +389,14 @@ export const invitationService = {
     }
   },
 
-  /** §4.2 and rule 8. Also used for the demo invitation (always draft validation, rule 25). */
-  async saveContent(id: string, input: SaveInvitationContentInput, adminId: string): Promise<InvitationDetail> {
-    const row = await requireInvitation(id);
+  /**
+   * §4.2 and rule 8. Also used for the demo invitation (always draft validation, rule 25),
+   * and by the customer in the portal (fitur 15): the same validation, never the demo.
+   */
+  async saveContent(id: string, input: SaveInvitationContentInput, actor: InvitationActor): Promise<InvitationDetail> {
+    const row = actor.kind === "customer" ? await requireCustomerInvitation(id, true) : await requireInvitation(id);
     const category = requireCategoryOf(row);
-    assertUnchanged(row, input.updatedAt);
+    assertUnchanged(row, input.updatedAt, actor);
 
     const mode = row.isDemo ? "draft" : getContentValidationMode(effectiveStatusOf(row));
     const result = validateContent(category, input.content, mode);
@@ -346,10 +410,70 @@ export const invitationService = {
     const saved = await invitationRepository.updateIfUnchanged(id, row.updatedAt, {
       content: toJson(content),
       ...derivedFields(category, content),
-      updatedById: adminId,
+      ...authorship(actor),
     });
-    if (!saved) throw editConflict();
+    if (!saved) throw editConflict(actor);
     return toDetail(await requireInvitation(id));
+  },
+
+  // ---- Customer portal (docs/features/15-konten-customer.md) ----
+
+  async getPortalContent(id: string): Promise<PortalContent> {
+    return toPortalContent(await requireCustomerInvitation(id, false));
+  },
+
+  /** PUT /api/portal/:token/content. The answer leaves out everything admin-only (rule 8). */
+  async savePortalContent(id: string, input: SaveInvitationContentInput): Promise<PortalContent> {
+    await this.saveContent(id, input, { kind: "customer" });
+    return toPortalContent(await requireInvitation(id));
+  },
+
+  async getPortalSettings(id: string): Promise<PortalSettings> {
+    return toPortalSettings(await requireCustomerInvitation(id, false));
+  },
+
+  /**
+   * Rule 5: slug (only before the first activation), music and RSVP. Template, end date,
+   * status and customer data stay with the admin.
+   */
+  async updatePortalSettings(id: string, input: UpdatePortalSettingsData): Promise<PortalSettings> {
+    const row = await requireCustomerInvitation(id, true);
+    const actor: InvitationActor = { kind: "customer" };
+    assertUnchanged(row, input.updatedAt, actor);
+
+    if (input.slug !== row.slug) {
+      if (row.activatedAt !== null) throw AppError.invalidField("slug", SLUG_LOCKED_MESSAGE);
+      await assertSlugFree(input.slug, row.id);
+    }
+    // 04 rule 19 against the end date the admin set (both are 23:59:59 WIB of their day).
+    const rsvpDeadline = input.rsvpDeadline ? endOfDayWib(input.rsvpDeadline) : null;
+    if (rsvpDeadline && row.endsAt && rsvpDeadline.getTime() > row.endsAt.getTime()) {
+      throw AppError.invalidField("rsvpDeadline", RSVP_DEADLINE_AFTER_ENDS_AT_MESSAGE);
+    }
+    await assertSelectableMusic(input.musicId, row.musicId);
+
+    try {
+      const saved = await invitationRepository.updateIfUnchanged(id, row.updatedAt, {
+        slug: input.slug,
+        rsvpDeadline,
+        rsvpMaxPax: input.rsvpMaxPax,
+        musicId: input.musicId,
+        musicEnabled: input.musicEnabled,
+        ...authorship(actor),
+      });
+      if (!saved) throw editConflict(actor);
+    } catch (error) {
+      if (isUniqueViolation(error)) throw slugTaken();
+      if (isForeignKeyViolation(error)) throw AppError.invalidField("musicId", MUSIC_NOT_SELECTABLE_MESSAGE);
+      throw error;
+    }
+    return toPortalSettings(await requireInvitation(id));
+  },
+
+  /** The customer's slug check: like the admin's, the invitation's own slug counts as free. */
+  async checkPortalSlug(id: string, slug: string): Promise<SlugAvailability> {
+    await requireCustomerInvitation(id, false);
+    return this.checkSlug({ slug, invitationId: id });
   },
 
   /** Tab "Pengaturan" (rules 5, 7, 13–19). */
@@ -384,7 +508,7 @@ export const invitationService = {
         musicEnabled: input.musicEnabled,
         customerName: input.customerName,
         customerPhone: input.customerPhone,
-        updatedById: adminId,
+        ...authorship({ kind: "admin", adminId }),
       });
       if (!saved) throw editConflict();
     } catch (error) {
@@ -421,7 +545,7 @@ export const invitationService = {
 
     const firstActivation = row.activatedAt === null || row.portalToken === null || row.portalPinEncrypted === null;
     const pin = firstActivation ? generatePin() : decryptPin(row.portalPinEncrypted!);
-    const data: Prisma.InvitationUncheckedUpdateManyInput = { status: "ACTIVE", updatedById: adminId };
+    const data: Prisma.InvitationUncheckedUpdateManyInput = { status: "ACTIVE", ...authorship({ kind: "admin", adminId }) };
     if (firstActivation) {
       data.activatedAt = row.activatedAt ?? now;
       data.portalToken = row.portalToken ?? generateToken();
@@ -446,7 +570,7 @@ export const invitationService = {
     await requireRealInvitation(id);
     const deactivated = await invitationRepository.updateIfStatus(id, ["ACTIVE"], {
       status: "INACTIVE",
-      updatedById: adminId,
+      ...authorship({ kind: "admin", adminId }),
     });
     if (!deactivated) throw AppError.conflict("Hanya undangan aktif atau berakhir yang bisa dinonaktifkan");
     return toDetail(await requireInvitation(id));

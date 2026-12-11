@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Fitur 15: customer mengubah konten dan pengaturan dari portal
+
+**Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/15-konten-customer.md`](features/15-konten-customer.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
+
+**Garis besar**
+- **Database:** enum `edit_channel` dan kolom `invitations.updated_via` serta `media.uploaded_via` (migrasi `20261211100000_customer_content`). Simpanan dan upload dari portal mengisi `PORTAL` dengan `updated_by`/`uploaded_by` kosong.
+- **Aturan akses satu tempat:** `getPortalAccessLevel()` di `@come/shared` (AKTIF ubah, BERAKHIR baca, lainnya tertutup), dipakai konten, pengaturan, dan upload. Fitur 16 cukup mengubah fungsi ini untuk mode persiapan.
+- **API portal baru** (di belakang `requirePortal`): `GET/PUT /content`, `GET/PUT /settings` (slug sebelum pernah aktif, musik, batas & maks. RSVP), `GET /check-slug`, `GET /music`, `POST /media` (kuota 100 media per undangan, rate limit per undangan). `invitationService.saveContent` menerima aktor admin/customer; pesan bentrok customer tanpa kata "admin". Test di `invitation.portal.test.ts` (17 kasus).
+- **Web:** inti editor konten dipisah menjadi `ContentEditorCore` (admin tetap `ContentEditor`); upload media bisa ke endpoint admin atau portal. Portal mendapat tab **Konten** (default) dan **Pengaturan** (dari menu ⋯), bilah Simpan di atas navigasi bawah, mode baca saat BERAKHIR, tanda ● dan peringatan keluar halaman untuk semua perubahan yang belum disimpan.
+- **Admin:** header detail menampilkan "Terakhir diubah customer, …" dan pesan bentrok kini menyebut "admin lain atau customer".
+
+**Masih terbuka**
+- Mode persiapan undangan DRAF berbayar dan tombol Terbitkan ada di fitur 16; sampai itu slug di portal selalu terkunci.
+- Kuota upload tidak dikunci: dua upload bersamaan bisa melewati 100 satu foto.
+
+---
+
 ## `393f312` — Fitur 14: landing page & katalog template, rencana pemesanan mandiri
 
 **Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)

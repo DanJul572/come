@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v5 · 11 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12; rencana kolom & tabel `orders` untuk fitur 15–16, ditandai *rencana* sampai dibangun)
+> Status: Draf v5 · 11 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12; kolom `updated_via`/`uploaded_via` untuk fitur 15; rencana kolom & tabel `orders` untuk fitur 16, ditandai *rencana* sampai dibangun)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -88,7 +88,7 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | portal_pin_version | integer, default 1 | naik setiap PIN dibuat ulang; membatalkan session portal lama |
 | created_by / updated_by | uuid FK → admins | null jika dibuat/diubah customer |
 | source *(fitur 16, rencana)* | enum `ADMIN`, `ONLINE`, default `ADMIN` | jalur pemesanan |
-| updated_via *(fitur 15, rencana)* | enum `ADMIN`, `PORTAL`, default `ADMIN` | siapa yang terakhir menyimpan konten/pengaturan |
+| updated_via *(fitur 15)* | enum `edit_channel` (`ADMIN`, `PORTAL`), default `ADMIN` | siapa yang terakhir menyimpan konten/pengaturan |
 
 **Aturan database** (CHECK constraint di migrasi):
 - Undangan bukan demo wajib punya `slug`, `template_slug`, dan `preview_token`: `is_demo OR (slug IS NOT NULL AND template_slug IS NOT NULL AND preview_token IS NOT NULL)`.
@@ -119,7 +119,7 @@ Gambar yang diunggah admin ([fitur 05](features/05-media.md)). Baris tidak perna
 | width / height | integer | ukuran versi WebP |
 | size_bytes | integer | ukuran file WebP |
 | uploaded_by | uuid FK → admins, null | `SET NULL` jika admin dihapus; null untuk upload customer |
-| uploaded_via *(fitur 15, rencana)* | enum `ADMIN`, `PORTAL`, default `ADMIN` | upload dari portal dibatasi 100 media per undangan |
+| uploaded_via *(fitur 15)* | enum `edit_channel` (`ADMIN`, `PORTAL`), default `ADMIN` | upload dari portal dibatasi 100 media per undangan |
 | created_at | timestamptz | dipakai pembersihan yatim (umur > 24 jam) |
 
 Index: `invitation_id`, `created_at`.

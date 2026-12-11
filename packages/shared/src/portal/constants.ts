@@ -34,3 +34,12 @@ export const PORTAL_NOT_ACTIVATED_MESSAGE = "Undangan belum pernah diaktifkan, j
 export function portalInvalidPinMessage(remainingAttempts: number): string {
   return `PIN salah, sisa ${remainingAttempts} percobaan.`;
 }
+
+// ---- Content by the customer (docs/features/15-konten-customer.md) ----
+
+/** Rule 6: images uploaded for one invitation (orphans not yet cleaned up included). */
+export const PORTAL_MEDIA_QUOTA = 100;
+export const PORTAL_MEDIA_QUOTA_MESSAGE = `Batas ${PORTAL_MEDIA_QUOTA} foto tercapai. Hapus foto yang tidak dipakai lalu tunggu pembersihan harian, atau hubungi admin.`;
+export const PORTAL_READ_ONLY_MESSAGE = "Undangan sudah berakhir. Isi undangan hanya bisa dilihat.";
+/** 409 EDIT_CONFLICT seen by the customer: the admin (or another device) saved first. */
+export const PORTAL_EDIT_CONFLICT_MESSAGE = "Undangan baru saja diubah. Muat ulang untuk melihat perubahan terbaru.";

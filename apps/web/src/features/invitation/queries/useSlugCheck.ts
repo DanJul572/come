@@ -1,6 +1,7 @@
-import { getSlugFormatError } from "@come/shared";
+import { getSlugFormatError, type SlugAvailability } from "@come/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
+import { apiRequest } from "@/shared/lib/http";
 import { invitationApi } from "../api/invitation.api";
 import { invitationKeys } from "./keys";
 
@@ -17,15 +18,25 @@ export type SlugCheckState =
  *
  * @param initialSlug the invitation's current slug: shown as fine without asking.
  */
-export function useSlugCheck(slug: string, { invitationId, initialSlug }: { invitationId?: string; initialSlug?: string } = {}): SlugCheckState {
+export function useSlugCheck(
+  slug: string,
+  { invitationId, initialSlug, portalToken }: { invitationId?: string; initialSlug?: string; portalToken?: string } = {},
+): SlugCheckState {
   const normalized = slug.trim().toLowerCase();
   const debounced = useDebouncedValue(normalized, 400);
   const formatError = normalized === "" ? null : getSlugFormatError(normalized);
   const shouldAsk = normalized !== "" && formatError === null && normalized !== initialSlug;
 
   const query = useQuery({
-    queryKey: invitationKeys.slug(debounced, invitationId),
-    queryFn: ({ signal }) => invitationApi.checkSlug(debounced, invitationId, signal),
+    queryKey: portalToken ? ["portal", portalToken, "slug", debounced] : invitationKeys.slug(debounced, invitationId),
+    // Fitur 15: the customer asks through the portal, which knows its own invitation.
+    queryFn: ({ signal }) =>
+      portalToken
+        ? apiRequest<SlugAvailability>(
+            `/portal/${encodeURIComponent(portalToken)}/check-slug?${new URLSearchParams({ slug: debounced })}`,
+            { signal },
+          )
+        : invitationApi.checkSlug(debounced, invitationId, signal),
     enabled: shouldAsk && debounced === normalized,
     staleTime: 10_000,
   });

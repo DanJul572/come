@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
   MEDIA_NOT_FOUND_MESSAGE,
+  PORTAL_MEDIA_QUOTA,
+  PORTAL_MEDIA_QUOTA_MESSAGE,
+  PORTAL_READ_ONLY_MESSAGE,
   collectImages,
+  getPortalAccessLevel,
   rewriteImageUrls,
   type ApiErrorDetail,
   type Image,
@@ -15,22 +19,42 @@ import { deleteUploads, monthFolder, uploadUrl, writeUpload } from "./media.stor
 
 /** Business rules of uploaded images: docs/features/05-media.md §5. */
 
+/** Who uploads: an admin, or the customer through the portal (docs/features/15-konten-customer.md rule 6). */
+export type Uploader = { kind: "admin"; adminId: string } | { kind: "customer" };
+
 export interface UploadInput {
   file: Buffer;
   invitationId: string;
   og: boolean;
-  adminId: string;
+  uploader: Uploader;
 }
 
 function invitationNotFound(): AppError {
   return AppError.notFound("Undangan tidak ditemukan");
 }
 
+/**
+ * Fitur 15 rules 2 and 6: only while the customer may change the invitation, and at most
+ * PORTAL_MEDIA_QUOTA images per invitation (orphans included, so the portal cannot be used
+ * as free hosting). The count is not locked: two parallel uploads may pass 100 by one.
+ */
+async function assertCustomerMayUpload(invitationId: string): Promise<void> {
+  const invitation = await mediaRepository.findInvitationStatus(invitationId);
+  if (!invitation || invitation.isDemo) throw invitationNotFound();
+  const access = getPortalAccessLevel(invitation);
+  if (access === "closed") throw AppError.portalClosed();
+  if (access === "read") throw AppError.forbidden(PORTAL_READ_ONLY_MESSAGE);
+  if ((await mediaRepository.countOfInvitation(invitationId)) >= PORTAL_MEDIA_QUOTA) {
+    throw AppError.invalidField("file", PORTAL_MEDIA_QUOTA_MESSAGE);
+  }
+}
+
 export const mediaService = {
   /** §4: process with sharp, write the files, then insert the row (rules 1–8). */
   async upload(input: UploadInput): Promise<MediaUpload> {
     // Checked first: no point in processing an image for an invitation that does not exist.
-    if (!(await mediaRepository.invitationExists(input.invitationId))) throw invitationNotFound();
+    if (input.uploader.kind === "customer") await assertCustomerMayUpload(input.invitationId);
+    else if (!(await mediaRepository.invitationExists(input.invitationId))) throw invitationNotFound();
 
     const image = await processImage(input.file, { og: input.og });
 
@@ -57,7 +81,8 @@ export const mediaService = {
         width: image.width,
         height: image.height,
         sizeBytes: image.webp.length,
-        uploadedById: input.adminId,
+        uploadedById: input.uploader.kind === "admin" ? input.uploader.adminId : null,
+        uploadedVia: input.uploader.kind === "admin" ? "ADMIN" : "PORTAL",
       });
     } catch (error) {
       // Rule 8: no row → no files.

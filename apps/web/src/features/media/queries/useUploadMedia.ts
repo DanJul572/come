@@ -17,6 +17,6 @@ export interface UploadOptions {
  * progress, and nothing in the query cache changes.
  */
 export function useUploadMedia(): (file: File, options?: UploadOptions) => Promise<MediaUpload> {
-  const { invitationId } = useMediaUploadScope();
-  return useCallback((file, options = {}) => uploadMedia({ file, invitationId, ...options }), [invitationId]);
+  const { target } = useMediaUploadScope();
+  return useCallback((file, options = {}) => uploadMedia({ file, target, ...options }), [target]);
 }

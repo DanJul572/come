@@ -23,7 +23,9 @@ import { usePortalAccess, usePortalLogout } from "../queries/usePortal";
 import { PinForm } from "./PinForm";
 import { PortalCard } from "./PortalCard";
 import { PortalHeader } from "./PortalHeader";
-import { PortalTabs, isPortalTab, type PortalTabKey } from "./PortalTabs";
+import { PortalContentTab } from "./PortalContentTab";
+import { PortalSettingsTab } from "./PortalSettingsTab";
+import { PortalTabs, isPortalPanel, type PortalPanelKey } from "./PortalTabs";
 
 /**
  * /kelola/<token> (docs/features/11-portal-customer.md §4.2, §8): decides between the
@@ -63,7 +65,7 @@ export function PortalScreen({ token, initialTab }: { token: string; initialTab:
     case "closed":
       return <PortalCard title={PORTAL_TITLE} description={PORTAL_CLOSED_MESSAGE} />;
     case "open":
-      return <Portal token={token} info={data.info} initialTab={isPortalTab(initialTab) ? initialTab : "tamu"} />;
+      return <Portal token={token} info={data.info} initialTab={isPortalPanel(initialTab) ? initialTab : "konten"} />;
   }
 }
 
@@ -107,22 +109,28 @@ function useSessionWatch(token: string, onSessionEnded: () => void) {
 interface PortalProps {
   token: string;
   info: PortalInfo;
-  initialTab: PortalTabKey;
+  initialTab: PortalPanelKey;
 }
 
 function Portal({ token, info, initialTab }: PortalProps) {
   // The portal only renders in the browser (after GET /api/portal/:token), so the URL can be
   // read here: after Keluar and a new login the tab is still the one in the address bar.
-  const [tab, setTab] = useState<PortalTabKey>(() => {
+  const [tab, setTab] = useState<PortalPanelKey>(() => {
     const fromUrl = new URL(window.location.href).searchParams.get("tab");
-    return isPortalTab(fromUrl) ? fromUrl : initialTab;
+    return isPortalPanel(fromUrl) ? fromUrl : initialTab;
   });
+  // Konten and Pengaturan load when first opened, then stay mounted (hidden) like Pesan WA,
+  // so switching tabs keeps unsaved edits.
+  const [visited, setVisited] = useState<ReadonlySet<PortalPanelKey>>(() => new Set([tab]));
   const [waDirty, setWaDirty] = useState(false);
+  const [contentDirty, setContentDirty] = useState(false);
+  const [settingsDirty, setSettingsDirty] = useState(false);
+  const anyDirty = waDirty || contentDirty || settingsDirty;
   const [confirmLogout, setConfirmLogout] = useState(false);
   const logout = usePortalLogout(token);
   const scope = useMemo<GuestScope>(() => ({ kind: "portal", token }), [token]);
   const active = info.effectiveStatus === "AKTIF";
-  useBeforeUnload(waDirty);
+  useBeforeUnload(anyDirty);
   const root = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
 
@@ -138,8 +146,9 @@ function Portal({ token, info, initialTab }: PortalProps) {
     return () => observer.disconnect();
   }, []);
 
-  const changeTab = useCallback((next: PortalTabKey) => {
+  const changeTab = useCallback((next: PortalPanelKey) => {
     setTab(next);
+    setVisited((previous) => (previous.has(next) ? previous : new Set([...previous, next])));
     // In the URL, so a reload stays on the same tab; replaced, so Back leaves the portal.
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
@@ -147,10 +156,16 @@ function Portal({ token, info, initialTab }: PortalProps) {
     window.scrollTo({ top: 0 });
   }, []);
   const openWaMessage = useCallback(() => changeTab("pesan"), [changeTab]);
-  const dirty = useMemo(() => new Set<PortalTabKey>(waDirty ? ["pesan"] : []), [waDirty]);
+  const openSettings = useCallback(() => changeTab("pengaturan"), [changeTab]);
+  const dirty = useMemo(() => {
+    const keys = new Set<PortalPanelKey>();
+    if (contentDirty) keys.add("konten");
+    if (waDirty) keys.add("pesan");
+    return keys;
+  }, [contentDirty, waDirty]);
 
   function requestLogout() {
-    if (waDirty) setConfirmLogout(true);
+    if (anyDirty) setConfirmLogout(true);
     else logout.mutate();
   }
 
@@ -159,7 +174,12 @@ function Portal({ token, info, initialTab }: PortalProps) {
     <div ref={root} className="min-h-dvh bg-muted/30 [--portal-bottom:calc(4rem+env(safe-area-inset-bottom))] md:[--portal-bottom:0px]">
       <header ref={header} className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto max-w-5xl px-4">
-          <PortalHeader info={info} onLogout={requestLogout} />
+          <PortalHeader
+            info={info}
+            onOpenSettings={openSettings}
+            settingsDirty={settingsDirty}
+            onLogout={requestLogout}
+          />
           <PortalTabs active={tab} onChange={changeTab} dirty={dirty} variant="top" />
         </div>
       </header>
@@ -167,6 +187,17 @@ function Portal({ token, info, initialTab }: PortalProps) {
       <main className="mx-auto max-w-5xl space-y-4 px-4 pt-4 pb-[calc(var(--portal-bottom)+1.5rem)]">
         {info.readOnly ? <Alert variant="warning">{PORTAL_READ_ONLY_BANNER}</Alert> : null}
 
+        {visited.has("konten") ? (
+          <section role="tabpanel" id="portal-panel-konten" aria-label="Konten" hidden={tab !== "konten"}>
+            <PortalContentTab token={token} onDirtyChange={setContentDirty} />
+          </section>
+        ) : null}
+        {visited.has("pengaturan") ? (
+          <section role="tabpanel" id="portal-panel-pengaturan" aria-label="Pengaturan" hidden={tab !== "pengaturan"}>
+            <h2 className="mb-3 text-lg font-semibold">Pengaturan</h2>
+            <PortalSettingsTab token={token} onDirtyChange={setSettingsDirty} />
+          </section>
+        ) : null}
         {tab === "tamu" ? (
           <section role="tabpanel" id="portal-panel-tamu" aria-label="Tamu">
             <GuestManager
@@ -195,7 +226,7 @@ function Portal({ token, info, initialTab }: PortalProps) {
         open={confirmLogout}
         onClose={() => setConfirmLogout(false)}
         title="Keluar dari halaman kelola?"
-        description="Pesan WA yang belum disimpan akan hilang."
+        description="Perubahan yang belum disimpan akan hilang."
       >
         <DialogFooter>
           <Button variant="outline" onClick={() => setConfirmLogout(false)}>
@@ -205,6 +236,8 @@ function Portal({ token, info, initialTab }: PortalProps) {
             onClick={() => {
               setConfirmLogout(false);
               setWaDirty(false);
+              setContentDirty(false);
+              setSettingsDirty(false);
               logout.mutate();
             }}
           >
