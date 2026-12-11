@@ -1,18 +1,22 @@
 # Overview — Aplikasi Manajemen Undangan Digital
 
-> Status: Draf v1 · 7 Desember 2026
-> Sumber keputusan: `00-kuesioner.md`, `00-kuesioner-lanjutan.md`, `00-kuesioner-putaran-3.md`
+> Status: Draf v2 · 11 Desember 2026 (pemesanan mandiri: fitur 14–16)
+> Sumber keputusan: `00-kuesioner.md`, `00-kuesioner-lanjutan.md`, `00-kuesioner-putaran-3.md`, `00-kuesioner-fitur-14.md`
 
 ## 1. Visi
 
-Aplikasi web untuk **membuat, mengelola, dan menyebarkan undangan digital**. Semua konten undangan disiapkan oleh admin menggunakan template yang dibuat developer. Customer cukup memilih template dari link demo, mengecek hasilnya lewat link preview, lalu menyebarkan undangan ke tamu lewat WhatsApp dari nomor mereka sendiri.
+Aplikasi web untuk **membuat, mengelola, dan menyebarkan undangan digital** dengan template yang dibuat developer. Ada dua jalur pemesanan:
+- **Lewat admin:** customer menghubungi admin, admin mengisi konten dan mengaktifkan undangan, customer mengecek lewat link preview.
+- **Mandiri (online):** customer memilih template di landing page, melihat demonya, membayar lewat Midtrans, lalu mengisi dan menerbitkan undangannya sendiri dari portal ([14](features/14-landing-katalog.md)–[16](features/16-pemesanan-online.md)).
+
+Pada kedua jalur, customer menyebarkan undangan ke tamu lewat WhatsApp dari nomor mereka sendiri.
 
 ## 2. Prinsip Produk
 
-1. **Admin yang mengerjakan konten.** Customer tidak mengedit konten maupun tampilan undangan.
+1. **Konten dikerjakan admin atau customer.** Admin bisa mengerjakan seluruh konten. Customer bisa mengisi dan merevisi konten dari portal ([15](features/15-konten-customer.md)), tetapi tidak mengubah template, tampilan, tanggal berakhir, maupun status.
 2. **Template dapat dipakai ulang.** Satu template bisa dipakai banyak undangan. Kontennya berbeda, tetapi strukturnya mengikuti aturan baku per section.
 3. **Satu harga, tanpa paket.** Bayar sekali per undangan (harga per template). Tidak ada versi gratis atau premium.
-4. **Pembayaran di luar aplikasi.** Aplikasi hanya mencatat pembayaran, dan admin yang mengaktifkan undangan.
+4. **Dua cara bayar.** Di luar aplikasi (admin mencatat pembayaran dan mengaktifkan undangan, [12](features/12-pembayaran.md)), atau online lewat Midtrans (pembayaran tercatat otomatis dan customer menerbitkan undangan sendiri, [16](features/16-pemesanan-online.md)).
 5. **Kirim WA dari nomor customer.** Aplikasi menyiapkan pesan, lalu customer menekan kirim di WhatsApp. Tidak ada API WhatsApp.
 6. **Mudah ditambah.** Kategori dan template baru ditambahkan developer lewat kode dengan struktur baku.
 
@@ -22,10 +26,13 @@ Aplikasi web untuk **membuat, mengelola, dan menyebarkan undangan digital**. Sem
 |---|---|---|
 | **Developer** | Kode & server | Membuat kategori dan template, menambah atau menonaktifkan akun admin lewat skrip CLI |
 | **Admin** | `/admin`, login email + password | Mengelola undangan, konten, tamu, harga template, musik, pesan WA default, catatan pembayaran, dan aktivasi. Hanya bisa mengubah password sendiri. |
-| **Customer** | `/preview/<token>` dan `/kelola/<token>` + PIN | Melihat preview, mengelola tamu, mengedit pesan WA, mengirim undangan, dan melihat rekap RSVP |
+| **Calon customer** | `/` (landing), `/demo/<template>`, `/pesan/<template>` | Melihat katalog dan demo template, memesan dan membayar online |
+| **Customer** | `/preview/<token>`, `/pesanan/<token>`, dan `/kelola/<token>` + PIN | Melihat preview, mengisi konten (fitur 15), mengelola tamu, mengedit pesan WA, mengirim undangan, melihat rekap RSVP, dan menerbitkan undangan yang dibeli online (fitur 16) |
 | **Tamu** | `/<slug>?g=<kode>` atau `/<slug>?to=<nama>` | Melihat undangan, mengisi RSVP, dan melihat amplop digital |
 
 ## 4. Alur Utama
+
+### 4.1 Lewat admin
 
 ```
  Customer                    Admin                           Sistem
@@ -50,6 +57,26 @@ Aplikasi web untuk **membuat, mengelola, dan menyebarkan undangan digital**. Sem
                                                               → BERAKHIR
 ```
 
+### 4.2 Mandiri (online)
+
+```
+ Customer                                         Sistem                          Midtrans
+ ────────                                         ──────                          ────────
+ Buka landing /, lihat katalog & demo
+ Pesan template, isi nama + WA ─────────────────▶ buat pesanan (harga template)
+ Bayar (QRIS / VA / e-wallet) ─────────────────────────────────────────────────▶
+                                                  ◀──── notifikasi lunas ───────
+                                                  undangan DRAF + catatan pembayaran
+                                                  + link kelola + PIN
+ Halaman pesanan: simpan link kelola + PIN
+ Portal (mode persiapan): isi konten, pilih slug
+ "Terbitkan" ───────────────────────────────────▶ validasi, status AKTIF,
+                                                  tanggal berakhir otomatis
+ Input tamu, kirim WA, lihat RSVP (sama dengan 4.1)
+```
+
+Admin tetap bisa membantu: melihat pesanan, mengedit konten, mengubah tanggal berakhir, atau menonaktifkan undangan.
+
 ## 5. Daftar Modul
 
 | No | Fitur | Dokumen | Pengguna |
@@ -67,6 +94,9 @@ Aplikasi web untuk **membuat, mengelola, dan menyebarkan undangan digital**. Sem
 | 11 | Portal Customer | [features/11-portal-customer.md](features/11-portal-customer.md) | Customer |
 | 12 | Catatan Pembayaran | [features/12-pembayaran.md](features/12-pembayaran.md) | Admin |
 | 13 | Dashboard Admin | [features/13-dashboard-admin.md](features/13-dashboard-admin.md) | Admin |
+| 14 | Landing Page & Katalog Template | [features/14-landing-katalog.md](features/14-landing-katalog.md) | Calon customer |
+| 15 | Konten oleh Customer (Portal) | [features/15-konten-customer.md](features/15-konten-customer.md) | Customer, Admin |
+| 16 | Pemesanan & Pembayaran Online (Midtrans) | [features/16-pemesanan-online.md](features/16-pemesanan-online.md) | Calon customer, Customer, Admin |
 
 Dokumen pendukung:
 - [01-arsitektur.md](01-arsitektur.md): stack, struktur monorepo, struktur per fitur, deployment
@@ -76,14 +106,13 @@ Dokumen pendukung:
 
 **Termasuk:**
 - Kategori **Pernikahan** (arsitektur siap untuk kategori lain)
-- Semua modul di tabel atas
+- Semua modul di tabel atas, termasuk landing page, pemesanan mandiri, dan pembayaran online Midtrans (fitur 14–16, ditambahkan 11 Desember 2026)
 - Deployment ke VPS
 
 **Tidak termasuk (ditunda):**
 - Kategori selain pernikahan (khitanan, aqiqah, ulang tahun, dll.)
-- Pembayaran online (Midtrans)
 - Buku ucapan, QR check-in, pembagian sesi acara per tamu
-- Landing page katalog dan pemesanan mandiri
+- Akun customer, kode promo, perpanjangan berbayar oleh customer, email otomatis
 - Pengiriman WA otomatis (API WhatsApp)
 - Multi-bahasa, custom domain per customer
 
@@ -95,7 +124,10 @@ Dokumen pendukung:
 | **Section** | Bagian undangan (Cover, Mempelai, Acara, dll.) dengan skema field baku. |
 | **Template** | Desain visual untuk satu kategori: tampilan semua section dan urutannya. |
 | **Undangan** | Satu pesanan customer: kategori + template + konten + tamu. |
-| **Konten** | Data yang diisi admin untuk setiap section, beserta status aktif/nonaktifnya. |
+| **Konten** | Data yang diisi admin atau customer untuk setiap section, beserta status aktif/nonaktifnya. |
+| **Katalog** | Daftar template aktif beserta harganya di landing page `/`. |
+| **Pesanan** | Pemesanan online lewat Midtrans; halaman statusnya `domain.com/pesanan/<token>`. |
+| **Mode persiapan** | Portal undangan online yang sudah dibayar tetapi belum diterbitkan customer. |
 | **Undangan demo** | Satu undangan khusus per kategori berisi data contoh, dipakai oleh semua link demo. |
 | **Slug** | Bagian URL undangan, contoh `budi-ani` pada `domain.com/budi-ani`. |
 | **Link personal** | Link undangan untuk satu tamu terdaftar: `domain.com/<slug>?g=<kode-tamu>`. |

@@ -278,3 +278,44 @@ describe("PUT /api/admin/templates/:slug", () => {
     expect(res.body.error).toEqual({ code: "NOT_FOUND", message: "Template tidak ditemukan" });
   });
 });
+
+describe("GET /api/public/templates (catalog, fitur 14)", () => {
+  it("needs no login and lists only active, available templates with their price", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+
+    const res = await request(createApp()).get("/api/public/templates").expect(200);
+
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body.data.items).toEqual([
+      {
+        slug: "elegan-01",
+        name: "Elegan 01",
+        categoryCode: "pernikahan",
+        categoryLabel: "Pernikahan",
+        price: 150_000,
+        thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
+        demoPath: "/demo/elegan-01",
+      },
+    ]);
+  });
+
+  it("follows the registry order and drops templates removed from code", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    for (const slug of [...codeSlugs, "dummy-uji"]) await setTemplate(slug, { price: 100_000, isActive: true });
+    // Removed from code: the sync marks it unavailable and inactive.
+    await syncTemplates();
+    // Even if the row were left active by hand, a template unknown to the code is never sold.
+    await setTemplate("dummy-uji", { isActive: true, isAvailable: true });
+
+    const res = await request(createApp()).get("/api/public/templates").expect(200);
+
+    expect(res.body.data.items.map((item: { slug: string }) => item.slug)).toEqual(codeSlugs);
+  });
+
+  it("is empty when no template is active", async () => {
+    await syncTemplates();
+    const res = await request(createApp()).get("/api/public/templates").expect(200);
+    expect(res.body.data.items).toEqual([]);
+  });
+});

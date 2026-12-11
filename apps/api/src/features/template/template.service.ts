@@ -6,7 +6,9 @@ import {
   getCategory,
   getTemplateAssetUrl,
   getTemplateDemoPath,
+  isTemplateSlug,
   templates,
+  type CatalogTemplate,
   type ListTemplatesQuery,
   type TemplateSummary,
   type UpdateTemplateInput,
@@ -79,6 +81,27 @@ export const templateService = {
       invitationService.countByTemplate(),
     ]);
     return rows.sort(compareRows).map((row) => toSummary(row, usedCounts));
+  },
+
+  /**
+   * The public catalog of the landing page (docs/features/14-landing-katalog.md rule 1):
+   * active AND available templates that the code still knows, in the admin list's order.
+   * Read on every request, so a price change by the admin shows at once (rule 8).
+   */
+  async catalog(): Promise<CatalogTemplate[]> {
+    const rows = await templateRepository.findMany({ isActive: true });
+    return rows
+      .filter((row) => row.isAvailable && row.price > 0 && isTemplateSlug(row.slug))
+      .sort(compareRows)
+      .map((row) => ({
+        slug: row.slug,
+        name: row.name,
+        categoryCode: row.categoryCode,
+        categoryLabel: getCategory(row.categoryCode)?.label ?? row.categoryCode,
+        price: row.price,
+        thumbnailUrl: getTemplateAssetUrl(row.slug, "thumbnail"),
+        demoPath: getTemplateDemoPath(row.slug),
+      }));
   },
 
   /** Changes price and/or active status. Invitations that already use the template are not affected. */

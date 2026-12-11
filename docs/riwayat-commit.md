@@ -6,6 +6,26 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Fitur 14: landing page & katalog template, rencana pemesanan mandiri
+
+**Tanggal:** 11 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md) · **Keputusan:** [`00-kuesioner-fitur-14.md`](00-kuesioner-fitur-14.md)
+
+**Garis besar**
+- **Rencana pemesanan mandiri** dalam tiga fitur: 14 (landing & katalog, commit ini), [15](features/15-konten-customer.md) (konten oleh customer di portal), dan [16](features/16-pemesanan-online.md) (checkout Midtrans dengan gateway simulasi `mock` agar bisa dibangun tanpa kunci). Spesifikasi 15 dan 16 masih **Draf v1, belum dibangun**.
+- **Dokumen lama diperbarui:** `00-overview` (prinsip 1 & 4, dua jalur pemesanan, peran calon customer, modul 14–16, ruang lingkup), `01-arsitektur`, `02-model-data` (rencana kolom `source`/`updated_via`/`uploaded_via`, metode `ONLINE`, tabel `orders`, ditandai *rencana*), serta catatan di fitur 03, 07, 11, 12, 13.
+- **API katalog publik** `GET /api/public/templates` (`template.public.routes.ts`, `templateService.catalog()`): template aktif, tersedia, berharga, dan masih ada di registry, urutan sama dengan admin, `no-store`. Tipe `CatalogTemplate` di `@come/shared`. Test di `template.test.ts`.
+- **Slug terlarang** bertambah: `pesan`, `pesanan`, `katalog`, `syarat-ketentuan`, `kebijakan-refund`, `kontak`, `bantuan`, `faq`, `tentang`, `harga`, `sitemap`, `robots`. Database dev sudah dicek, tidak ada undangan yang memakainya.
+- **Web, fitur `landing`:** halaman `/` di route group `app/(site)/` (hero, katalog + chip kategori, cara kerja, fitur, FAQ, ajakan WhatsApp, footer), halaman Syarat & Ketentuan, Kebijakan Refund, Kontak, serta `robots.txt` dan `sitemap.xml`. Font Cormorant Garamond + Jost, warna `sand/ink/clay` di `globals.css`. Halaman situs dirender per request karena membaca kontak dari env.
+- **Bilah "Pesan template ini"** di `/demo/<template>` untuk template yang ada di katalog (`DemoOrderBar`), menyisakan pojok kanan bawah untuk tombol musik.
+- **Tombol Pesan sementara** membuka WhatsApp admin (`getOrderHref` di `features/landing/lib/order.ts`, satu-satunya tempat yang diganti fitur 16). Env web baru `CONTACT_WHATSAPP` dan `CONTACT_EMAIL` (opsional); tanpa nomor, tombol Pesan/WhatsApp disembunyikan.
+
+**Masih terbuka**
+- Teks Syarat & Ketentuan dan Kebijakan Refund adalah **draf**; perlu ditinjau pemilik usaha (nama usaha, alamat, aturan refund) sebelum verifikasi Midtrans.
+- `CONTACT_WHATSAPP` perlu diisi di `apps/web/.env` dan di server produksi.
+- Dicek di browser (375 px dan desktop) dengan satu template aktif: landing, kartu katalog, FAQ, footer, halaman Refund dan Kontak, bilah demo, demo template nonaktif tanpa bilah, `robots.txt`, `sitemap.xml`. Chip kategori belum terlihat karena baru ada satu kategori. Tampilan tanpa `CONTACT_WHATSAPP` hanya diuji lewat unit test.
+
+---
+
 ## `60cf6f3` — Template baru Modern 01 (Pernikahan)
 
 **Tanggal:** 10 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

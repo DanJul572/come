@@ -8,7 +8,9 @@ Admin mencatat pembayaran yang terjadi **di luar aplikasi** (transfer, tunai, dl
 
 ## 2. Ruang Lingkup
 **Termasuk:** tambah/ubah/hapus catatan pembayaran per undangan, foto bukti (opsional), total pembayaran per undangan, peringatan undangan yang pernah aktif tanpa catatan pembayaran, fungsi pendapatan per bulan untuk dashboard ([13](13-dashboard-admin.md)).
-**Tidak termasuk:** pembayaran online (Midtrans, ditunda), upload bukti oleh customer, invoice/kuitansi, status lunas/belum lunas otomatis, halaman rekap pembayaran lintas undangan (bisa ditambah nanti tanpa mengubah tabel).
+**Tidak termasuk:** upload bukti oleh customer, invoice/kuitansi, status lunas/belum lunas otomatis, halaman rekap pembayaran lintas undangan (bisa ditambah nanti tanpa mengubah tabel).
+
+**Pembayaran online** (Midtrans) dibuat di fitur [16](16-pemesanan-online.md): pembayaran yang lunas otomatis dicatat di tabel yang sama dengan metode **`ONLINE`** (`created_by` kosong, terhubung ke pesanan), ikut dihitung di pendapatan bulanan (aturan 14), dan **tidak bisa diubah atau dihapus** admin. Aturan di dokumen ini tetap berlaku untuk catatan yang dibuat admin.
 
 ## 3. User Story
 - Sebagai **admin**, saya ingin mencatat pembayaran customer beserta buktinya agar tersimpan rapi.

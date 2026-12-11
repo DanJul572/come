@@ -36,6 +36,17 @@
   --color-ring: var(--ring);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+
+  /* Landing page and info pages (fitur 14): warm paper, ink and a clay accent. */
+  --color-sand: #faf7f2;
+  --color-sand-deep: #f2ece3;
+  --color-line: #e7ded2;
+  --color-ink: #2a2420;
+  --color-ink-soft: #6b5f56;
+  --color-clay: #9a5b48;
+  --color-clay-deep: #7f4737;
+  --font-display: var(--site-display), ui-serif, Georgia, serif;
+  --font-site: var(--site-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

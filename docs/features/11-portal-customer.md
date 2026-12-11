@@ -14,7 +14,11 @@ Memberi customer satu halaman kelola (`/kelola/<token>`) yang dilindungi PIN, un
 
 **Sudah disiapkan di fitur 08, 09, 10:** `guestService`, `rsvpService`, `whatsappService` menerima aktor `{ kind: "customer" }` dan menerapkan aturan status (diuji di service). Komponen `GuestManager`, `RsvpManager`, `WaMessageEditor`, `PublicLinkTools` menerima `scope` portal dan `readOnly`. Fitur ini memasang route portalnya dan komponennya.
 
-**Tidak termasuk:** edit konten undangan oleh customer, akun customer, lupa PIN mandiri (customer menghubungi admin), ganti link kelola.
+**Tidak termasuk:** akun customer, lupa PIN mandiri (customer menghubungi admin), ganti link kelola.
+
+**Diperluas oleh fitur lanjutan (rencana):**
+- [15](15-konten-customer.md): tab **Konten** dan **Pengaturan** (customer mengisi/merevisi konten, upload foto, slug saat DRAF, musik, RSVP).
+- [16](16-pemesanan-online.md): link kelola + PIN untuk undangan yang dibeli online dibuat **saat pembayaran lunas** (bukan saat aktivasi admin) dan ditampilkan di halaman pesanan; portal undangan DRAF yang sudah punya link kelola dibuka dalam **mode persiapan** dengan tombol **Terbitkan**.
 
 ## 3. User Story
 - Sebagai **customer**, saya ingin membuka halaman kelola dari link yang dikirim admin, cukup dengan memasukkan PIN.
@@ -64,7 +68,7 @@ Tab "Akses Customer" ──▶ "Buat PIN Baru" ──▶ konfirmasi
 
 | Status | Akses portal |
 |---|---|
-| DRAF | Tertutup (403 `PORTAL_CLOSED`) |
+| DRAF | Tertutup (403 `PORTAL_CLOSED`). Pengecualian fitur [16](16-pemesanan-online.md): DRAF yang sudah punya link kelola (dibeli online) → mode persiapan |
 | AKTIF | Penuh: kelola tamu, pesan WA, kirim, lihat & unduh RSVP |
 | NONAKTIF | Tertutup (403 `PORTAL_CLOSED`) |
 | BERAKHIR | Hanya baca: lihat tamu, lihat pesan WA, lihat & unduh RSVP |

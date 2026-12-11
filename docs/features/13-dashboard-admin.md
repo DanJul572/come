@@ -12,6 +12,8 @@ Memberi admin gambaran cepat saat pertama login: kondisi semua undangan, undanga
 
 > Layout dan navigasi (§6) sudah dibangun sejak fitur 01 dan dipakai semua halaman admin. Fitur 13 menambah halaman ringkasan dan endpoint-nya.
 
+> **Rencana fitur [16](16-pemesanan-online.md):** menu **Pesanan** di sidebar, dan daftar *"Sudah bayar, belum terbit"* di ringkasan (undangan online yang lunas lebih dari 7 hari tetapi belum diterbitkan customer). Pembayaran online otomatis masuk pendapatan bulan ini, sehingga undangan online tidak pernah muncul di *"Belum ada catatan pembayaran"*.
+
 ## 3. User Story
 - Sebagai **admin**, saya ingin langsung melihat berapa undangan yang sedang aktif, masih draf, nonaktif, dan sudah berakhir.
 - Sebagai **admin**, saya ingin tahu undangan mana yang akan berakhir dalam 7 hari dan bisa langsung mengingatkan customer lewat WhatsApp.

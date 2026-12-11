@@ -135,6 +135,9 @@ Tabel `templates`. Lihat [02-model-data.md](../02-model-data.md#24-templates).
 |---|---|---|
 | GET | `/api/admin/templates?category=&active=` | daftar template: `{ slug, name, categoryCode, price, isActive, isAvailable, usedCount, demoUrl }` |
 | PUT | `/api/admin/templates/:slug` | `{ price?, isActive? }`, minimal salah satu. Harga dalam rupiah, 0–100.000.000. |
+| GET | `/api/public/templates` | katalog publik untuk landing page (tanpa login): hanya template aktif & tersedia. Lihat [14](14-landing-katalog.md) §7 |
+
+Template yang **aktif** juga tampil di katalog landing page `/` dengan harganya, dan bisa dipesan dari bilah di halaman demonya ([14](14-landing-katalog.md)). Menonaktifkan template langsung mengeluarkannya dari katalog.
 
 ## 8. Halaman / UI
 - **`/admin/template`**: tabel template yang dikelompokkan per kategori. Setiap baris berisi gambar mini, nama, harga (bisa diedit langsung), toggle aktif, jumlah undangan yang memakai, tombol **"Salin Link Demo"**, dan tombol **"Buka Demo"**.

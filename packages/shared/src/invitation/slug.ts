@@ -22,6 +22,19 @@ export const RESERVED_SLUGS: readonly string[] = [
   "favicon.ico",
   "robots.txt",
   "sitemap.xml",
+  // Landing page and self-service ordering (docs/features/14-landing-katalog.md rule 9).
+  "pesan",
+  "pesanan",
+  "katalog",
+  "syarat-ketentuan",
+  "kebijakan-refund",
+  "kontak",
+  "bantuan",
+  "faq",
+  "tentang",
+  "harga",
+  "sitemap",
+  "robots",
 ];
 
 /** Lower-case letters, digits and "-", never "-" at the start or the end. */

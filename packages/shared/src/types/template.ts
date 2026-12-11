@@ -20,3 +20,24 @@ export interface TemplateSummary {
   /** Picture of the cover, or null when the template is no longer in code. */
   thumbnailUrl: string | null;
 }
+
+/**
+ * One template of the public catalog, GET /api/public/templates
+ * (docs/features/14-landing-katalog.md §7). Only what a visitor may see.
+ */
+export interface CatalogTemplate {
+  slug: string;
+  name: string;
+  categoryCode: string;
+  categoryLabel: string;
+  /** Rupiah, always > 0 (an active template has a price). */
+  price: number;
+  /** Relative to the site, e.g. /templates/elegan-01/thumbnail.jpg. */
+  thumbnailUrl: string;
+  /** Relative to the site, e.g. /demo/elegan-01. */
+  demoPath: string;
+}
+
+export interface CatalogResponse {
+  items: CatalogTemplate[];
+}

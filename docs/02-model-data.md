@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v4 · 10 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12)
+> Status: Draf v5 · 11 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12; rencana kolom & tabel `orders` untuk fitur 15–16, ditandai *rencana* sampai dibangun)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -17,6 +17,8 @@ music ──< invitations >── templates
               ├──< guests ──○ rsvps      (1 tamu terdaftar maksimal 1 RSVP)
               ├──< rsvps                 (termasuk RSVP dari tamu tidak terdaftar)
               ├──< payments ──○ media     (foto bukti opsional)
+              │       └──○ orders         (pembayaran online, fitur 16)
+              ├──○ orders >── templates   (pesanan online yang sudah lunas, fitur 16)
               ├──< media
               └──< portal_lockouts
 
@@ -81,10 +83,12 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | customer_name | varchar(100) null | pemesan |
 | customer_phone | varchar(20) null | pemesan, sudah dinormalisasi |
 | preview_token | varchar(32) unik, null | dibuat saat undangan dibuat; demo: null |
-| portal_token | varchar(32) unik, null | dibuat saat aktivasi pertama |
+| portal_token | varchar(32) unik, null | dibuat saat aktivasi pertama; untuk undangan online dibuat saat lunas ([16](features/16-pemesanan-online.md)) |
 | portal_pin_encrypted | varchar null | PIN dienkripsi (AES-256-GCM, kunci `APP_KEY`) agar admin bisa melihatnya |
 | portal_pin_version | integer, default 1 | naik setiap PIN dibuat ulang; membatalkan session portal lama |
-| created_by / updated_by | uuid FK → admins | |
+| created_by / updated_by | uuid FK → admins | null jika dibuat/diubah customer |
+| source *(fitur 16, rencana)* | enum `ADMIN`, `ONLINE`, default `ADMIN` | jalur pemesanan |
+| updated_via *(fitur 15, rencana)* | enum `ADMIN`, `PORTAL`, default `ADMIN` | siapa yang terakhir menyimpan konten/pengaturan |
 
 **Aturan database** (CHECK constraint di migrasi):
 - Undangan bukan demo wajib punya `slug`, `template_slug`, dan `preview_token`: `is_demo OR (slug IS NOT NULL AND template_slug IS NOT NULL AND preview_token IS NOT NULL)`.
@@ -114,7 +118,8 @@ Gambar yang diunggah admin ([fitur 05](features/05-media.md)). Baris tidak perna
 | og_path | varchar(100) null | versi JPEG 1200×630 untuk preview link; hanya untuk foto cover |
 | width / height | integer | ukuran versi WebP |
 | size_bytes | integer | ukuran file WebP |
-| uploaded_by | uuid FK → admins, null | `SET NULL` jika admin dihapus |
+| uploaded_by | uuid FK → admins, null | `SET NULL` jika admin dihapus; null untuk upload customer |
+| uploaded_via *(fitur 15, rencana)* | enum `ADMIN`, `PORTAL`, default `ADMIN` | upload dari portal dibatasi 100 media per undangan |
 | created_at | timestamptz | dipakai pembersihan yatim (umur > 24 jam) |
 
 Index: `invitation_id`, `created_at`.
@@ -167,7 +172,7 @@ Indeks `(invitation_id, responded_at)` untuk daftar (jawaban terbaru di atas). R
 
 ### 2.10 `payments`
 
-Catatan pembayaran di luar aplikasi ([fitur 12](features/12-pembayaran.md)).
+Catatan pembayaran di luar aplikasi yang dicatat admin ([fitur 12](features/12-pembayaran.md)), dan pembayaran online yang dicatat otomatis ([fitur 16](features/16-pemesanan-online.md)).
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
@@ -175,7 +180,8 @@ Catatan pembayaran di luar aplikasi ([fitur 12](features/12-pembayaran.md)).
 | invitation_id | uuid FK → invitations (hapus berantai) | indeks |
 | amount | integer | rupiah; CHECK `amount > 0 AND amount <= 100000000` |
 | paid_at | date | 2020-01-01 s.d. hari ini (WIB), dicek di API; indeks (pendapatan per bulan) |
-| method | enum `payment_method`: `TRANSFER`, `TUNAI`, `LAINNYA` | |
+| method | enum `payment_method`: `TRANSFER`, `TUNAI`, `LAINNYA`, `ONLINE` *(fitur 16, rencana)* | `ONLINE` hanya dibuat sistem dan tidak bisa diubah/dihapus admin |
+| order_id *(fitur 16, rencana)* | uuid FK → orders, null, unik | terisi untuk pembayaran online |
 | note | varchar(500) null | |
 | proof_media_id | uuid FK → media, null, `ON DELETE NO ACTION` | media milik undangan yang sama; dihitung sebagai rujukan oleh pembersihan yatim, sehingga database menolak penghapusan media yang masih dirujuk |
 | created_by | uuid FK → admins, null (`ON DELETE SET NULL`) | |
@@ -194,6 +200,29 @@ Mengubah pembayaran tidak mengubah `invitations.updated_at`.
 | locked_until | timestamptz null | |
 
 `ip` berisi IPv4 apa adanya atau IPv6 yang dikelompokkan per /56. Baris `ip = '*'` adalah batas per undangan untuk semua IP ([fitur 11](features/11-portal-customer.md) aturan 3–4). PIN benar menghapus baris IP itu; "Buat PIN Baru" menghapus semua baris undangan itu. Baris tanpa kesalahan lebih dari 1 hari dihapus sesekali saat login.
+
+### 2.12 `orders` *(fitur 16, rencana)*
+
+Pesanan online lewat Midtrans ([fitur 16](features/16-pemesanan-online.md)). Undangan baru dibuat setelah pesanan lunas.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| code | varchar(32) unik | `COME-YYYYMMDD-XXXXXX`, dipakai sebagai `order_id` Midtrans |
+| token | varchar(32) unik | token halaman `/pesanan/<token>` |
+| template_slug | varchar FK → templates | |
+| amount | integer | harga template saat checkout (rupiah) |
+| customer_name | varchar(100) | |
+| customer_phone | varchar(20) | dinormalisasi |
+| customer_email | varchar(150) null | |
+| status | enum `order_status`: `PENDING`, `PAID`, `EXPIRED`, `FAILED`, `CANCELLED`, `REFUNDED` | indeks |
+| payment_type | varchar(30) null | dari Midtrans, contoh `qris`, `bank_transfer` |
+| gateway_transaction_id | varchar(64) null | `transaction_id` Midtrans |
+| snap_token | varchar(64) null | |
+| expires_at | timestamptz | batas bayar (24 jam) |
+| paid_at | timestamptz null | |
+| invitation_id | uuid FK → invitations, null, unik, `ON DELETE SET NULL` | terisi saat lunas |
+| last_notification | jsonb null | notifikasi terakhir dari gateway, untuk penelusuran |
 
 ## 3. Struktur Kolom `content` (jsonb)
 

@@ -11,6 +11,8 @@ Menampilkan undangan kepada tamu dengan template yang dipilih, menyapa tamu sesu
 **Termasuk:** tiga mode tampilan (publik, demo, preview), sapaan nama tamu, halaman status (tidak ditemukan, tidak aktif, berakhir, dalam perbaikan), meta tag Open Graph, pembuka cover & musik, pilihan musik undangan demo, tombol "Buka Undangan" di halaman detail admin.
 **Tidak termasuk:** desain template itu sendiri ([03](03-template.md)), logika penyimpanan RSVP ([09](09-rsvp.md)), daftar tamu ([08](08-tamu.md)).
 
+**Ditambahkan fitur [14](14-landing-katalog.md):** halaman demo menampilkan bilah **"Pesan template ini"** (nama, harga, tombol Pesan) di bawah layar untuk template yang ada di katalog ([14](14-landing-katalog.md) aturan 7). Bilah ini berada di luar template, sama seperti pita DEMO.
+
 ### Bagian yang menunggu fitur lain
 
 | Bagian | Menunggu | Perilaku sementara |

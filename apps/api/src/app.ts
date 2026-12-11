@@ -16,7 +16,7 @@ import { createMusicRouter } from "./features/music";
 import { createPaymentRouter } from "./features/payment";
 import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
-import { createTemplateRouter } from "./features/template";
+import { createTemplatePublicRouter, createTemplateRouter } from "./features/template";
 import { createWhatsappAdminRouter, createWhatsappPortalRouter } from "./features/whatsapp";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
@@ -55,8 +55,9 @@ export function createApp(): Express {
     res.json({ data: { status: "ok" } });
   });
 
-  // Invitation pages (fitur 07) and the RSVP form (fitur 09): no login, no session.
-  app.use("/api/public", createPublicInvitationRouter(), createRsvpPublicRouter());
+  // Invitation pages (fitur 07), the RSVP form (fitur 09) and the landing page's
+  // catalog (fitur 14): no login, no session.
+  app.use("/api/public", createPublicInvitationRouter(), createRsvpPublicRouter(), createTemplatePublicRouter());
 
   const adminSession = createAdminSession();
   app.use("/api/auth", adminSession, createAuthRouter());
