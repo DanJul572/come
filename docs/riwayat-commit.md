@@ -17,11 +17,10 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 - **Mode persiapan & Terbitkan**: `getPortalAccessLevel` mendapat level `prepare` (DRAF dengan `source = ONLINE`). Konten, pengaturan (slug masih bisa diubah), media, dan tamu terbuka; pesan WA hanya baca; kirim/tandai terkirim dan RSVP ditolak. `POST /api/portal/:token/publish` menjalankan validasi aktivasi dan mengisi `ends_at` = min(acara + 30 hari, lunas + 12 bulan). Aktivasi admin atas undangan online mempertahankan PIN customer.
 - **Admin API**: filter `source` daftar undangan, `source`/`order` di detail, pembayaran ONLINE `locked` (ubah/hapus 409), dashboard `paidNotPublished`, katalog publik memberi `onlineOrder`.
 - **Web**: `/pesan/<template>` (form + Bayar), `/pesanan/<token>` (hitung mundur, snap.js dengan client key dari API, tombol simulasi mock, link kelola + PIN + Kirim ke WhatsApp saya), tombol Pesan landing/demo ke checkout (`getOrderHref`). Portal: banner persiapan, tab Konten/Tamu, tombol **Terbitkan** di header + `PublishDialog`. Admin: menu **Pesanan**, filter/badge sumber, info pesanan + peringatan refund, gembok di catatan ONLINE, daftar *"Sudah bayar, belum terbit"* dengan WhatsApp pengingat.
-- **Test**: `order.test.ts` (23 kasus, termasuk Midtrans dengan fetch palsu), `order/constants.test.ts`, `portal/access.test.ts`, `landing/lib/order.test.ts`. Alur mock dicek di browser 375 px: checkout → lunas → login PIN → Terbitkan gagal (bagian ditandai) → isi → ganti slug → Terbitkan → AKTIF.
+- **Test**: `order.test.ts` (23 kasus, termasuk Midtrans dengan fetch palsu), `order/constants.test.ts`, `portal/access.test.ts`, `landing/lib/order.test.ts`. Alur mock dicek di browser 375 px: checkout → lunas → login PIN → Terbitkan gagal (bagian ditandai) → isi → ganti slug → Terbitkan → AKTIF. Halaman admin (Pesanan, filter Sumber, detail, gembok pembayaran, dashboard) dicek di browser setelahnya; tabel bersama kini `relative` agar teks `sr-only` tidak melebarkan halaman.
 
 **Masih terbuka**
 - Uji dengan Midtrans Sandbox: isi kunci di `apps/api/.env` dan daftarkan URL notifikasi publik (ngrok/Cloudflare Tunnel).
-- Halaman admin (Pesanan, badge, dashboard) belum dicek di browser; baru dicek lewat test API dan typecheck.
 - Teks S&K dan Kebijakan Refund masih draf (fitur 14).
 
 ---
