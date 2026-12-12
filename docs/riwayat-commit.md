@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Botani 01 (Pernikahan)
+
+**Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Botani 01** (`apps/web/src/templates/pernikahan/botani-01/`): tema alam didominasi hijau, kertas krem hangat, hijau hutan untuk teks dan section gelap, hijau lumut dan sage untuk judul dan daun, font Fraunces + Karla. 12 section, CSS ter-scope `.tpl-botani-01` di layer `components`.
+- **Ornamen** (`components/Ornaments.tsx`): ranting berdaun tiga warna hijau, ranting kecil di bawah judul section, dan satu daun sebagai penanda; semuanya SVG inline yang mengikuti variabel warna tema, tanpa file gambar.
+- **Ciri tampilan:** cover krem dengan ranting di dua sudut yang bergoyang pelan, tanggal dalam kapsul, foto mempelai berbingkai lengkung (arch), panel sudut membulat warna sage untuk kutipan, acara, rekening, live streaming, dan RSVP, section hijau hutan untuk countdown dan penutup, love story disambung batang hijau dengan daun di tiap bab, tombol dan input berbentuk kapsul. Animasi dimatikan saat `prefers-reduced-motion`.
+- **Cover berfoto:** lapisan gradasi hijau di atas foto; teks dan tombol berbalik krem lewat variabel yang sama dengan section hijau.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Elegan 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/botani-01/`, dirender dari halaman demo dengan Chromium headless.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `botani-01`.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (400 px dan desktop) dengan konten demo, termasuk validasi RSVP. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `c3eda37` — Template baru Monokrom 01 (Pernikahan)
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

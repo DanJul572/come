@@ -1,0 +1,337 @@
+/*
+ * Botani 01: nature theme dominated by green. Warm cream paper, forest green ink, moss and
+ * sage for leaves and supporting colors, Fraunces + Karla. EVERY selector starts with
+ * .tpl-botani-01 (rule §5.6): Next.js keeps a stylesheet loaded after navigating away, so
+ * an unscoped rule would leak into other templates and the dashboard. Keyframe names are
+ * global too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-40 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-botani-01 {
+    --tpl-outer: #d9e2d1;
+    --tpl-paper: #f6f3e9;
+    --tpl-surface: #e8eedf;
+    --tpl-surface-deep: #dbe5d1;
+    /* Greens, darkest to lightest: also the colors of the SVG leaves. */
+    --tpl-forest: #1f3b2c;
+    --tpl-moss: #46704f;
+    --tpl-sage: #93ad8c;
+    --tpl-leaf: #b9cba9;
+    --tpl-text: #1f3b2c;
+    --tpl-muted: #5d7262;
+    --tpl-accent: #46704f;
+    --tpl-line: rgb(31 59 44 / 0.14);
+    --tpl-line-strong: rgb(31 59 44 / 0.3);
+    /* Colors of a solid button: flipped in a green section. */
+    --tpl-solid-bg: var(--tpl-forest);
+    --tpl-solid-fg: var(--tpl-paper);
+    --tpl-error: #9a3b2a;
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-botani-01-sans), "Segoe UI", Arial, sans-serif;
+    font-size: 0.96875rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-botani-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+    box-shadow: 0 0 40px rgb(31 59 44 / 0.14);
+  }
+
+  .tpl-botani-01 .tpl-display {
+    font-family: var(--tpl-botani-01-display), Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+
+  /* Titles and names in the moss green; white text in a green section. */
+  .tpl-botani-01 .tpl-title {
+    color: var(--tpl-accent);
+  }
+
+  .tpl-botani-01 .tpl-amp {
+    color: var(--tpl-sage);
+  }
+
+  /* Small spaced capitals: labels, dates, buttons. */
+  .tpl-botani-01 .tpl-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-botani-01 .tpl-rule {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    margin-inline: auto;
+    background: var(--tpl-line-strong);
+  }
+
+  .tpl-botani-01 .tpl-section {
+    position: relative;
+    padding: 5.5rem 1.75rem;
+    text-align: center;
+  }
+
+  /* Plain cover: cream with a soft green glow at the top and bottom. */
+  .tpl-botani-01 .tpl-cover-plain {
+    background:
+      radial-gradient(120% 50% at 50% 0%, rgb(147 173 140 / 0.28), transparent 70%),
+      radial-gradient(120% 45% at 50% 100%, rgb(147 173 140 / 0.32), transparent 70%), var(--tpl-paper);
+  }
+
+  /* Green section and photo cover: every color flips to cream. */
+  .tpl-botani-01 .tpl-section--forest,
+  .tpl-botani-01 .tpl-on-photo {
+    --tpl-text: var(--tpl-paper);
+    --tpl-accent: var(--tpl-paper);
+    --tpl-muted: rgb(246 243 233 / 0.72);
+    --tpl-line: rgb(246 243 233 / 0.2);
+    --tpl-line-strong: rgb(246 243 233 / 0.4);
+    --tpl-sage: #a9c2a0;
+    --tpl-solid-bg: var(--tpl-paper);
+    --tpl-solid-fg: var(--tpl-forest);
+    color: var(--tpl-text);
+  }
+
+  .tpl-botani-01 .tpl-section--forest {
+    background:
+      radial-gradient(90% 60% at 50% 50%, rgb(70 112 79 / 0.45), transparent 80%), var(--tpl-forest);
+  }
+
+  /* Green shade over the cover photo, darker at the bottom where the button is. */
+  .tpl-botani-01 .tpl-photo-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(31 59 44 / 0.55),
+      rgb(31 59 44 / 0.3) 40%,
+      rgb(31 59 44 / 0.85)
+    );
+  }
+
+  /* Rounded panel in light sage: events, quote, accounts, RSVP. */
+  .tpl-botani-01 .tpl-card {
+    border: 1px solid var(--tpl-line);
+    border-radius: 1.5rem;
+    background: var(--tpl-surface);
+  }
+
+  .tpl-botani-01 .tpl-card--deep {
+    background: var(--tpl-surface-deep);
+  }
+
+  .tpl-botani-01 .tpl-count-cell {
+    border: 1px solid var(--tpl-line);
+    border-radius: 1rem;
+    background: rgb(246 243 233 / 0.06);
+  }
+
+  .tpl-botani-01 .tpl-pill {
+    display: inline-block;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+  }
+
+  /* Portrait with a rounded arch top, inside a thin arch outline. */
+  .tpl-botani-01 .tpl-arch {
+    overflow: hidden;
+    border-radius: 999px 999px 1rem 1rem;
+  }
+
+  .tpl-botani-01 .tpl-arch-frame {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 999px 999px 1.375rem 1.375rem;
+    padding: 0.5rem;
+  }
+
+  .tpl-botani-01 .tpl-rounded {
+    border-radius: 1rem;
+  }
+
+  .tpl-botani-01 .tpl-placeholder {
+    background: var(--tpl-surface-deep);
+    color: var(--tpl-sage);
+  }
+
+  .tpl-botani-01 .tpl-stem {
+    background: linear-gradient(to bottom, var(--tpl-sage), var(--tpl-moss));
+  }
+
+  .tpl-botani-01 .tpl-link {
+    color: var(--tpl-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--tpl-sage);
+    text-underline-offset: 4px;
+  }
+
+  .tpl-botani-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-solid-bg);
+    border-radius: 999px;
+    padding: 0.75rem 1.75rem;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--tpl-text);
+    background: transparent;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      opacity 0.25s;
+    cursor: pointer;
+  }
+
+  .tpl-botani-01 .tpl-button:hover,
+  .tpl-botani-01 .tpl-button--solid {
+    background: var(--tpl-solid-bg);
+    color: var(--tpl-solid-fg);
+  }
+
+  .tpl-botani-01 .tpl-button--solid:hover {
+    opacity: 0.88;
+  }
+
+  .tpl-botani-01 .tpl-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .tpl-botani-01 .tpl-button:focus-visible,
+  .tpl-botani-01 .tpl-input:focus-visible,
+  .tpl-botani-01 .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-moss);
+    outline-offset: 3px;
+  }
+
+  .tpl-botani-01 .tpl-input {
+    width: 100%;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 999px;
+    background: var(--tpl-paper);
+    padding: 0.625rem 1rem;
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+    color: var(--tpl-text);
+  }
+
+  .tpl-botani-01 .tpl-input[readonly] {
+    background: transparent;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-botani-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 999px;
+    background: var(--tpl-paper);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .tpl-botani-01 .tpl-choice:hover {
+    border-color: var(--tpl-moss);
+  }
+
+  .tpl-botani-01 .tpl-choice--selected {
+    border-color: var(--tpl-moss);
+    background: var(--tpl-moss);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-botani-01 .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--tpl-error);
+  }
+
+  .tpl-botani-01 .tpl-music {
+    border: 1px solid var(--tpl-paper);
+    background: var(--tpl-moss);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-botani-01 .tpl-fade {
+    animation: tpl-botani-01-fade 1.4s ease-out both;
+  }
+
+  .tpl-botani-01 .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  .tpl-botani-01 .tpl-fade--later {
+    animation-delay: 0.7s;
+  }
+
+  /* Branches on the cover move slowly, like leaves in a light breeze. */
+  .tpl-botani-01 .tpl-sway {
+    animation: tpl-botani-01-sway 7s ease-in-out infinite alternate;
+  }
+
+  .tpl-botani-01 .tpl-sway--late {
+    animation-delay: -3.5s;
+  }
+
+  @keyframes tpl-botani-01-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* `rotate` and `translate` are separate from `transform`, so the -scale-x/-scale-y
+     classes that mirror a branch keep working while it sways. */
+  @keyframes tpl-botani-01-sway {
+    from {
+      rotate: -2deg;
+      translate: 0 0;
+    }
+    to {
+      rotate: 2deg;
+      translate: 0 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-botani-01 .tpl-fade,
+    .tpl-botani-01 .tpl-sway {
+      animation: none;
+    }
+  }
+}
