@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Mawar Merah 01 (Pernikahan)
+
+**Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Mawar Merah 01** (`apps/web/src/templates/pernikahan/mawar-merah-01/`): tema mawar merah, kertas gading, merah mawar untuk judul dan nama, merah anggur (wine) untuk teks dan section gelap, panel blush, garis tipis emas, font Gilda Display (judul) + Pinyon Script (nama mempelai) + Lora (teks). 12 section, CSS ter-scope `.tpl-mawar-merah-01` di layer `components`.
+- **Ornamen** (`components/Ornaments.tsx`): rangkaian dua mawar mekar, kuncup, dan daun; pembatas judul berupa mawar kecil di antara garis emas; mawar tunggal sebagai penanda; kelopak yang berjatuhan di cover. Semuanya SVG inline yang mengikuti variabel warna tema, tanpa file gambar.
+- **Ciri tampilan:** cover gading dengan rangkaian mawar di dua sudut yang bergoyang pelan dan kelopak berjatuhan, nama dalam huruf kaligrafi, tanggal di antara dua garis emas, foto mempelai berbingkai oval emas dengan mawar di kakinya, panel blush berbingkai emas di dalamnya untuk kutipan, acara, rekening, live streaming, dan RSVP, section merah anggur untuk countdown dan penutup, love story disambung garis blush-merah dengan mawar di tiap bab. Animasi (termasuk kelopak) dimatikan saat `prefers-reduced-motion`.
+- **Cover berfoto:** lapisan gradasi merah anggur di atas foto; teks dan tombol berbalik gading lewat variabel yang sama dengan section merah anggur.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Botani 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/mawar-merah-01/`, dirender dari halaman demo dengan Chromium headless.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `mawar-merah-01`.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (420 px dan desktop) dengan konten demo, termasuk validasi dan sukses RSVP. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `2964a24` — Template baru Botani 01 (Pernikahan)
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
