@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Konten awal siap terbit untuk undangan pesanan online
+## `e22451b` — Konten awal siap terbit untuk undangan pesanan online
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) aturan 13a
 
