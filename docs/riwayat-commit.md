@@ -6,6 +6,25 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Neo City 01 (Pernikahan)
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Neo City 01** (`apps/web/src/templates/pernikahan/neo-city-01/`): tema kota futuristis di malam hari; seluruhnya gelap (biru malam) dengan neon magenta, cyan, dan ungu, font Unbounded + Space Grotesk. 12 section, CSS ter-scope `.tpl-neo-city-01` di layer `components`.
+- **Ornamen** (`components/Ornaments.tsx`): siluet kota dua lapis dengan jendela menyala (pola tetap, sama di server dan browser), garis neon di tiap atap, dan lampu antena berkedip di menara tertinggi; garis pembatas magenta–cyan di bawah judul; tanda tiga menara bergaris neon. Semuanya SVG inline tanpa id gradien, jadi skyline bisa tampil beberapa kali di satu halaman. Langit berbintang, lantai grid perspektif yang bergerak, dan pola grid cetak biru dibuat di `theme.css`, tanpa file gambar.
+- **Ciri tampilan:** cover dengan cincin neon di belakang nama, tanggal di papan digital cyan (`12.06.2027`), lalu skyline dan lantai grid tempat sapaan tamu dan tombol berdiri; panel kaca berbingkai sudut neon; foto mempelai di jendela lengkung berbingkai gradasi neon; countdown dan penutup di langit malam dengan skyline; love story sebagai jalur MRT dengan label "Stasiun 01"; rekening amplop digital sebagai kartu transportasi kota; live streaming bertanda "On Air"; penutup ditutup papan neon "Terima Kasih" yang sesekali berkedip; pesan sukses RSVP "Sampai Jumpa!". Animasi dimatikan saat `prefers-reduced-motion`.
+- **Cover di layar pendek:** skyline dan lantai grid ada di alur halaman (bukan menimpa), jadi tidak bisa menutupi nama atau tanggal. Karena scroll dikunci sampai undangan dibuka, pada layar setinggi ≤ 760 px jarak, ukuran nama, cincin, dan tinggi skyline dikecilkan (langit di atas menara dipotong) agar tombol tetap terlihat; dicek pas di 360×640, 375×667, dan 390×844.
+- **Cover berfoto:** cincin, skyline, dan grid tidak dipakai; lapisan gradasi biru malam keunguan di atas foto.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Wayang 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/neo-city-01/`, dirender dari halaman demo dengan Chromium headless.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `neo-city-01`.
+
+**Masih terbuka**
+- Template masuk dashboard (saat API start) dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (360–420 px) dengan konten demo, termasuk validasi dan sukses RSVP. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `7410761` — Template baru Wayang 01 (Pernikahan)
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

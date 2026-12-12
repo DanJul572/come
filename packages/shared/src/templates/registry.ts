@@ -152,6 +152,25 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "neo-city-01",
+    name: "Neo City 01",
+    categoryCode: "pernikahan",
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "countdown",
+      "acara",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];

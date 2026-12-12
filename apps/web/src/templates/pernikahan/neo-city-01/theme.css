@@ -1,0 +1,655 @@
+/*
+ * Neo City 01: a futuristic city at night. Midnight navy with magenta and cyan neon, a
+ * starry sky over a skyline and a perspective grid floor, Unbounded + Space Grotesk.
+ * EVERY selector starts with .tpl-neo-city-01 (rule §5.6): Next.js keeps a stylesheet
+ * loaded after navigating away, so an unscoped rule would leak into other templates and
+ * the dashboard. Keyframe names are global too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-40 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-neo-city-01 {
+    --tpl-outer: #04050d;
+    --tpl-night: #0a0c1d;
+    --tpl-surface: rgb(22 26 60 / 0.78);
+    --tpl-surface-deep: #141838;
+    /* Neon colors: also the colors of the SVG skyline and marks. */
+    --tpl-magenta: #ff3d9a;
+    --tpl-cyan: #3ee6ff;
+    --tpl-violet: #8b5cff;
+    --tpl-building: #141a3d;
+    --tpl-building-far: #1c1f4d;
+    --tpl-text: #eceeff;
+    --tpl-muted: rgb(220 224 255 / 0.7);
+    --tpl-line: rgb(62 230 255 / 0.14);
+    --tpl-line-strong: rgb(62 230 255 / 0.36);
+    --tpl-error: #ff7a8c;
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-neo-city-01-sans), "Segoe UI", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-neo-city-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-night);
+    box-shadow:
+      0 0 0 1px rgb(62 230 255 / 0.08),
+      0 0 60px rgb(139 92 255 / 0.18);
+  }
+
+  .tpl-neo-city-01 .tpl-display {
+    font-family: var(--tpl-neo-city-01-display), "Segoe UI", Arial, sans-serif;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  /* Titles and names in white with a magenta neon glow. */
+  .tpl-neo-city-01 .tpl-title {
+    color: #fff;
+    text-shadow:
+      0 0 10px rgb(255 61 154 / 0.55),
+      0 0 28px rgb(255 61 154 / 0.28);
+  }
+
+  .tpl-neo-city-01 .tpl-neon-text {
+    color: var(--tpl-cyan);
+    text-shadow:
+      0 0 8px rgb(62 230 255 / 0.6),
+      0 0 22px rgb(62 230 255 / 0.3);
+  }
+
+  .tpl-neo-city-01 .tpl-amp {
+    color: var(--tpl-cyan);
+    font-family: var(--tpl-neo-city-01-display), Arial, sans-serif;
+    text-shadow: 0 0 10px rgb(62 230 255 / 0.6);
+  }
+
+  .tpl-neo-city-01 .tpl-glow {
+    filter: drop-shadow(0 0 3px rgb(255 61 154 / 0.55)) drop-shadow(0 0 6px rgb(62 230 255 / 0.35));
+  }
+
+  /* Small spaced capitals: labels, dates, buttons. */
+  .tpl-neo-city-01 .tpl-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-neo-city-01 .tpl-label--cyan {
+    color: var(--tpl-cyan);
+  }
+
+  .tpl-neo-city-01 .tpl-rule {
+    display: block;
+    width: 3rem;
+    height: 2px;
+    margin-inline: auto;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--tpl-magenta), var(--tpl-cyan));
+    box-shadow: 0 0 8px rgb(255 61 154 / 0.5);
+  }
+
+  .tpl-neo-city-01 .tpl-section {
+    position: relative;
+    padding: 5.5rem 1.75rem;
+    text-align: center;
+  }
+
+  /* A faint blueprint grid, for every other section. */
+  .tpl-neo-city-01 .tpl-section--grid {
+    background-color: #0c0f24;
+    background-image:
+      linear-gradient(var(--tpl-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tpl-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+  }
+
+  /* Night sky: deep navy to violet at the horizon, with a scatter of small stars. */
+  .tpl-neo-city-01 .tpl-sky {
+    background-color: var(--tpl-night);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='12' cy='18' r='.8' fill-opacity='.7'/%3E%3Ccircle cx='58' cy='8' r='.6' fill-opacity='.5'/%3E%3Ccircle cx='96' cy='34' r='1' fill-opacity='.6'/%3E%3Ccircle cx='128' cy='12' r='.6' fill-opacity='.4'/%3E%3Ccircle cx='34' cy='66' r='.6' fill-opacity='.4'/%3E%3Ccircle cx='80' cy='88' r='.8' fill-opacity='.5'/%3E%3Ccircle cx='118' cy='104' r='.6' fill-opacity='.5'/%3E%3Ccircle cx='20' cy='120' r='.9' fill-opacity='.4'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(to bottom, #060716 0%, #0f0c30 50%, #2a0e48 82%, #3b0f4f 100%);
+  }
+
+  /* A neon ring rising over the city, softly pulsing. */
+  .tpl-neo-city-01 .tpl-ring {
+    border: 2px solid var(--tpl-magenta);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(139 92 255 / 0.18), rgb(255 61 154 / 0.06) 60%, transparent 72%);
+    box-shadow:
+      0 0 24px rgb(255 61 154 / 0.6),
+      inset 0 0 30px rgb(62 230 255 / 0.25);
+    animation: tpl-neo-city-01-pulse 4s ease-in-out infinite;
+  }
+
+  /* Perspective grid floor in front of the city, moving slowly towards the guest. */
+  .tpl-neo-city-01 .tpl-grid-floor {
+    overflow: hidden;
+    /* The eye sits on the horizon (the top edge), so the lines meet there. */
+    perspective: 240px;
+    perspective-origin: 50% 0;
+    border-top: 1px solid var(--tpl-magenta);
+    background: linear-gradient(to bottom, #3b0f4f, var(--tpl-night) 90%);
+    box-shadow: 0 -2px 18px rgb(255 61 154 / 0.55);
+  }
+
+  .tpl-neo-city-01 .tpl-grid-floor::before {
+    content: "";
+    position: absolute;
+    /* A tall plane hinged on the bottom edge and tipped back: its top recedes to the horizon. */
+    inset: auto -200% 0;
+    height: 900px;
+    background-image:
+      linear-gradient(rgb(255 61 154 / 0.85) 2px, transparent 2px),
+      linear-gradient(90deg, rgb(62 230 255 / 0.7) 2px, transparent 2px);
+    background-size: 40px 40px;
+    transform: rotateX(72deg);
+    transform-origin: 50% 100%;
+    mask-image: linear-gradient(to bottom, transparent 42%, #000 74%, rgb(0 0 0 / 0.45));
+    animation: tpl-neo-city-01-drive 2.8s linear infinite;
+  }
+
+  /* Blinking light on the antenna of the tallest tower. */
+  .tpl-neo-city-01 .tpl-beacon {
+    animation: tpl-neo-city-01-blink 1.6s steps(1) infinite;
+  }
+
+  /* Dark night shade over the cover photo, tinted violet, darker at the bottom. */
+  .tpl-neo-city-01 .tpl-photo-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(10 12 29 / 0.62),
+      rgb(42 14 72 / 0.42) 42%,
+      rgb(10 12 29 / 0.92)
+    );
+  }
+
+  /* The cover date on a cyan digital sign. */
+  .tpl-neo-city-01 .tpl-date-sign {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--tpl-cyan);
+    border-radius: 0.5rem;
+    background: rgb(10 12 29 / 0.55);
+    padding: 0.5rem 1.25rem;
+    color: var(--tpl-cyan);
+    text-shadow: 0 0 8px rgb(62 230 255 / 0.7);
+    box-shadow:
+      0 0 14px rgb(62 230 255 / 0.4),
+      inset 0 0 12px rgb(62 230 255 / 0.15);
+  }
+
+  /* Cover spacing lives here, not in utility classes, so a short screen can tighten it. */
+  .tpl-neo-city-01 .tpl-cover {
+    padding-top: 4rem;
+  }
+
+  .tpl-neo-city-01 .tpl-cover-main {
+    padding: 2.5rem 2rem 1.5rem;
+  }
+
+  .tpl-neo-city-01 .tpl-cover-names {
+    font-size: 2.625rem;
+  }
+
+  .tpl-neo-city-01 .tpl-cover .tpl-date-sign {
+    margin-top: 2rem;
+  }
+
+  .tpl-neo-city-01 .tpl-cover-ring {
+    width: 16rem;
+    height: 16rem;
+  }
+
+  .tpl-neo-city-01 .tpl-cover-city {
+    height: auto;
+  }
+
+  .tpl-neo-city-01 .tpl-cover-floor {
+    padding: 2.25rem 2rem 3.5rem;
+  }
+
+  /* Scrolling is locked until the invitation is opened, so the whole cover must fit. */
+  @media (max-height: 760px) {
+    .tpl-neo-city-01 .tpl-cover {
+      padding-top: 2.75rem;
+    }
+
+    .tpl-neo-city-01 .tpl-cover-main {
+      padding: 1.25rem 2rem 0.75rem;
+    }
+
+    .tpl-neo-city-01 .tpl-cover-names {
+      font-size: 2.125rem;
+    }
+
+    .tpl-neo-city-01 .tpl-cover .tpl-date-sign {
+      margin-top: 1.25rem;
+    }
+
+    .tpl-neo-city-01 .tpl-cover-ring {
+      width: 13rem;
+      height: 13rem;
+    }
+
+    /* Lower than the drawing: the sky above the towers is cropped (fit="slice"). */
+    .tpl-neo-city-01 .tpl-cover-city {
+      height: 6.75rem;
+    }
+
+    .tpl-neo-city-01 .tpl-cover-floor {
+      padding: 1.5rem 2rem 2.25rem;
+    }
+  }
+
+  /* Glass panel with neon corner brackets: cyan top left, magenta bottom right. */
+  .tpl-neo-city-01 .tpl-card {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.375rem;
+    background:
+      linear-gradient(var(--tpl-cyan), var(--tpl-cyan)) top left / 18px 2px no-repeat,
+      linear-gradient(var(--tpl-cyan), var(--tpl-cyan)) top left / 2px 18px no-repeat,
+      linear-gradient(var(--tpl-magenta), var(--tpl-magenta)) bottom right / 18px 2px no-repeat,
+      linear-gradient(var(--tpl-magenta), var(--tpl-magenta)) bottom right / 2px 18px no-repeat,
+      var(--tpl-surface);
+    box-shadow:
+      0 14px 34px rgb(0 0 0 / 0.35),
+      inset 0 0 28px rgb(62 230 255 / 0.05);
+  }
+
+  .tpl-neo-city-01 .tpl-count-cell {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.375rem;
+    background: rgb(10 12 29 / 0.72);
+    box-shadow: inset 0 0 14px rgb(62 230 255 / 0.12);
+  }
+
+  /* Portrait in an arched window, with a magenta-violet-cyan neon frame. */
+  .tpl-neo-city-01 .tpl-arch-frame {
+    border-radius: 999px 999px 1.25rem 1.25rem;
+    background: linear-gradient(160deg, var(--tpl-magenta), var(--tpl-violet) 50%, var(--tpl-cyan));
+    padding: 3px;
+    box-shadow:
+      0 0 18px rgb(255 61 154 / 0.45),
+      0 0 40px rgb(62 230 255 / 0.2);
+  }
+
+  .tpl-neo-city-01 .tpl-arch-photo {
+    overflow: hidden;
+    border-radius: 999px 999px calc(1.25rem - 3px) calc(1.25rem - 3px);
+  }
+
+  .tpl-neo-city-01 .tpl-rounded {
+    border-radius: 0.5rem;
+  }
+
+  .tpl-neo-city-01 .tpl-photo-tile {
+    border: 1px solid var(--tpl-line-strong);
+  }
+
+  .tpl-neo-city-01 .tpl-placeholder {
+    background-color: var(--tpl-surface-deep);
+    background-image:
+      linear-gradient(var(--tpl-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tpl-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--tpl-cyan);
+  }
+
+  /* Love story as a metro line: a neon track on the left with a station at each chapter. */
+  .tpl-neo-city-01 .tpl-metro {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .tpl-neo-city-01 .tpl-metro::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, var(--tpl-magenta), var(--tpl-violet), var(--tpl-cyan));
+    box-shadow: 0 0 10px rgb(255 61 154 / 0.5);
+  }
+
+  .tpl-neo-city-01 .tpl-metro-stop {
+    position: relative;
+  }
+
+  .tpl-neo-city-01 .tpl-metro-stop + .tpl-metro-stop {
+    margin-top: 3rem;
+  }
+
+  .tpl-neo-city-01 .tpl-metro-stop::before {
+    content: "";
+    position: absolute;
+    top: 0.2rem;
+    left: -2.25rem;
+    width: 1.1875rem;
+    height: 1.1875rem;
+    border: 3px solid var(--tpl-cyan);
+    border-radius: 50%;
+    background: var(--tpl-night);
+    box-shadow: 0 0 10px rgb(62 230 255 / 0.7);
+  }
+
+  /* "Stasiun 01" tag, magenta with white letters. */
+  .tpl-neo-city-01 .tpl-station {
+    display: inline-block;
+    border-radius: 0.25rem;
+    background: var(--tpl-magenta);
+    padding: 0.125rem 0.625rem;
+    font-family: var(--tpl-neo-city-01-display), Arial, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    box-shadow: 0 0 12px rgb(255 61 154 / 0.5);
+  }
+
+  /* A bank account as a city transit card. */
+  .tpl-neo-city-01 .tpl-transit-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(62 230 255 / 0.4);
+    border-radius: 1rem;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 22px, rgb(255 255 255 / 0.025) 22px 24px),
+      linear-gradient(135deg, #2b1152 0%, #171a4c 55%, #0d2b4c 100%);
+    box-shadow:
+      0 14px 34px rgb(0 0 0 / 0.4),
+      0 0 22px rgb(139 92 255 / 0.25);
+  }
+
+  .tpl-neo-city-01 .tpl-transit-card::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: -25%;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid rgb(255 61 154 / 0.35);
+    pointer-events: none;
+  }
+
+  .tpl-neo-city-01 .tpl-chip {
+    flex: none;
+    width: 2.375rem;
+    height: 1.75rem;
+    border-radius: 0.375rem;
+    background:
+      linear-gradient(90deg, transparent 45%, rgb(0 0 0 / 0.25) 45% 55%, transparent 55%),
+      linear-gradient(transparent 45%, rgb(0 0 0 / 0.25) 45% 55%, transparent 55%),
+      linear-gradient(135deg, #b9f4ff, #3ee6ff 50%, #2a9cc9);
+  }
+
+  /* "On Air" tag with a blinking dot, for live streaming. */
+  .tpl-neo-city-01 .tpl-onair {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--tpl-magenta);
+    border-radius: 999px;
+    padding: 0.125rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tpl-magenta);
+  }
+
+  .tpl-neo-city-01 .tpl-onair::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--tpl-magenta);
+    box-shadow: 0 0 8px var(--tpl-magenta);
+    animation: tpl-neo-city-01-blink 1.6s steps(1) infinite;
+  }
+
+  /* "Terima Kasih" as a magenta neon sign that flickers now and then. */
+  .tpl-neo-city-01 .tpl-sign {
+    display: inline-block;
+    border: 2px solid var(--tpl-magenta);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    font-family: var(--tpl-neo-city-01-display), Arial, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #ffd1e6;
+    text-shadow:
+      0 0 6px var(--tpl-magenta),
+      0 0 18px var(--tpl-magenta);
+    box-shadow:
+      0 0 14px rgb(255 61 154 / 0.6),
+      inset 0 0 12px rgb(255 61 154 / 0.35);
+    animation: tpl-neo-city-01-flicker 6s linear infinite;
+  }
+
+  .tpl-neo-city-01 .tpl-link {
+    color: var(--tpl-cyan);
+    text-decoration: underline;
+    text-decoration-color: var(--tpl-magenta);
+    text-underline-offset: 4px;
+  }
+
+  .tpl-neo-city-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-cyan);
+    border-radius: 999px;
+    padding: 0.75rem 1.75rem;
+    font-family: var(--tpl-neo-city-01-display), Arial, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tpl-cyan);
+    background: transparent;
+    box-shadow: 0 0 12px rgb(62 230 255 / 0.25);
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      box-shadow 0.25s,
+      opacity 0.25s;
+    cursor: pointer;
+  }
+
+  .tpl-neo-city-01 .tpl-button:hover {
+    background: rgb(62 230 255 / 0.12);
+    box-shadow: 0 0 20px rgb(62 230 255 / 0.5);
+  }
+
+  .tpl-neo-city-01 .tpl-button--solid {
+    border-color: transparent;
+    background: linear-gradient(90deg, var(--tpl-magenta), var(--tpl-violet));
+    color: #fff;
+    box-shadow: 0 0 20px rgb(255 61 154 / 0.45);
+  }
+
+  .tpl-neo-city-01 .tpl-button--solid:hover {
+    background: linear-gradient(90deg, var(--tpl-magenta), var(--tpl-violet));
+    box-shadow: 0 0 28px rgb(255 61 154 / 0.7);
+    opacity: 0.92;
+  }
+
+  .tpl-neo-city-01 .tpl-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .tpl-neo-city-01 .tpl-button:focus-visible,
+  .tpl-neo-city-01 .tpl-input:focus-visible,
+  .tpl-neo-city-01 .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-cyan);
+    outline-offset: 3px;
+  }
+
+  .tpl-neo-city-01 .tpl-input {
+    width: 100%;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.375rem;
+    background: rgb(10 12 29 / 0.8);
+    padding: 0.625rem 1rem;
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+    color: var(--tpl-text);
+  }
+
+  .tpl-neo-city-01 .tpl-input option {
+    background: var(--tpl-night);
+    color: var(--tpl-text);
+  }
+
+  .tpl-neo-city-01 .tpl-input[readonly] {
+    background: transparent;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-neo-city-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.375rem;
+    background: rgb(10 12 29 / 0.8);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  .tpl-neo-city-01 .tpl-choice:hover {
+    border-color: var(--tpl-cyan);
+  }
+
+  .tpl-neo-city-01 .tpl-choice--selected {
+    border-color: var(--tpl-magenta);
+    background: rgb(255 61 154 / 0.18);
+    color: #fff;
+    box-shadow: 0 0 14px rgb(255 61 154 / 0.45);
+  }
+
+  .tpl-neo-city-01 .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--tpl-error);
+  }
+
+  .tpl-neo-city-01 .tpl-music {
+    border: 1px solid var(--tpl-cyan);
+    background: var(--tpl-night);
+    color: var(--tpl-cyan);
+    box-shadow: 0 0 14px rgb(62 230 255 / 0.45);
+  }
+
+  .tpl-neo-city-01 .tpl-fade {
+    animation: tpl-neo-city-01-fade 1.3s ease-out both;
+  }
+
+  .tpl-neo-city-01 .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  .tpl-neo-city-01 .tpl-fade--later {
+    animation-delay: 0.7s;
+  }
+
+  @keyframes tpl-neo-city-01-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tpl-neo-city-01-drive {
+    to {
+      background-position: 0 40px;
+    }
+  }
+
+  @keyframes tpl-neo-city-01-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes tpl-neo-city-01-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  /* Mostly steady, with two short drops like a neon tube about to go out. */
+  @keyframes tpl-neo-city-01-flicker {
+    0%,
+    100%,
+    71%,
+    74%,
+    77% {
+      opacity: 1;
+    }
+    72%,
+    76% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-neo-city-01 .tpl-fade,
+    .tpl-neo-city-01 .tpl-ring,
+    .tpl-neo-city-01 .tpl-grid-floor::before,
+    .tpl-neo-city-01 .tpl-beacon,
+    .tpl-neo-city-01 .tpl-onair::before,
+    .tpl-neo-city-01 .tpl-sign {
+      animation: none;
+    }
+  }
+}
