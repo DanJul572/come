@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Ikon dihapus dari dashboard admin dan portal customer
+## `722d699` — Ikon dihapus dari dashboard admin dan portal customer
 
 **Tanggal:** 12 Desember 2026
 
