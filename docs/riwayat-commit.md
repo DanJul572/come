@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template baru Neo City 01 (Pernikahan)
+## `2af8da8` — Template baru Neo City 01 (Pernikahan)
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
