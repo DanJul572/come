@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template baru Wayang 01 (Pernikahan)
+## `7410761` — Template baru Wayang 01 (Pernikahan)
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
