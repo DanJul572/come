@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template baru Monokrom 01 (Pernikahan)
+## `c3eda37` — Template baru Monokrom 01 (Pernikahan)
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
