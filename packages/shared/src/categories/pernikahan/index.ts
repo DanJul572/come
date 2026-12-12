@@ -1,6 +1,7 @@
 import { defineCategory } from "../define";
 import { defaultWaMessage, demoContent } from "./defaults";
 import { pernikahanSections } from "./sections";
+import { starter } from "./starter";
 import { getEventDate, getOgDescription, getOgImage, getTitle, validatePernikahanContent } from "./summary";
 
 export const pernikahan = defineCategory({
@@ -10,6 +11,7 @@ export const pernikahan = defineCategory({
   sections: pernikahanSections,
   defaultWaMessage,
   demoContent,
+  starter,
   getTitle,
   getEventDate,
   getOgDescription,

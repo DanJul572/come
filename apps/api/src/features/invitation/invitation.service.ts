@@ -45,8 +45,9 @@ import { randomBytes } from "node:crypto";
 import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../shared/errors/AppError";
 import { config } from "../../shared/lib/config";
+import { logger, serializeError } from "../../shared/lib/logger";
 import { decryptPin, encryptPin, generatePin, generateToken } from "../../shared/lib/crypto";
-import { mediaService } from "../media";
+import { copyStarterImages, loadStarterAssets, mediaService, type StarterAsset } from "../media";
 import {
   invitationRepository,
   isForeignKeyViolation,
@@ -316,6 +317,20 @@ async function freeTemporarySlug(tx: Prisma.TransactionClient): Promise<string> 
   }
 }
 
+/**
+ * The example images of the starter content, or null to start from the empty default
+ * content: the category has none, or its files cannot be read. A missing file must never
+ * fail the payment that is being recorded, so it is only logged.
+ */
+async function loadStarterAssetsOrNull(category: AnyCategoryDefinition): Promise<StarterAsset[] | null> {
+  try {
+    return (await loadStarterAssets(category)) ?? null;
+  } catch (error) {
+    logger.error("Gambar contoh konten awal tidak bisa dibaca", { category: category.code, ...serializeError(error) });
+    return null;
+  }
+}
+
 function portalUrlOf(token: string): string {
   return appUrl(`/kelola/${token}`);
 }
@@ -328,10 +343,12 @@ export const invitationService = {
   /**
    * Fitur 16 rule 13: the invitation of a paid online order, made INSIDE the order's
    * transaction so a repeated notification never makes a second one. DRAF with its portal
-   * (token + PIN) already, a temporary slug u-xxxxxxxx and the category's starting content.
+   * (token + PIN) already, a temporary slug u-xxxxxxxx and the category's starter content
+   * with its example images copied as media of the invitation (rule 13a).
    */
   async createFromOrder(tx: Prisma.TransactionClient, order: OnlineOrderInput): Promise<{ id: string }> {
     const category = requireCategoryOf(order);
+    const assets = await loadStarterAssetsOrNull(category);
     const content = createDefaultContent(category) as InvitationContent;
     const row = await tx.invitation.create({
       data: {
@@ -349,6 +366,14 @@ export const invitationService = {
       },
       select: { id: true },
     });
+    if (assets && category.starter) {
+      const images = await copyStarterImages(tx, row.id, assets);
+      const starterContent = category.starter.build(images) as InvitationContent;
+      await tx.invitation.update({
+        where: { id: row.id },
+        data: { content: toJson(starterContent), ...derivedFields(category, starterContent) },
+      });
+    }
     return row;
   },
 

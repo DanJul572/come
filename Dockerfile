@@ -45,6 +45,8 @@ COPY --chown=node:node pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node packages/shared packages/shared
 COPY --chown=node:node apps/api/package.json apps/api/prisma.config.ts apps/api/
 COPY --chown=node:node apps/api/prisma apps/api/prisma
+# Example images copied into every invitation bought online (fitur 16 rule 13a).
+COPY --chown=node:node apps/api/assets apps/api/assets
 COPY --chown=node:node apps/web/package.json apps/web/next.config.ts apps/web/
 # Static files served by Next.js as they are, e.g. /templates/<slug>/thumbnail.jpg (fitur 03).
 COPY --chown=node:node apps/web/public apps/web/public

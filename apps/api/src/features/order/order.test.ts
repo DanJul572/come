@@ -5,6 +5,8 @@ import {
   PORTAL_PREPARING_MESSAGE,
   PUBLISH_EVENT_PASSED_MESSAGE,
   addDays,
+  collectMediaIds,
+  createDefaultContent,
   endOfDayWib,
   onlineEndsAtDay,
   pernikahan,
@@ -15,16 +17,21 @@ import {
   type DashboardSummary,
   type InvitationDetail,
   type PaymentList,
+  type PernikahanContent,
   type PortalContent,
   type PortalInfo,
   type PublicOrder,
 } from "@come/shared";
+import { access } from "node:fs/promises";
+import path from "node:path";
 import request from "supertest";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { TEST_UPLOAD_DIR } from "../../../vitest.config";
 import { FRONTEND_ORIGIN, TEST_ADMIN, createTestAdmin, resetDatabase } from "../../../test/helpers";
 import { createApp } from "../../app";
 import { closeDatabase, prisma } from "../../shared/lib/database";
 import { syncCategories } from "../category";
+import { cleanupOrphanMedia, resetStarterAssetsForTests } from "../media";
 import { syncTemplates } from "../template";
 import { MidtransGateway, midtransSignature } from "./gateway";
 import { resetOrderChecksForTests, setPaymentGatewayForTests } from "./index";
@@ -394,6 +401,127 @@ describe("portal preparation mode and publishing (rules 17–19)", () => {
     await publish().expect(409);
     // Live now: RSVPs open, the PIN on the order page still works.
     await agent.get(`${base}/rsvps`).expect(200);
+  });
+
+  it("starts from the starter content with its own copies of the example images (rule 13a)", async () => {
+    const order = await paidOrder();
+    const invitation = await prisma.invitation.findFirstOrThrow({ where: realOnly, include: { media: true } });
+    const content = invitation.content as unknown as PernikahanContent;
+    const keys = pernikahan.starter!.imageKeys;
+
+    // Every example image is a media row of THIS invitation, with its file in UPLOAD_DIR.
+    expect(invitation.media).toHaveLength(keys.length);
+    for (const media of invitation.media) {
+      expect(media).toMatchObject({ uploadedById: null, uploadedVia: "ADMIN" });
+      await expect(access(path.join(TEST_UPLOAD_DIR, media.path))).resolves.toBeUndefined();
+    }
+    const ids = new Set(invitation.media.map((media) => media.id));
+    expect(new Set(collectMediaIds(content))).toEqual(ids);
+    const cover = invitation.media.find((media) => media.id === content.cover.data.foto!.mediaId)!;
+    expect(cover.ogPath).toMatch(/-og\.jpg$/);
+    expect(content.amplop.data.rekening[0]!.namaBank).toBe("Bank Contoh");
+    expect(invitation.title).toBe("");
+
+    // Names and dates are all the customer fills in before publishing.
+    const { agent, base } = await customer(order);
+    const publish = () => agent.post(`${base}/publish`).set("Origin", FRONTEND_ORIGIN);
+    const incomplete = await publish().expect(422);
+    expect((incomplete.body.error.details as { path: string }[]).map((detail) => detail.path).sort()).toEqual(
+      [
+        "acara.items.0.tanggal",
+        "acara.items.1.tanggal",
+        "cover.tanggalUtama",
+        "mempelai.pria.namaLengkap",
+        "mempelai.pria.namaPanggilan",
+        "mempelai.wanita.namaLengkap",
+        "mempelai.wanita.namaPanggilan",
+      ],
+    );
+
+    const current: PortalContent = (await agent.get(`${base}/content`).expect(200)).body.data;
+    const filled = structuredClone(current.content) as PernikahanContent;
+    const eventDate = addDays(todayWib(), 60);
+    filled.cover.data.tanggalUtama = eventDate;
+    for (const acara of filled.acara.data.items) acara.tanggal = eventDate;
+    Object.assign(filled.mempelai.data.pria, { namaLengkap: "Budi Santoso", namaPanggilan: "Budi" });
+    Object.assign(filled.mempelai.data.wanita, { namaLengkap: "Ani Lestari", namaPanggilan: "Ani" });
+    await agent
+      .put(`${base}/content`)
+      .set("Origin", FRONTEND_ORIGIN)
+      .send({ content: filled, updatedAt: current.updatedAt })
+      .expect(200);
+    await publish().expect(200);
+  });
+
+  it("gives every invitation its own copies: removing them from one never touches another", async () => {
+    const orderA = await paidOrder();
+    await paidOrder(); // B: deleted by the admin below
+    await paidOrder(); // C: left as it is
+    const rows = await prisma.invitation.findMany({ where: realOnly, include: { media: true }, orderBy: { createdAt: "asc" } });
+    const [a, b, c] = rows as [(typeof rows)[number], (typeof rows)[number], (typeof rows)[number]];
+    const filesOf = (row: typeof a) => row.media.flatMap((media) => [media.path, ...(media.ogPath ? [media.ogPath] : [])]);
+    const exists = (file: string) =>
+      access(path.join(TEST_UPLOAD_DIR, file)).then(
+        () => true,
+        () => false,
+      );
+
+    // Different rows and different files: no media id or path is shared between invitations.
+    const allIds = rows.flatMap((row) => row.media.map((media) => media.id));
+    const allFiles = rows.flatMap(filesOf);
+    expect(new Set(allIds).size).toBe(allIds.length);
+    expect(new Set(allFiles).size).toBe(allFiles.length);
+
+    // A: the customer removes every example image ("Hapus") and saves; a day later the cleanup runs.
+    const { agent, base } = await customer(orderA);
+    const current: PortalContent = (await agent.get(`${base}/content`).expect(200)).body.data;
+    const withoutImages = structuredClone(current.content) as PernikahanContent;
+    withoutImages.cover.data.foto = null;
+    withoutImages.mempelai.data.pria.foto = null;
+    withoutImages.mempelai.data.wanita.foto = null;
+    withoutImages.galeri.data.foto = [];
+    for (const story of withoutImages.love_story.data.items) story.foto = null;
+    await agent
+      .put(`${base}/content`)
+      .set("Origin", FRONTEND_ORIGIN)
+      .send({ content: withoutImages, updatedAt: current.updatedAt })
+      .expect(200);
+    const result = await cleanupOrphanMedia(new Date(Date.now() + 25 * 60 * 60 * 1000));
+    expect(result.deletedMedia).toBe(a.media.length);
+
+    // B: deleted by the admin (files go with it).
+    const admin = await adminAgent();
+    await admin
+      .delete(`/api/admin/invitations/${b.id}`)
+      .set("Origin", FRONTEND_ORIGIN)
+      .send({ confirmSlug: b.slug })
+      .expect(204);
+
+    for (const file of [...filesOf(a), ...filesOf(b)]) expect(await exists(file), file).toBe(false);
+    // C keeps every row and file, and its content still points to them.
+    expect(await prisma.media.count({ where: { invitationId: c.id } })).toBe(c.media.length);
+    for (const file of filesOf(c)) expect(await exists(file), file).toBe(true);
+    const cContent = (await prisma.invitation.findUniqueOrThrow({ where: { id: c.id } })).content;
+    expect(new Set(collectMediaIds(cContent))).toEqual(new Set(c.media.map((media) => media.id)));
+    // The originals in assets/ are never touched, so the next order still gets its images.
+    await paidOrder();
+    const next = await prisma.invitation.findFirstOrThrow({ where: realOnly, orderBy: { createdAt: "desc" }, include: { media: true } });
+    expect(next.media).toHaveLength(pernikahan.starter!.imageKeys.length);
+  });
+
+  it("starts from the empty default content when the example images cannot be read", async () => {
+    const original = pernikahan.starter!.imageKeys;
+    Object.assign(pernikahan.starter!, { imageKeys: [...original, "tidak-ada"] });
+    resetStarterAssetsForTests();
+    try {
+      await paidOrder();
+    } finally {
+      Object.assign(pernikahan.starter!, { imageKeys: original });
+      resetStarterAssetsForTests();
+    }
+    const invitation = await prisma.invitation.findFirstOrThrow({ where: realOnly, include: { media: true } });
+    expect(invitation.media).toHaveLength(0);
+    expect(invitation.content).toEqual(createDefaultContent(pernikahan));
   });
 
   it("refuses to publish when the event is long past", async () => {

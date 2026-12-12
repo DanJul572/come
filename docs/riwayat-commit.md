@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Konten awal siap terbit untuk undangan pesanan online
+
+**Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) aturan 13a
+
+**Garis besar**
+- **Shared:** kontrak opsional `starter` di `CategoryDefinition` (`imageKeys`, `ogImageKeys`, `build(images)`). Pernikahan (`categories/pernikahan/starter.ts`) mengisi semua section dengan teks contoh dan gambar; yang dikosongkan hanya nama mempelai dan tanggal (cover + setiap acara). Rekening/e-wallet *"… Contoh"*, a.n. *"Nama Contoh"*, nomor `0000 0000 0000`. Validasi tidak diubah.
+- **10 gambar kartun** (sampul, mempelai pria/wanita, pertama bertemu, lamaran, cincin, kue, buket, gedung, merpati) digambar sebagai SVG di `apps/api/src/scripts/starter-media-render.ts` (`pnpm --filter @come/api starter:render`) dan diproses lewat `processImage` ke `apps/api/assets/starter-media/pernikahan/` (WebP 1080×1350, ±200 KB total; sampul juga JPEG preview link).
+- **API:** `features/media/media.starter.ts` membaca file sekali (cache) dan menyalinnya sebagai media baru milik undangan di dalam transaksi pembayaran; `invitationService.createFromOrder` lalu menyimpan konten awal. File contoh hilang → konten default kosong + log error, pembayaran tetap tercatat.
+- **Docker:** image runtime kini menyalin `apps/api/assets`.
+- **Test:** kontrak `starter` untuk semua kategori, konten awal Pernikahan hanya meminta 7 isian dan lolos validasi penuh setelah diisi, alur API lunas → 10 media + file → isi nama/tanggal → Terbitkan, isolasi antarundangan (gambar dihapus customer lalu pembersihan yatim, dan undangan dihapus admin, tidak menyentuh file undangan lain maupun file asli di `assets/`), serta fallback saat file tidak ada. Dicek di browser: portal menandai tepat 7 isian, pratinjau 375 px menampilkan semua gambar dan kartu *"Bank Contoh"*, lalu Terbitkan berhasil.
+
+**Masih terbuka**
+- Undangan online yang sudah dibuat sebelum perubahan ini tetap memakai konten lama.
+- Tanggal yang sama harus diisi di tiga tempat (cover dan dua acara); belum ada isian cepat yang mengisinya sekaligus.
+- 10 gambar contoh ikut terhitung dalam kuota 100 media per undangan sampai diganti dan dibersihkan.
+
+---
+
 ## `8cace59` — Dokumentasi setup proyek per proses
 
 **Tanggal:** 11 Desember 2026

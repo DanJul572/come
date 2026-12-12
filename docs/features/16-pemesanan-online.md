@@ -70,8 +70,19 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
     halaman pesanan, yang memakai jalur pemrosesan yang sama (kecuali cek tanda tangan).
 
 ### Setelah lunas
-13. Undangan dibuat: DRAF, `source = ONLINE`, template pesanan, konten awal kategori, `customer_name/phone` dari
-    pesanan, slug sementara `u-xxxxxxxx`, `portal_token` + PIN (aturan [11](11-portal-customer.md) aturan 2).
+13. Undangan dibuat: DRAF, `source = ONLINE`, template pesanan, konten awal kategori (aturan 13a), `customer_name/phone`
+    dari pesanan, slug sementara `u-xxxxxxxx`, `portal_token` + PIN (aturan [11](11-portal-customer.md) aturan 2).
+13a. **Konten awal siap terbit** (`starter` di definisi kategori): semua section terisi teks contoh dan **10 gambar
+    kartun contoh**, sehingga customer cukup mengisi yang hanya ia ketahui lalu menerbitkan. Untuk Pernikahan yang
+    dikosongkan hanya **nama lengkap + panggilan kedua mempelai**, **tanggal utama**, dan **tanggal setiap acara**;
+    validasi Terbitkan tidak berubah dan menandai isian itu. Contoh yang bisa ditindaklanjuti tamu ditandai jelas:
+    rekening *"Bank Contoh"* / *"E-Wallet Contoh"*, a.n. *"Nama Contoh"*, nomor `0000 0000 0000`; tempat *"Gedung
+    Contoh"*; cerita diawali *"Contoh cerita:"*. Nama orang tua, link Maps, QRIS, dan alamat kado dibiarkan kosong.
+    Gambar (`apps/api/assets/starter-media/<kategori>/`, digambar oleh `pnpm --filter @come/api starter:render`)
+    **disalin per undangan** sebagai baris `media` biasa, jadi aturan media tetap berlaku: dihitung dalam kuota 100,
+    terhapus oleh pembersihan yatim setelah diganti, ikut terhapus bersama undangan. Bila file contoh tidak bisa
+    dibaca, undangan dibuat dengan konten default kosong dan kesalahannya hanya dicatat di log (pembayaran tetap
+    tercatat).
 14. Catatan pembayaran otomatis: `method = ONLINE`, `paid_at` = tanggal lunas (WIB), `created_by = null`, catatan
     *"Midtrans · {jenis} · {kode pesanan}"*, `order_id`. Catatan ONLINE tidak bisa diubah/dihapus admin.
 15. Halaman pesanan setelah lunas menampilkan link kelola, PIN, **Buka Halaman Kelola**, **Salin**, dan **Kirim ke

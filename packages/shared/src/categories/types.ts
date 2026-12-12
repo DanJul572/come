@@ -55,6 +55,24 @@ export interface ContentIssue {
   message: string;
 }
 
+/**
+ * Ready-to-publish example content: every field filled in with example text and cartoon
+ * images, EXCEPT what only the customer knows (for Pernikahan: the couple's names and the
+ * dates), so filling in those is enough to publish.
+ */
+export interface StarterContent<TContent> {
+  /**
+   * Example images, one file per key in apps/api/assets/starter-media/<category code>/<key>.webp.
+   * The API copies them as media of the new invitation, so they behave like uploads.
+   */
+  imageKeys: readonly string[];
+  /** Keys whose image is also the link preview (1200×630 JPEG <key>-og.jpg next to it). */
+  ogImageKeys: readonly string[];
+  // Method syntax: lets a category with a specific content type sit in a list of categories.
+  /** The content, with `images[key]` being the copied media of each key of imageKeys. */
+  build(images: Readonly<Record<string, Image>>): TContent;
+}
+
 export interface CategoryDefinition<
   TCode extends string = string,
   TSections extends readonly AnySectionDefinition[] = readonly AnySectionDefinition[],
@@ -73,6 +91,11 @@ export interface CategoryDefinition<
   defaultWaMessage: string;
   /** Initial content of the category's demo invitation. */
   demoContent: ContentOf<TSections>;
+  /**
+   * Content of an invitation made from a paid online order (docs/features/16-pemesanan-online.md
+   * rule 13a). Optional: a category without it starts from createDefaultContent.
+   */
+  starter?: StarterContent<ContentOf<TSections>>;
 
   // Method syntax (not arrow properties) on purpose: it lets a category with a
   // specific content type be stored in a list of CategoryDefinition.

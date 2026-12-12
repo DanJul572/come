@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { collectMediaIds } from "../media/collect";
 import { waMessageField } from "../whatsapp/variables";
 import { categories, createDefaultContent, getCategory, isCategoryCode, pernikahan, pickEnabledSections, validateContent } from "./index";
 
@@ -39,6 +40,19 @@ describe.each(categories.map((category) => [category.code, category] as const))(
 
   it("has a default WhatsApp message that passes the message rules", () => {
     expect(waMessageField.safeParse(category.defaultWaMessage).success).toBe(true);
+  });
+
+  it("has starter content that can be saved as a draft and uses every example image", () => {
+    const starter = category.starter;
+    if (!starter) return;
+    expect(new Set(starter.imageKeys).size).toBe(starter.imageKeys.length);
+    expect(starter.ogImageKeys.every((key) => starter.imageKeys.includes(key))).toBe(true);
+    const images = Object.fromEntries(
+      starter.imageKeys.map((key, i) => [key, { mediaId: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, url: `/uploads/x/${key}.webp` }]),
+    );
+    const content = starter.build(images);
+    expect(validateContent(category, content, "draft")).toMatchObject({ success: true });
+    expect(new Set(collectMediaIds(content))).toEqual(new Set(Object.values(images).map((image) => image.mediaId)));
   });
 });
 

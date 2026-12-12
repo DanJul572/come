@@ -15,7 +15,8 @@
     "db:deploy": "prisma migrate deploy",
     "admin:create": "tsx --env-file-if-exists=.env src/scripts/admin-create.ts",
     "admin:deactivate": "tsx --env-file-if-exists=.env src/scripts/admin-deactivate.ts",
-    "media:cleanup": "tsx --env-file-if-exists=.env src/scripts/media-cleanup.ts"
+    "media:cleanup": "tsx --env-file-if-exists=.env src/scripts/media-cleanup.ts",
+    "starter:render": "tsx src/scripts/starter-media-render.ts"
   },
   "dependencies": {
     "@come/shared": "workspace:*",

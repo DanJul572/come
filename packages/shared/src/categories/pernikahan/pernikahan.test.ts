@@ -257,3 +257,45 @@ describe("summary", () => {
     expect(pernikahan.getOgImage(content)).toEqual(IMAGE);
   });
 });
+
+describe("starter content", () => {
+  const images = Object.fromEntries(
+    pernikahan.starter!.imageKeys.map((key, i) => [key, { ...IMAGE, mediaId: IMAGE.mediaId.slice(0, -2) + String(i).padStart(2, "0") }]),
+  );
+  const starter = () => pernikahan.starter!.build(images);
+
+  it("only asks for the couple's names and the dates before publishing", () => {
+    expect(paths(starter(), "full")).toEqual([
+      "cover.tanggalUtama",
+      "mempelai.pria.namaLengkap",
+      "mempelai.pria.namaPanggilan",
+      "mempelai.wanita.namaLengkap",
+      "mempelai.wanita.namaPanggilan",
+      "acara.items.0.tanggal",
+      "acara.items.1.tanggal",
+    ]);
+  });
+
+  it("passes full validation once the names and dates are filled in", () => {
+    const content = starter();
+    content.cover.data.tanggalUtama = "2027-06-12";
+    content.acara.data.items.forEach((item) => (item.tanggal = "2027-06-12"));
+    Object.assign(content.mempelai.data.pria, { namaLengkap: "Budi Santoso", namaPanggilan: "Budi" });
+    Object.assign(content.mempelai.data.wanita, { namaLengkap: "Ani Lestari", namaPanggilan: "Ani" });
+    expect(paths(content, "full")).toEqual([]);
+    expect(pernikahan.getTitle(content)).toBe("Budi & Ani");
+  });
+
+  it("marks money examples as examples, with no real-looking number", () => {
+    for (const account of starter().amplop.data.rekening) {
+      expect(account.namaBank).toContain("Contoh");
+      expect(account.atasNama).toContain("Contoh");
+      expect(account.nomor).toMatch(/^[0\s]+$/);
+    }
+  });
+
+  it("refuses to build without one of its images", () => {
+    const { sampul: _missing, ...rest } = images;
+    expect(() => pernikahan.starter!.build(rest)).toThrow(/sampul/);
+  });
+});
