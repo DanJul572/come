@@ -16,7 +16,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { cn } from "@/shared/lib/utils";
@@ -99,8 +98,7 @@ export function RepeatableItems({ name, noun, min, max, createItem, titleField, 
 
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={() => append(createItem())} disabled={fields.length >= max}>
-          <Plus />
-          Tambah {noun}
+          + Tambah {noun}
         </Button>
         <span className="text-xs text-muted-foreground">
           {fields.length}/{max} {lower}

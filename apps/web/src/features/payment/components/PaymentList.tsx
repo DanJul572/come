@@ -1,7 +1,6 @@
 "use client";
 
 import { PAYMENT_METHOD_LABELS, type PaymentItem } from "@come/shared";
-import { Lock, Pencil, Trash2 } from "lucide-react";
 import { formatRupiah } from "@/shared/lib/format";
 import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
@@ -33,11 +32,11 @@ function ActionsMenu({ payment, onEdit, onDelete }: Pick<PaymentListProps, "onEd
   if (payment.locked) {
     return (
       <span
-        className="inline-flex size-9 items-center justify-center text-muted-foreground"
+        className="inline-flex h-9 items-center text-xs text-muted-foreground"
         title="Dicatat otomatis dari pesanan online, tidak bisa diubah"
       >
-        <Lock className="size-4" />
-        <span className="sr-only">Dicatat otomatis dari pesanan online, tidak bisa diubah</span>
+        Otomatis
+        <span className="sr-only">: dicatat dari pesanan online, tidak bisa diubah</span>
       </span>
     );
   }
@@ -45,8 +44,8 @@ function ActionsMenu({ payment, onEdit, onDelete }: Pick<PaymentListProps, "onEd
     <DropdownMenu
       label={`Aksi untuk pembayaran ${formatRupiah(payment.amount)} tanggal ${formatPaidAt(payment.paidAt)}`}
       items={[
-        { label: "Ubah", icon: Pencil, onSelect: () => onEdit(payment) },
-        { label: "Hapus", icon: Trash2, onSelect: () => onDelete(payment), destructive: true },
+        { label: "Ubah", onSelect: () => onEdit(payment) },
+        { label: "Hapus", onSelect: () => onDelete(payment), destructive: true },
       ]}
     />
   );

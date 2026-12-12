@@ -1,25 +1,12 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@/shared/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
-interface SummarySectionProps {
-  title: ReactNode;
-  /** Icon in front of the title; iconClassName gives it its colour. */
-  icon: LucideIcon;
-  iconClassName?: string;
-  children: ReactNode;
-}
-
 /** One block of the Ringkasan page: a title and a list (or an empty text). */
-export function SummarySection({ title, icon: Icon, iconClassName, children }: SummarySectionProps) {
+export function SummarySection({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <Card>
       <CardHeader className="p-4 pb-2 sm:px-6">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Icon className={cn("size-5 shrink-0 text-muted-foreground", iconClassName)} />
-          {title}
-        </CardTitle>
+        <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0 sm:px-6">{children}</CardContent>
     </Card>

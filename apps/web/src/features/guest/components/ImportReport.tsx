@@ -1,7 +1,6 @@
 "use client";
 
 import { GUEST_IMPORT_REPORT_MAX_ROWS, type GuestImportResult } from "@come/shared";
-import { Download } from "lucide-react";
 import { formatThousands } from "@/shared/lib/format";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -53,7 +52,6 @@ export function ImportReport({ result }: { result: GuestImportResult }) {
             </p>
           ) : null}
           <Button variant="outline" onClick={() => downloadTextFile(FAILED_ROWS_FILENAME, failedRowsCsv(result.failed))}>
-            <Download />
             Unduh baris gagal (CSV)
           </Button>
         </>

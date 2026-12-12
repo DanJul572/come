@@ -1,6 +1,5 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 import { Button, type ButtonVariant } from "./button";
@@ -26,7 +25,6 @@ export function CopyButton({ text, label, copiedLabel = "Tersalin", variant = "o
         onClick={async () => setFailed(!(await copy(text)))}
         aria-live="polite"
       >
-        {copied ? <Check /> : <Copy />}
         {copied ? copiedLabel : label}
       </Button>
       {failed ? (

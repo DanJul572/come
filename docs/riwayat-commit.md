@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Ikon dihapus dari dashboard admin dan portal customer
+
+**Tanggal:** 12 Desember 2026
+
+**Garis besar**
+- Ikon lucide yang ditambahkan di `b9d604d` (dan commit setelahnya) dihapus dari halaman admin dan portal `/kelola`: sidebar (`NavItem` tanpa `icon`), kartu status (kembali ke titik warna), kartu pendapatan, judul `SummarySection` (prop `icon` dihapus, termasuk "Sudah bayar, belum terbit"), tombol aksi (Tambah, Kirim WA, Import/Unduh CSV, Salin Link Demo, WhatsApp, Terbitkan, Lihat Undangan), item menu ⋯, dan dialog Terbitkan.
+- **Komponen dasar:** `DropdownMenuItem` tanpa `icon` (tombol ⋯ kembali ke karakter "⋯"), `CopyButton`, `LoadError`, dan `BackToTop` (kembali ke "↑") tanpa ikon. Aturan ukuran ikon di `Button` tetap, karena masih dipakai halaman landing dan pesanan.
+- **Kontrol yang hanya berupa ikon** kembali ke SVG/karakter buatan sendiri seperti sebelum `b9d604d`: tombol menu (☰ SVG), tutup drawer (✕), chevron menu akun, putar/stop pratinjau musik.
+- **Tab portal** hanya berisi teks (tanpa ikon), `customer-portal/components/icons.tsx` tidak dikembalikan. Pembayaran yang terkunci menampilkan teks "Otomatis" menggantikan ikon gembok.
+- **Package `lucide-react` tetap terpasang**, karena masih dipakai template undangan (musik, YouTube, cover, acara, amplop, RSVP, live streaming), halaman status undangan, landing, dan halaman pesanan.
+
+**Masih terbuka**
+- Belum dicek di browser karena tidak ada akun admin test di pane; hanya typecheck dan test (109 lulus).
+- `CopyButton` di halaman status pesanan publik ikut kehilangan ikon karena komponennya dipakai bersama.
+
+---
+
 ## `e22451b` — Konten awal siap terbit untuk undangan pesanan online
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md) aturan 13a

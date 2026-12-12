@@ -1,5 +1,4 @@
 import { buildWaLink, formatPhone, type DashboardSummary } from "@come/shared";
-import { Hourglass, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/shared/ui/button";
 import { changedAgoText } from "../lib/summary-text";
@@ -22,7 +21,7 @@ export function PaidNotPublishedList({
   if (list.total === 0) return null;
 
   return (
-    <SummarySection title={`Sudah bayar, belum terbit (${list.total})`} icon={Hourglass} iconClassName="text-sky-600">
+    <SummarySection title={`Sudah bayar, belum terbit (${list.total})`}>
       <SummaryList>
         {list.items.map((item) => (
           <SummaryRow
@@ -37,7 +36,6 @@ export function PaidNotPublishedList({
                     className={buttonClassName({ variant: "outline" })}
                     aria-label={`Kirim WhatsApp ke ${item.customerName ?? "customer"}`}
                   >
-                    <MessageCircle />
                     WhatsApp
                   </a>
                 ) : null}

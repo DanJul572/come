@@ -1,7 +1,6 @@
 "use client";
 
 import type { MusicItem } from "@come/shared";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -34,10 +33,7 @@ export function MusicTable() {
             dinonaktifkan tidak muncul di pilihan baru, tetapi tetap diputar di undangan yang sudah memakainya.
           </p>
         </div>
-        <Button onClick={() => openForm()}>
-          <Plus />
-          Tambah Musik
-        </Button>
+        <Button onClick={() => openForm()}>Tambah Musik</Button>
       </div>
 
       {music.isPending ? <p className="text-sm text-muted-foreground">Memuat…</p> : null}

@@ -8,7 +8,6 @@ import {
   type EffectiveStatus,
   type InvitationSource,
 } from "@come/shared";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -114,7 +113,6 @@ export function InvitationTable() {
           <p className="text-sm text-muted-foreground">Semua undangan customer. Undangan demo diedit dari halaman Kategori.</p>
         </div>
         <Link href="/admin/undangan/baru" className={buttonClassName()}>
-          <Plus />
           Buat Undangan
         </Link>
       </div>
@@ -191,7 +189,6 @@ export function InvitationTable() {
               <>
                 <p>Belum ada undangan.</p>
                 <Link href="/admin/undangan/baru" className={buttonClassName({ variant: "outline" })}>
-                  <Plus />
                   Buat undangan pertama
                 </Link>
               </>

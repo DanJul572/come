@@ -11,7 +11,6 @@ import {
   type GuestSentFilter,
 } from "@come/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileUp, MessageSquareText, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWaLinkBuilder } from "@/features/whatsapp";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
@@ -217,11 +216,9 @@ export function GuestManager({
         {readOnly ? null : (
           <div className={cn("flex flex-wrap gap-2", floatingAdd && "max-md:hidden")}>
             <Button variant="outline" onClick={() => setImportOpen(true)} disabled={atLimit}>
-              <FileUp />
               Import CSV
             </Button>
             <Button onClick={() => openForm()} disabled={atLimit}>
-              <Plus />
               Tambah Tamu
             </Button>
           </div>
@@ -232,8 +229,8 @@ export function GuestManager({
               label="Aksi daftar tamu"
               triggerClassName="size-11"
               items={[
-                { label: "Import CSV", icon: FileUp, onSelect: () => setImportOpen(true), disabled: atLimit },
-                ...(onOpenWaMessage ? [{ label: "Ubah pesan WA", icon: MessageSquareText, onSelect: onOpenWaMessage }] : []),
+                { label: "Import CSV", onSelect: () => setImportOpen(true), disabled: atLimit },
+                ...(onOpenWaMessage ? [{ label: "Ubah pesan WA", onSelect: onOpenWaMessage }] : []),
               ]}
             />
           </div>
@@ -418,7 +415,9 @@ export function GuestManager({
           disabled={atLimit}
           className="fixed right-4 bottom-[calc(var(--portal-bottom,0px)+1rem)] z-20 h-14 rounded-full px-5 text-base shadow-lg md:hidden"
         >
-          <Plus className="size-5" />
+          <span aria-hidden="true" className="text-xl leading-none">
+            +
+          </span>
           Tambah Tamu
         </Button>
       ) : null}

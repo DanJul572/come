@@ -1,14 +1,11 @@
 "use client";
 
-import { Ellipsis, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/shared/lib/utils";
 import { buttonClassName, type ButtonVariant } from "./button";
 
 export interface DropdownMenuItem {
   label: string;
-  /** Optional icon in front of the label, e.g. Pencil for "Ubah". */
-  icon?: LucideIcon;
   onSelect: () => void;
   destructive?: boolean;
   disabled?: boolean;
@@ -19,7 +16,7 @@ interface DropdownMenuProps {
   label: string;
   items: DropdownMenuItem[];
   triggerClassName?: string;
-  /** What the trigger shows; a "⋯" icon by default. */
+  /** What the trigger shows; "⋯" by default. */
   trigger?: ReactNode;
   triggerVariant?: ButtonVariant;
 }
@@ -103,7 +100,7 @@ export function DropdownMenu({ label, items, triggerClassName, trigger, triggerV
         title={label}
         className={buttonClassName({ variant: triggerVariant, className: cn("h-8 px-2.5", triggerClassName) })}
       >
-        {trigger ?? <Ellipsis className="size-4" />}
+        {trigger ?? <span aria-hidden="true">⋯</span>}
       </button>
       <div
         ref={menuRef}
@@ -123,12 +120,11 @@ export function DropdownMenu({ label, items, triggerClassName, trigger, triggerV
             onClick={() => select(item)}
             className={cn(
               // 44 px rows on phones, for thumbs.
-              "flex w-full items-center gap-2 rounded-sm px-3 py-3 text-left text-base outline-none hover:bg-muted focus-visible:bg-muted sm:py-2 sm:text-sm",
+              "flex w-full items-center rounded-sm px-3 py-3 text-left text-base outline-none hover:bg-muted focus-visible:bg-muted sm:py-2 sm:text-sm",
               "disabled:pointer-events-none disabled:opacity-50",
               item.destructive && "text-destructive",
             )}
           >
-            {item.icon ? <item.icon className="size-4 shrink-0" /> : null}
             {item.label}
           </button>
         ))}

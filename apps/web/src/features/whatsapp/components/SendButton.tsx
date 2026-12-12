@@ -1,6 +1,5 @@
 "use client";
 
-import { Send } from "lucide-react";
 import type { Ref } from "react";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonClassName } from "@/shared/ui/button";
@@ -28,7 +27,6 @@ export function SendButton({ guestName, href, disabledReason, onSend, ref, class
   if (!href || disabledReason) {
     return (
       <Button disabled className={cn("h-8 px-3", GREEN, className)} title={disabledReason ?? "Memuat pesan WA…"}>
-        <Send />
         Kirim
       </Button>
     );
@@ -47,7 +45,6 @@ export function SendButton({ guestName, href, disabledReason, onSend, ref, class
       }}
       className={buttonClassName({ className: cn("h-8 px-3", GREEN, className) })}
     >
-      <Send />
       Kirim
     </a>
   );

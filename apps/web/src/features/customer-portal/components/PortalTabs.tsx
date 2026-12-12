@@ -1,14 +1,13 @@
 "use client";
 
-import { MessageSquareText, PencilLine, SquareCheckBig, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 export const PORTAL_TABS = [
-  { key: "konten", label: "Konten", Icon: PencilLine },
-  { key: "tamu", label: "Tamu", Icon: Users },
-  { key: "pesan", label: "Pesan WA", Icon: MessageSquareText },
-  { key: "kehadiran", label: "Kehadiran", Icon: SquareCheckBig },
-] as const satisfies readonly { key: string; label: string; Icon: LucideIcon }[];
+  { key: "konten", label: "Konten" },
+  { key: "tamu", label: "Tamu" },
+  { key: "pesan", label: "Pesan WA" },
+  { key: "kehadiran", label: "Kehadiran" },
+] as const satisfies readonly { key: string; label: string }[];
 
 export type PortalTabKey = (typeof PORTAL_TABS)[number]["key"];
 
@@ -55,7 +54,7 @@ export function PortalTabs({ tabs, active, onChange, dirty, variant }: PortalTab
         bottom && (tabs.length === 2 ? "grid-cols-2" : "grid-cols-4"),
       )}
     >
-      {PORTAL_TABS.filter((tab) => tabs.includes(tab.key)).map(({ key, label, Icon }) => {
+      {PORTAL_TABS.filter((tab) => tabs.includes(tab.key)).map(({ key, label }) => {
         const selected = key === active;
         return (
           <button
@@ -69,8 +68,8 @@ export function PortalTabs({ tabs, active, onChange, dirty, variant }: PortalTab
             className={cn(
               "relative outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               bottom
-                ? "flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium"
-                : "-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium",
+                ? "flex h-16 items-center justify-center text-sm font-medium"
+                : "-mb-px flex items-center border-b-2 px-4 py-2.5 text-sm font-medium",
               selected
                 ? bottom
                   ? "text-foreground"
@@ -81,7 +80,6 @@ export function PortalTabs({ tabs, active, onChange, dirty, variant }: PortalTab
             )}
           >
             {bottom && selected ? <span aria-hidden="true" className="absolute inset-x-6 top-0 h-0.5 rounded-full bg-primary" /> : null}
-            <Icon className={bottom ? "size-6" : "size-4"} strokeWidth={1.8} />
             <span>
               {label}
               {dirty.has(key) ? (

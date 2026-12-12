@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DropdownMenu } from "@/shared/ui/dropdown-menu";
 import { LOGIN_PATH } from "../lib/redirect";
@@ -34,14 +33,13 @@ export function AccountMenu() {
             {name.trim().charAt(0).toUpperCase() || "?"}
           </span>
           <span className="hidden max-w-40 truncate text-sm font-normal text-muted-foreground sm:inline">{name}</span>
-          <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" />
+          <ChevronIcon />
         </>
       }
       items={[
-        { label: "Akun", icon: UserRound, onSelect: () => router.push(ACCOUNT_PATH) },
+        { label: "Akun", onSelect: () => router.push(ACCOUNT_PATH) },
         {
           label: "Keluar",
-          icon: LogOut,
           destructive: true,
           disabled: logout.isPending,
           // Go to the login page even if the request fails (e.g. offline): from the
@@ -50,5 +48,22 @@ export function AccountMenu() {
         },
       ]}
     />
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+      className="hidden text-muted-foreground sm:block"
+    >
+      <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

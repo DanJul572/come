@@ -1,5 +1,4 @@
 import type { DashboardSummary } from "@come/shared";
-import { ArrowRight, FilePen } from "lucide-react";
 import Link from "next/link";
 import { buttonClassName } from "@/shared/ui/button";
 import { changedAgoText } from "../lib/summary-text";
@@ -15,7 +14,7 @@ interface RecentDraftListProps {
 /** Rules 12–14: the 5 most recently changed drafts. */
 export function RecentDraftList({ drafts, draftCount, today }: RecentDraftListProps) {
   return (
-    <SummarySection title="Draf terbaru" icon={FilePen}>
+    <SummarySection title="Draf terbaru">
       {drafts.length === 0 ? (
         <EmptyText>Tidak ada draf.</EmptyText>
       ) : (
@@ -37,10 +36,9 @@ export function RecentDraftList({ drafts, draftCount, today }: RecentDraftListPr
           </SummaryList>
           <Link
             href="/admin/undangan?status=DRAF"
-            className="mt-2 inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+            className="mt-2 inline-block text-sm font-medium underline-offset-4 hover:underline"
           >
             Lihat semua draf ({draftCount})
-            <ArrowRight className="size-4" />
           </Link>
         </>
       )}

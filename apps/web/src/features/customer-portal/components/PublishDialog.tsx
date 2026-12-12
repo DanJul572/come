@@ -1,7 +1,6 @@
 "use client";
 
 import { getCategory, toWibDate, type PublishResult } from "@come/shared";
-import { CheckCircle2, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { formatDay } from "@/shared/lib/format";
 import { isApiError, type ApiError } from "@/shared/lib/http";
@@ -55,8 +54,7 @@ export function PublishDialog({
     return (
       <Dialog open={open} onClose={close} title="Undangan sudah terbit">
         <div className="space-y-3 text-sm">
-          <p className="flex items-center gap-2 text-green-700">
-            <CheckCircle2 className="size-5" />
+          <p className="text-green-700">
             Undangan bisa dibuka tamu mulai sekarang.
           </p>
           <p className="rounded-md border bg-muted/40 px-3 py-2 font-medium break-all">{result.publicUrl}</p>
@@ -67,9 +65,8 @@ export function PublishDialog({
               href={result.publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-2 rounded-md border px-4 text-sm font-medium hover:bg-muted"
+              className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium hover:bg-muted"
             >
-              <ExternalLink className="size-4" />
               Lihat Undangan
             </a>
           </div>
