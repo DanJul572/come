@@ -1,0 +1,412 @@
+/*
+ * Wayang 01: wayang kulit theme. Light sections are the kelir (the cream screen), dark ones
+ * the night around it, in sogan brown with maroon and prada gold, a kawung batik pattern
+ * and tumpal borders, Marcellus + Crimson Pro. EVERY selector starts with .tpl-wayang-01
+ * (rule §5.6): Next.js keeps a stylesheet loaded after navigating away, so an unscoped
+ * rule would leak into other templates and the dashboard. Keyframe names are global too,
+ * hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-40 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-wayang-01 {
+    --tpl-outer: #2a1a10;
+    --tpl-paper: #f6eedc;
+    --tpl-surface: #efe3c8;
+    --tpl-surface-deep: #e8d8b6;
+    /* Colors of a painted leather puppet: also the colors of the SVG gunungan. */
+    --tpl-maroon: #7a1f1a;
+    --tpl-gold: #b8892f;
+    --tpl-sogan: #5a3a1f;
+    --tpl-shadow: #1c120b;
+    --tpl-text: #3a2416;
+    --tpl-muted: #6f5643;
+    --tpl-accent: #7a1f1a;
+    --tpl-line: rgb(90 58 31 / 0.16);
+    --tpl-line-strong: rgb(90 58 31 / 0.34);
+    /* Colors of a solid button: flipped in a dark section. */
+    --tpl-solid-bg: var(--tpl-maroon);
+    --tpl-solid-fg: var(--tpl-paper);
+    --tpl-error: #a8261b;
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-wayang-01-serif), Georgia, "Times New Roman", serif;
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-wayang-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+    box-shadow: 0 0 48px rgb(0 0 0 / 0.45);
+  }
+
+  .tpl-wayang-01 .tpl-display {
+    font-family: var(--tpl-wayang-01-display), Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+  }
+
+  /* Titles and names in maroon; light gold in a dark section. */
+  .tpl-wayang-01 .tpl-title {
+    color: var(--tpl-accent);
+  }
+
+  .tpl-wayang-01 .tpl-amp {
+    color: var(--tpl-gold);
+    font-family: var(--tpl-wayang-01-serif), Georgia, serif;
+  }
+
+  /* Small spaced capitals: labels, dates, buttons. */
+  .tpl-wayang-01 .tpl-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-wayang-01 .tpl-rule {
+    display: block;
+    width: 3rem;
+    height: 1px;
+    margin-inline: auto;
+    background: var(--tpl-gold);
+  }
+
+  .tpl-wayang-01 .tpl-section {
+    position: relative;
+    padding: 5.5rem 1.75rem;
+    text-align: center;
+  }
+
+  /* Dark parts (cover, countdown, closing): light text and gold. */
+  .tpl-wayang-01 .tpl-dark {
+    --tpl-text: #f3e6c8;
+    --tpl-accent: #e4bf6c;
+    --tpl-muted: rgb(243 230 200 / 0.72);
+    --tpl-line: rgb(228 191 108 / 0.22);
+    --tpl-line-strong: rgb(228 191 108 / 0.45);
+    --tpl-gold: #d4a74a;
+    --tpl-solid-bg: #d4a74a;
+    --tpl-solid-fg: var(--tpl-shadow);
+    color: var(--tpl-text);
+  }
+
+  /* Kawung batik: four ovals meeting at a point, faint gold on the dark background. */
+  .tpl-wayang-01 .tpl-section--dark,
+  .tpl-wayang-01 .tpl-kelir {
+    background-color: var(--tpl-shadow);
+    background-image:
+      radial-gradient(90% 60% at 50% 45%, rgb(122 31 26 / 0.35), transparent 75%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='none' stroke='%23d4a74a' stroke-opacity='.16'%3E%3Cellipse cx='9' cy='9' rx='4.5' ry='9' transform='rotate(-45 9 9)'/%3E%3Cellipse cx='23' cy='9' rx='4.5' ry='9' transform='rotate(45 23 9)'/%3E%3Cellipse cx='9' cy='23' rx='4.5' ry='9' transform='rotate(45 9 23)'/%3E%3Cellipse cx='23' cy='23' rx='4.5' ry='9' transform='rotate(-45 23 23)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='1.3' fill='%23d4a74a' fill-opacity='.3'/%3E%3C/svg%3E");
+  }
+
+  /* Warm light of the blencong (oil lamp) behind the gunungan, flickering like a flame. */
+  .tpl-wayang-01 .tpl-blencong {
+    background: radial-gradient(60% 34% at 50% 34%, rgb(240 196 112 / 0.5), rgb(200 120 50 / 0.18) 55%, transparent 80%);
+    animation: tpl-wayang-01-flicker 5s ease-in-out infinite;
+  }
+
+  /* Tumpal: a row of gold triangles with a maroon heart along an edge. */
+  .tpl-wayang-01 .tpl-tumpal {
+    height: 14px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 0h24L12 14z' fill='%23b8892f'/%3E%3Cpath d='M7 0h10L12 7z' fill='%237a1f1a'/%3E%3C/svg%3E")
+      repeat-x center top / 24px 14px;
+  }
+
+  .tpl-wayang-01 .tpl-tumpal--down {
+    transform: scaleY(-1);
+  }
+
+  /* Dark brown shade over the cover photo, darker at the bottom where the button is. */
+  .tpl-wayang-01 .tpl-photo-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(28 18 11 / 0.6),
+      rgb(28 18 11 / 0.3) 40%,
+      rgb(28 18 11 / 0.9)
+    );
+  }
+
+  /* The cover date between two gold lines with a diamond on each side. */
+  .tpl-wayang-01 .tpl-date-band {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-block: 1px solid var(--tpl-gold);
+    padding: 0.5rem 1.25rem;
+  }
+
+  .tpl-wayang-01 .tpl-date-band::before,
+  .tpl-wayang-01 .tpl-date-band::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    rotate: 45deg;
+    background: var(--tpl-gold);
+  }
+
+  /* Cream panel with a gold line, a band of panel color and a thin gold line inside. */
+  .tpl-wayang-01 .tpl-card {
+    border: 1px solid var(--tpl-gold);
+    border-radius: 0.25rem;
+    background: var(--tpl-surface);
+    box-shadow:
+      inset 0 0 0 5px var(--tpl-surface),
+      inset 0 0 0 6px rgb(184 137 47 / 0.6);
+  }
+
+  .tpl-wayang-01 .tpl-card--deep {
+    background: var(--tpl-surface-deep);
+    box-shadow:
+      inset 0 0 0 5px var(--tpl-surface-deep),
+      inset 0 0 0 6px rgb(184 137 47 / 0.6);
+  }
+
+  .tpl-wayang-01 .tpl-count-cell {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.25rem;
+    background: rgb(28 18 11 / 0.55);
+  }
+
+  /* Portrait in the shape of the gunungan, inside a gold outline of the same shape. */
+  .tpl-wayang-01 .tpl-kayon-frame,
+  .tpl-wayang-01 .tpl-kayon-photo {
+    clip-path: polygon(
+      50% 0,
+      64% 9%,
+      78% 21%,
+      90% 37%,
+      97% 54%,
+      100% 70%,
+      100% 100%,
+      0 100%,
+      0 70%,
+      3% 54%,
+      10% 37%,
+      22% 21%,
+      36% 9%
+    );
+  }
+
+  .tpl-wayang-01 .tpl-kayon-frame {
+    background: var(--tpl-gold);
+    padding: 3px;
+  }
+
+  .tpl-wayang-01 .tpl-rounded {
+    border-radius: 0.25rem;
+  }
+
+  .tpl-wayang-01 .tpl-placeholder {
+    background: var(--tpl-surface-deep);
+    color: var(--tpl-gold);
+  }
+
+  /* Dotted gold thread between two acts of the love story. */
+  .tpl-wayang-01 .tpl-thread {
+    width: 0;
+    border-left: 2px dotted var(--tpl-gold);
+  }
+
+  /* "Babak 1" tag, maroon with gold letters. */
+  .tpl-wayang-01 .tpl-babak {
+    border: 1px solid var(--tpl-gold);
+    border-radius: 0.25rem;
+    background: var(--tpl-maroon);
+    padding: 0.0625rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #f0d48f;
+  }
+
+  .tpl-wayang-01 .tpl-link {
+    color: var(--tpl-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--tpl-gold);
+    text-underline-offset: 4px;
+  }
+
+  .tpl-wayang-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-solid-bg);
+    border-radius: 0.25rem;
+    padding: 0.75rem 1.75rem;
+    font-family: var(--tpl-wayang-01-display), Georgia, serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--tpl-text);
+    background: transparent;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      opacity 0.25s;
+    cursor: pointer;
+  }
+
+  .tpl-wayang-01 .tpl-button:hover,
+  .tpl-wayang-01 .tpl-button--solid {
+    background: var(--tpl-solid-bg);
+    color: var(--tpl-solid-fg);
+  }
+
+  .tpl-wayang-01 .tpl-button--solid:hover {
+    opacity: 0.88;
+  }
+
+  .tpl-wayang-01 .tpl-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .tpl-wayang-01 .tpl-button:focus-visible,
+  .tpl-wayang-01 .tpl-input:focus-visible,
+  .tpl-wayang-01 .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-gold);
+    outline-offset: 3px;
+  }
+
+  .tpl-wayang-01 .tpl-input {
+    width: 100%;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.25rem;
+    background: var(--tpl-paper);
+    padding: 0.625rem 1rem;
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+    color: var(--tpl-text);
+  }
+
+  .tpl-wayang-01 .tpl-input[readonly] {
+    background: transparent;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-wayang-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.25rem;
+    background: var(--tpl-paper);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .tpl-wayang-01 .tpl-choice:hover {
+    border-color: var(--tpl-maroon);
+  }
+
+  .tpl-wayang-01 .tpl-choice--selected {
+    border-color: var(--tpl-maroon);
+    background: var(--tpl-maroon);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-wayang-01 .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--tpl-error);
+  }
+
+  .tpl-wayang-01 .tpl-music {
+    border: 1px solid #d4a74a;
+    background: var(--tpl-maroon);
+    color: #f0d48f;
+  }
+
+  .tpl-wayang-01 .tpl-fade {
+    animation: tpl-wayang-01-fade 1.4s ease-out both;
+  }
+
+  .tpl-wayang-01 .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  .tpl-wayang-01 .tpl-fade--later {
+    animation-delay: 0.7s;
+  }
+
+  /* The gunungan sways from its foot, as when the dalang waves it. */
+  .tpl-wayang-01 .tpl-kayon-sway {
+    transform-origin: 50% 100%;
+    animation:
+      tpl-wayang-01-fade 1.4s ease-out both,
+      tpl-wayang-01-sway 6s ease-in-out 1.4s infinite alternate;
+  }
+
+  @keyframes tpl-wayang-01-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* `rotate` is separate from `transform`, so it does not fight the fade above. */
+  @keyframes tpl-wayang-01-sway {
+    from {
+      rotate: -2.5deg;
+    }
+    to {
+      rotate: 2.5deg;
+    }
+  }
+
+  @keyframes tpl-wayang-01-flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    20% {
+      opacity: 0.86;
+    }
+    35% {
+      opacity: 0.97;
+    }
+    55% {
+      opacity: 0.82;
+    }
+    75% {
+      opacity: 0.95;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-wayang-01 .tpl-fade,
+    .tpl-wayang-01 .tpl-kayon-sway,
+    .tpl-wayang-01 .tpl-blencong {
+      animation: none;
+    }
+  }
+}

@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Wayang 01 (Pernikahan)
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Wayang 01** (`apps/web/src/templates/pernikahan/wayang-01/`): tema wayang kulit; section terang adalah kelir (layar krem), section gelap adalah malam di sekitarnya, warna sogan, merah marun, dan emas prada, font Marcellus + Crimson Pro. 12 section, CSS ter-scope `.tpl-wayang-01` di layer `components`.
+- **Ornamen** (`components/Ornaments.tsx`): gunungan (kayon) merah marun berlapis emas dengan pohon hayat, kuncup api di puncak, dan gapura di kakinya; gunungan kecil di antara garis emas sebagai pembatas judul; gunungan mini sebagai penanda. Semuanya SVG inline yang mengikuti variabel warna tema. Pola batik kawung dan pinggiran tumpal berupa SVG data URI di `theme.css`, tanpa file gambar.
+- **Ciri tampilan:** cover gelap berpola kawung dengan cahaya blencong yang berkedip pelan di balik gunungan yang bergoyang dari kakinya (seperti dimainkan dalang), pinggiran tumpal di atas dan bawah, tanggal di antara garis emas berhias belah ketupat; foto mempelai berbingkai bentuk gunungan (`clip-path`); panel krem berbingkai emas ganda; countdown dan penutup di section gelap berpola kawung; love story sebagai lakon dengan label "Babak 1", "Babak 2" dan benang emas bertitik; penutup ditutup gunungan lagi (tancep kayon) dan "Matur Nuwun", juga di pesan sukses RSVP. Animasi dimatikan saat `prefers-reduced-motion`.
+- **Cover berfoto:** cahaya blencong dan pola kawung tidak dipakai; lapisan gradasi cokelat gelap di atas foto, teks tetap krem dan emas.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Gunung 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/wayang-01/`, dirender dari halaman demo dengan Chromium headless.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `wayang-01`.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (420 px) dengan konten demo, termasuk validasi dan sukses RSVP. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `a9d8497` — Template baru Gunung 01 (Pernikahan)
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

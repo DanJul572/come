@@ -25,6 +25,7 @@ export const templateLoaders: TemplateLoaders = {
   "botani-01": () => import("../pernikahan/botani-01"),
   "mawar-merah-01": () => import("../pernikahan/mawar-merah-01"),
   "gunung-01": () => import("../pernikahan/gunung-01"),
+  "wayang-01": () => import("../pernikahan/wayang-01"),
 };
 
 export interface LoadedTemplate {
