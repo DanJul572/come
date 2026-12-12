@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Monokrom 01 (Pernikahan)
+
+**Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Monokrom 01** (`apps/web/src/templates/pernikahan/monokrom-01/`): minimalis hitam putih, latar putih, tinta hitam, abu-abu hanya untuk teks pendukung, font Bodoni Moda + Manrope. 12 section, CSS ter-scope `.tpl-monokrom-01` di layer `components`.
+- **Ciri tampilan:** semua teks rata tengah, garis rambut pendek di bawah judul, garis tipis pemisah antarsection putih, bingkai tipis di cover polos, semua foto otomatis hitam putih (`filter: grayscale`), foto mempelai dan love story dalam bingkai bermargin, section hitam untuk countdown dan penutup, acara dan rekening dalam kotak bergaris tipis, love story disambung garis vertikal. Tanpa ikon: tombol hanya teks.
+- **Cover berfoto:** foto hitam putih dengan lapisan gelap; teks dan tombol berbalik putih lewat variabel yang sama dengan section hitam.
+- **Pesan error RSVP** dibedakan dengan tebal dan garis bawah, bukan warna merah, agar tetap monokrom.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Elegan 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/monokrom-01/`, dirender dari HTML dengan font template.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `monokrom-01`.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (375 px dan desktop) dengan konten demo, termasuk validasi dan kirim RSVP demo. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `722d699` — Ikon dihapus dari dashboard admin dan portal customer
 
 **Tanggal:** 12 Desember 2026

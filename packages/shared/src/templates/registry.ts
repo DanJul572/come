@@ -57,6 +57,25 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "monokrom-01",
+    name: "Monokrom 01",
+    categoryCode: "pernikahan",
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "countdown",
+      "acara",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];

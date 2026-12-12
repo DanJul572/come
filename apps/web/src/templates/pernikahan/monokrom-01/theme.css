@@ -1,0 +1,248 @@
+/*
+ * Monokrom 01: black and white only, wide margins, hairline rules, black-and-white
+ * photos, Bodoni Moda + Manrope. EVERY selector starts with .tpl-monokrom-01 (rule §5.6):
+ * Next.js keeps a stylesheet loaded after navigating away, so an unscoped rule would
+ * leak into other templates and the dashboard. Keyframe names are global too, hence
+ * the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-32 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-monokrom-01 {
+    --tpl-outer: #e9e9e9;
+    --tpl-paper: #ffffff;
+    --tpl-ink: #0a0a0a;
+    --tpl-text: #0a0a0a;
+    --tpl-muted: #6b6b6b;
+    --tpl-line: rgb(10 10 10 / 0.14);
+    /* Colors of a solid button: flipped in a black section. */
+    --tpl-solid-bg: var(--tpl-ink);
+    --tpl-solid-fg: var(--tpl-paper);
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-monokrom-01-sans), "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-monokrom-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+  }
+
+  .tpl-monokrom-01 .tpl-display {
+    font-family: var(--tpl-monokrom-01-display), "Didot", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+  }
+
+  /* Small spaced capitals: labels, dates, buttons. */
+  .tpl-monokrom-01 .tpl-label {
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-monokrom-01 .tpl-hairline {
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    margin-inline: auto;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  .tpl-monokrom-01 .tpl-section {
+    position: relative;
+    padding: 5.5rem 2rem;
+    text-align: center;
+  }
+
+  /* Hairline between two white sections; a black section needs none. */
+  .tpl-monokrom-01 .tpl-section + .tpl-section:not(.tpl-section--ink)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 2rem;
+    right: 2rem;
+    height: 1px;
+    background: var(--tpl-line);
+  }
+
+  .tpl-monokrom-01 .tpl-section--ink + .tpl-section::before {
+    display: none;
+  }
+
+  /* Black section: every color flips to white. */
+  .tpl-monokrom-01 .tpl-section--ink,
+  .tpl-monokrom-01 .tpl-on-photo {
+    --tpl-text: var(--tpl-paper);
+    --tpl-muted: rgb(255 255 255 / 0.62);
+    --tpl-line: rgb(255 255 255 / 0.2);
+    --tpl-solid-bg: var(--tpl-paper);
+    --tpl-solid-fg: var(--tpl-ink);
+    color: var(--tpl-text);
+  }
+
+  .tpl-monokrom-01 .tpl-section--ink {
+    background: var(--tpl-ink);
+  }
+
+  /* Every photo is shown in black and white. */
+  .tpl-monokrom-01 .tpl-photo {
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  /* Thin border with white space around the photo, like a print on a mat. */
+  .tpl-monokrom-01 .tpl-mat {
+    border: 1px solid var(--tpl-line);
+    padding: 0.5rem;
+  }
+
+  .tpl-monokrom-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-text);
+    border-radius: 0;
+    padding: 0.75rem 1.5rem;
+    font-family: inherit;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--tpl-text);
+    background: transparent;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+    cursor: pointer;
+  }
+
+  .tpl-monokrom-01 .tpl-button:hover,
+  .tpl-monokrom-01 .tpl-button--solid {
+    border-color: var(--tpl-solid-bg);
+    background: var(--tpl-solid-bg);
+    color: var(--tpl-solid-fg);
+  }
+
+  .tpl-monokrom-01 .tpl-button--solid:hover {
+    opacity: 0.85;
+  }
+
+  .tpl-monokrom-01 .tpl-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .tpl-monokrom-01 .tpl-button:focus-visible,
+  .tpl-monokrom-01 .tpl-input:focus-visible,
+  .tpl-monokrom-01 .tpl-choice:has(input:focus-visible) {
+    outline: 1px solid var(--tpl-text);
+    outline-offset: 3px;
+  }
+
+  .tpl-monokrom-01 .tpl-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--tpl-text);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.5rem 0.125rem;
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+    color: var(--tpl-text);
+  }
+
+  .tpl-monokrom-01 .tpl-input[readonly] {
+    border-bottom-style: dotted;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-monokrom-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .tpl-monokrom-01 .tpl-choice:hover {
+    border-color: var(--tpl-text);
+  }
+
+  .tpl-monokrom-01 .tpl-choice--selected {
+    border-color: var(--tpl-ink);
+    background: var(--tpl-ink);
+    color: var(--tpl-paper);
+  }
+
+  /* No color in this template: an error is told apart by its weight and underline. */
+  .tpl-monokrom-01 .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--tpl-text);
+  }
+
+  .tpl-monokrom-01 .tpl-music {
+    border: 1px solid var(--tpl-paper);
+    background: var(--tpl-ink);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-monokrom-01 .tpl-fade {
+    animation: tpl-monokrom-01-fade 1.4s ease-out both;
+  }
+
+  .tpl-monokrom-01 .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  .tpl-monokrom-01 .tpl-fade--later {
+    animation-delay: 0.7s;
+  }
+
+  @keyframes tpl-monokrom-01-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-monokrom-01 .tpl-fade {
+      animation: none;
+    }
+  }
+}
