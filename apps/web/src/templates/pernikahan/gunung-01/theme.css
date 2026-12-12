@@ -1,0 +1,390 @@
+/*
+ * Gunung 01: mountain theme for hikers. Map paper, pine green titles, slate and mist for
+ * the far ridges, sunrise orange as the accent and a starry night slate for dark sections,
+ * DM Serif Display + Barlow. EVERY selector starts with .tpl-gunung-01 (rule §5.6): Next.js
+ * keeps a stylesheet loaded after navigating away, so an unscoped rule would leak into
+ * other templates and the dashboard. Keyframe names are global too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-40 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-gunung-01 {
+    --tpl-outer: #d3d9d6;
+    --tpl-paper: #f4f1e9;
+    --tpl-surface: #e8e8e0;
+    --tpl-surface-deep: #dde0d7;
+    /* Landscape colors, near to far: also the colors of the SVG mountains. */
+    --tpl-pine: #2d4a3a;
+    --tpl-slate: #5a7082;
+    --tpl-mist: #a8b7c1;
+    --tpl-sun: #d9773a;
+    --tpl-night: #1d2934;
+    --tpl-text: #1d2934;
+    --tpl-muted: #5c6970;
+    --tpl-accent: #2d4a3a;
+    --tpl-line: rgb(29 41 52 / 0.14);
+    --tpl-line-strong: rgb(29 41 52 / 0.3);
+    /* Colors of a solid button: flipped in a night section. */
+    --tpl-solid-bg: var(--tpl-pine);
+    --tpl-solid-fg: var(--tpl-paper);
+    --tpl-error: #b3381e;
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-gunung-01-sans), "Segoe UI", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-gunung-01 .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+    box-shadow: 0 0 40px rgb(29 41 52 / 0.16);
+  }
+
+  .tpl-gunung-01 .tpl-display {
+    font-family: var(--tpl-gunung-01-display), Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  /* Titles and names in pine green; paper white in a night section. */
+  .tpl-gunung-01 .tpl-title {
+    color: var(--tpl-accent);
+  }
+
+  .tpl-gunung-01 .tpl-amp {
+    color: var(--tpl-sun);
+  }
+
+  /* Small spaced capitals: labels, dates, buttons. */
+  .tpl-gunung-01 .tpl-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-gunung-01 .tpl-rule {
+    display: block;
+    width: 3rem;
+    height: 2px;
+    margin-inline: auto;
+    background: var(--tpl-sun);
+  }
+
+  .tpl-gunung-01 .tpl-section {
+    position: relative;
+    padding: 5.5rem 1.75rem;
+    text-align: center;
+  }
+
+  /* Plain cover: morning sky, warm near the horizon behind the mountains. */
+  .tpl-gunung-01 .tpl-cover-plain {
+    background: linear-gradient(to bottom, #e3e8ea, var(--tpl-paper) 38%, #f6e3d2 62%, #efc9a9);
+  }
+
+  /* Guest greeting and button sit on the pine ridge: they take the night colors. */
+  .tpl-gunung-01 .tpl-cover-plain .tpl-cover-foot {
+    margin-top: -3px;
+    background: var(--tpl-pine);
+    --tpl-text: var(--tpl-paper);
+    --tpl-muted: rgb(244 241 233 / 0.78);
+    --tpl-solid-bg: var(--tpl-sun);
+    --tpl-solid-fg: #fff;
+    color: var(--tpl-text);
+  }
+
+  /* Night section and photo cover: text flips to paper, the ridges turn to dusk colors. */
+  .tpl-gunung-01 .tpl-section--night,
+  .tpl-gunung-01 .tpl-on-photo {
+    --tpl-text: var(--tpl-paper);
+    --tpl-accent: var(--tpl-paper);
+    --tpl-muted: rgb(244 241 233 / 0.72);
+    --tpl-line: rgb(244 241 233 / 0.2);
+    --tpl-line-strong: rgb(244 241 233 / 0.42);
+    --tpl-mist: #3a4c5c;
+    --tpl-slate: #2b3a48;
+    --tpl-pine: #15201a;
+    --tpl-solid-bg: var(--tpl-sun);
+    --tpl-solid-fg: #fff;
+    color: var(--tpl-text);
+  }
+
+  .tpl-gunung-01 .tpl-section--night {
+    background: linear-gradient(to bottom, var(--tpl-night), #2c3d4c 70%, #4a4d55);
+  }
+
+  /* Small peak icons stay light on a night background (the ridges above turn dark). */
+  .tpl-gunung-01 .tpl-section--night .tpl-peak-icon,
+  .tpl-gunung-01 .tpl-on-photo .tpl-peak-icon {
+    --tpl-slate: #a8b7c1;
+    --tpl-pine: #7f9a86;
+  }
+
+  /* Night shade over the cover photo, darker at the bottom where the button is. */
+  .tpl-gunung-01 .tpl-photo-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(29 41 52 / 0.55),
+      rgb(29 41 52 / 0.25) 40%,
+      rgb(29 41 52 / 0.88)
+    );
+  }
+
+  /* The cover date on a wooden trail sign. */
+  .tpl-gunung-01 .tpl-trail-sign {
+    display: inline-block;
+    position: relative;
+    border-radius: 0.25rem;
+    background: var(--tpl-pine);
+    color: var(--tpl-paper);
+    padding: 0.625rem 1.5rem 0.625rem 1.25rem;
+    clip-path: polygon(0 0, calc(100% - 0.875rem) 0, 100% 50%, calc(100% - 0.875rem) 100%, 0 100%);
+  }
+
+  .tpl-gunung-01 .tpl-on-photo .tpl-trail-sign {
+    background: var(--tpl-sun);
+    color: #fff;
+  }
+
+  /* Map panel: events, quote, accounts, RSVP. */
+  .tpl-gunung-01 .tpl-card {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.75rem;
+    background: var(--tpl-surface);
+    box-shadow: inset 0 0 0 6px var(--tpl-surface), inset 0 0 0 7px var(--tpl-line);
+  }
+
+  .tpl-gunung-01 .tpl-card--deep {
+    background: var(--tpl-surface-deep);
+    box-shadow: inset 0 0 0 6px var(--tpl-surface-deep), inset 0 0 0 7px var(--tpl-line);
+  }
+
+  .tpl-gunung-01 .tpl-count-cell {
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.5rem;
+    background: rgb(244 241 233 / 0.06);
+  }
+
+  /* Portrait topped by a ridge line (a low peak, a saddle and the summit), inside a slate
+     outline of the same shape. */
+  .tpl-gunung-01 .tpl-peak-frame,
+  .tpl-gunung-01 .tpl-peak {
+    clip-path: polygon(0 24%, 24% 9%, 36% 16%, 60% 0, 100% 22%, 100% 100%, 0 100%);
+  }
+
+  .tpl-gunung-01 .tpl-peak-frame {
+    background: var(--tpl-slate);
+    padding: 3px;
+  }
+
+  .tpl-gunung-01 .tpl-rounded {
+    border-radius: 0.5rem;
+  }
+
+  .tpl-gunung-01 .tpl-placeholder {
+    background: var(--tpl-surface-deep);
+    color: var(--tpl-mist);
+  }
+
+  /* Dashed trail between two love story posts. */
+  .tpl-gunung-01 .tpl-trail {
+    width: 0;
+    border-left: 2px dashed var(--tpl-sun);
+  }
+
+  /* "Pos 1" tag like the post markers on a hiking trail. */
+  .tpl-gunung-01 .tpl-post {
+    border-radius: 999px;
+    background: var(--tpl-sun);
+    padding: 0.125rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .tpl-gunung-01 .tpl-link {
+    color: var(--tpl-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--tpl-sun);
+    text-underline-offset: 4px;
+  }
+
+  .tpl-gunung-01 .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    border: 1.5px solid var(--tpl-solid-bg);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--tpl-text);
+    background: transparent;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      opacity 0.25s;
+    cursor: pointer;
+  }
+
+  .tpl-gunung-01 .tpl-button:hover,
+  .tpl-gunung-01 .tpl-button--solid {
+    background: var(--tpl-solid-bg);
+    color: var(--tpl-solid-fg);
+  }
+
+  .tpl-gunung-01 .tpl-button--solid:hover {
+    opacity: 0.88;
+  }
+
+  .tpl-gunung-01 .tpl-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .tpl-gunung-01 .tpl-button:focus-visible,
+  .tpl-gunung-01 .tpl-input:focus-visible,
+  .tpl-gunung-01 .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-sun);
+    outline-offset: 3px;
+  }
+
+  .tpl-gunung-01 .tpl-input {
+    width: 100%;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.5rem;
+    background: var(--tpl-paper);
+    padding: 0.625rem 1rem;
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+    color: var(--tpl-text);
+  }
+
+  .tpl-gunung-01 .tpl-input[readonly] {
+    background: transparent;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-gunung-01 .tpl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-line-strong);
+    border-radius: 0.5rem;
+    background: var(--tpl-paper);
+    padding: 0.5rem 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .tpl-gunung-01 .tpl-choice:hover {
+    border-color: var(--tpl-pine);
+  }
+
+  .tpl-gunung-01 .tpl-choice--selected {
+    border-color: var(--tpl-pine);
+    background: var(--tpl-pine);
+    color: var(--tpl-paper);
+  }
+
+  .tpl-gunung-01 .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--tpl-error);
+  }
+
+  .tpl-gunung-01 .tpl-music {
+    border: 1px solid var(--tpl-paper);
+    background: var(--tpl-sun);
+    color: #fff;
+  }
+
+  .tpl-gunung-01 .tpl-fade {
+    animation: tpl-gunung-01-fade 1.4s ease-out both;
+  }
+
+  .tpl-gunung-01 .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  .tpl-gunung-01 .tpl-fade--later {
+    animation-delay: 0.7s;
+  }
+
+  /* The sun climbs slowly from behind the far ridge when the cover opens. */
+  .tpl-gunung-01 .tpl-sun-rise {
+    animation: tpl-gunung-01-sun 3.2s ease-out both;
+  }
+
+  .tpl-gunung-01 .tpl-twinkle {
+    animation: tpl-gunung-01-twinkle 3s ease-in-out infinite alternate;
+  }
+
+  .tpl-gunung-01 .tpl-twinkle:nth-child(8n + 4) {
+    animation-delay: -1.5s;
+  }
+
+  @keyframes tpl-gunung-01-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tpl-gunung-01-sun {
+    from {
+      translate: 0 46px;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes tpl-gunung-01-twinkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-gunung-01 .tpl-fade,
+    .tpl-gunung-01 .tpl-sun-rise,
+    .tpl-gunung-01 .tpl-twinkle {
+      animation: none;
+    }
+  }
+}

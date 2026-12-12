@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template baru Gunung 01 (Pernikahan)
+
+**Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template Gunung 01** (`apps/web/src/templates/pernikahan/gunung-01/`): tema gunung untuk para pendaki, kertas peta, hijau pinus untuk judul dan nama, biru batu (slate) dan kabut untuk punggung gunung di kejauhan, oranye matahari terbit sebagai aksen, biru malam untuk section gelap, font DM Serif Display + Barlow. 12 section, CSS ter-scope `.tpl-gunung-01` di layer `components`.
+- **Ornamen** (`components/Ornaments.tsx`): pegunungan tiga lapis berpuncak salju dengan pohon pinus dan matahari, garis kontur peta topografi (dibuat dari fungsi, bukan path tetap), bintang, pembatas judul berupa dua puncak kecil, dan ikon puncak berbendera. Semuanya SVG inline yang mengikuti variabel warna tema, tanpa file gambar.
+- **Ciri tampilan:** cover berlangit pagi dengan garis kontur, tanggal di papan penunjuk jalur, matahari yang naik pelan dari balik gunung, salam tamu dan tombol berdiri di atas bukit pinus; foto mempelai berbingkai punggung gunung (`clip-path`); countdown dan penutup berlatar langit malam berbintang dengan siluet gunung; love story sebagai jalur pendakian (garis putus-putus oranye, label "Pos 1", "Pos 2", bendera di tiap bab); label bertema ("Titik Kumpul", "Menuju Puncak", "Jalur Kami", "Jejak Perjalanan", "Sampai Jumpa di Puncak"). Animasi dimatikan saat `prefers-reduced-motion`.
+- **Cover berfoto:** gunung dan kontur tidak digambar; lapisan gradasi biru malam di atas foto, teks berbalik putih kertas, papan tanggal dan tombol berwarna oranye.
+- **Registry:** metadata di `packages/shared/src/templates/registry.ts` (urutan section sama dengan Mawar Merah 01), loader di `apps/web/src/templates/_core/registry.ts`. Gambar mini 600×800 dan gambar preview link 1200×630 di `apps/web/public/templates/gunung-01/`, dirender dari halaman demo dengan Chromium headless.
+- **Test API:** jumlah pemakaian per template di `invitation.test.ts` ikut memuat `gunung-01`.
+
+**Masih terbuka**
+- Template masuk dashboard dengan harga 0 dan nonaktif; admin perlu mengisi harga lalu mengaktifkannya.
+- Dicek di browser (420 px) dengan konten demo, termasuk validasi dan sukses RSVP. Cover berfoto dicek dengan gambar tiruan; galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya. Gambar mini memperlihatkan bagian atas cover (nama, tanggal, gunung) tanpa salam dan tombol, karena cover ini lebih tinggi dari bingkai 3:4.
+
+---
+
 ## `9b87bab` — Template baru Mawar Merah 01 (Pernikahan)
 
 **Tanggal:** 12 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

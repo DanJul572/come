@@ -114,6 +114,25 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "gunung-01",
+    name: "Gunung 01",
+    categoryCode: "pernikahan",
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "countdown",
+      "acara",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];
