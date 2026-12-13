@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Panduan deploy ke VPS Ubuntu
+## `8be1589` — Panduan deploy ke VPS Ubuntu
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`01-arsitektur.md`](01-arsitektur.md) §6, [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
 
