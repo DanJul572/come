@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Nama template tanpa "01"
+## `a9a18c4` — Nama template tanpa "01"
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
