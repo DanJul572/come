@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template Senja Jakarta dan tombol "Template lain" di demo
+## `9a4e50a` — Template Senja Jakarta dan tombol "Template lain" di demo
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/14-landing-katalog.md`](features/14-landing-katalog.md)
 
