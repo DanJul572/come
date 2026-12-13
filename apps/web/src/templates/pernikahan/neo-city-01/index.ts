@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Neo City 01 (Pernikahan): a futuristic city at night in midnight navy with magenta and
+ * Kota Neon (Pernikahan): a futuristic city at night in midnight navy with magenta and
  * cyan neon, a city skyline with lit windows drawn in SVG over a moving perspective grid,
  * arch-window portraits, the love story as stations on a metro line and the digital
  * envelope as transit cards.

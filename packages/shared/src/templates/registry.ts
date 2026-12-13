@@ -20,7 +20,7 @@ function defineTemplate<const S extends string, const C extends CategoryCode>(
 const templateList = [
   defineTemplate({
     slug: "elegan-01",
-    name: "Elegan 01",
+    name: "Gading Kencana",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -39,7 +39,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "modern-01",
-    name: "Modern 01",
+    name: "Lembaran",
     categoryCode: "pernikahan",
     // The love story follows the couple, before the date and the events.
     sectionOrder: [
@@ -59,7 +59,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "monokrom-01",
-    name: "Monokrom 01",
+    name: "Hitam Putih",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -78,7 +78,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "botani-01",
-    name: "Botani 01",
+    name: "Rimbun",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -97,7 +97,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "mawar-merah-01",
-    name: "Mawar Merah 01",
+    name: "Kelopak Mawar",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -116,7 +116,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "gunung-01",
-    name: "Gunung 01",
+    name: "Menuju Puncak",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -135,7 +135,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "wayang-01",
-    name: "Wayang 01",
+    name: "Lakon Asmara",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",
@@ -154,7 +154,7 @@ const templateList = [
   }),
   defineTemplate({
     slug: "neo-city-01",
-    name: "Neo City 01",
+    name: "Kota Neon",
     categoryCode: "pernikahan",
     sectionOrder: [
       "cover",

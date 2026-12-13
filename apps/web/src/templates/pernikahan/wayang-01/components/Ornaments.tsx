@@ -1,5 +1,5 @@
 /**
- * Wayang kulit decorations of Wayang 01, drawn as inline SVG so the template needs no image
+ * Wayang kulit decorations of Lakon Asmara, drawn as inline SVG so the template needs no image
  * files. Colors come from the theme variables, so they follow a dark section too.
  */
 

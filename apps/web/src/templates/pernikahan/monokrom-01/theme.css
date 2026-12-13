@@ -1,5 +1,5 @@
 /*
- * Monokrom 01: black and white only, wide margins, hairline rules, black-and-white
+ * Hitam Putih: black and white only, wide margins, hairline rules, black-and-white
  * photos, Bodoni Moda + Manrope. EVERY selector starts with .tpl-monokrom-01 (rule §5.6):
  * Next.js keeps a stylesheet loaded after navigating away, so an unscoped rule would
  * leak into other templates and the dashboard. Keyframe names are global too, hence

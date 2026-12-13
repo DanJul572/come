@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Modern 01 (Pernikahan): editorial layout, forest green and terracotta on paper,
+ * Lembaran (Pernikahan): editorial layout, forest green and terracotta on paper,
  * numbered sections. Section order: @come/shared templates registry. The thumbnail
  * and link preview image are in apps/web/public/templates/modern-01/.
  */

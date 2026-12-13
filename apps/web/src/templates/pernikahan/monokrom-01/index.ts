@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Monokrom 01 (Pernikahan): minimalist black and white, centred text, hairline rules,
+ * Hitam Putih (Pernikahan): minimalist black and white, centred text, hairline rules,
  * black-and-white photos and no icons. Section order: @come/shared templates registry.
  * The thumbnail and link preview image are in apps/web/public/templates/monokrom-01/.
  */

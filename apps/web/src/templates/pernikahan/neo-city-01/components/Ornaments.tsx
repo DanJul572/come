@@ -1,5 +1,5 @@
 /**
- * Neon city decorations of Neo City 01, drawn as inline SVG so the template needs no image
+ * Neon city decorations of Kota Neon, drawn as inline SVG so the template needs no image
  * files. Colors come from the theme variables. No gradient ids are used, so the skyline can
  * appear several times on one page without clashing ids.
  */

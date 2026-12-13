@@ -1,4 +1,4 @@
-/** Decorations of Elegan 01, drawn as inline SVG so the template needs no image files. */
+/** Decorations of Gading Kencana, drawn as inline SVG so the template needs no image files. */
 
 /** Thin gold line with a small leaf motif, between blocks of a section. */
 export function Divider({ className = "" }: { className?: string }) {

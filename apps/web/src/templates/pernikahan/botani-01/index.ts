@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Botani 01 (Pernikahan): nature theme in forest green, sage and warm cream, with leafy
+ * Rimbun (Pernikahan): nature theme in forest green, sage and warm cream, with leafy
  * branches drawn in SVG, arch-framed portraits and green sections. Section order: @come/shared templates registry.
  * The thumbnail and link preview image are in apps/web/public/templates/botani-01/.
  */

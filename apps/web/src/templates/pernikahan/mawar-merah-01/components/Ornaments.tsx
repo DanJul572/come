@@ -1,5 +1,5 @@
 /**
- * Rose decorations of Mawar Merah 01, drawn as inline SVG so the template needs no image
+ * Rose decorations of Kelopak Mawar, drawn as inline SVG so the template needs no image
  * files. Colors come from the theme variables, so they follow a wine section too.
  */
 

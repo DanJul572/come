@@ -64,7 +64,7 @@ apps/web/src/templates/
 export const templates = [
   {
     slug: "elegan-01",
-    name: "Elegan 01",
+    name: "Gading Kencana",
     categoryCode: "pernikahan",
     sectionOrder: ["cover", "pembuka", "mempelai", "countdown", "acara",
                    "love_story", "galeri", "video", "live_streaming",

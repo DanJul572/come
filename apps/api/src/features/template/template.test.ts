@@ -52,7 +52,7 @@ describe("syncTemplates", () => {
     const row = await prisma.template.findUniqueOrThrow({ where: { slug: "elegan-01" } });
     expect(row).toMatchObject({
       categoryCode: "pernikahan",
-      name: "Elegan 01",
+      name: "Gading Kencana",
       price: 0,
       isActive: false,
       isAvailable: true,
@@ -144,7 +144,7 @@ describe("GET /api/admin/templates", () => {
     expect(res.body.data.map((row: { slug: string }) => row.slug)).toEqual(codeSlugs);
     expect(res.body.data[0]).toEqual({
       slug: "elegan-01",
-      name: "Elegan 01",
+      name: "Gading Kencana",
       categoryCode: "pernikahan",
       categoryLabel: "Pernikahan",
       price: 0,
@@ -290,7 +290,7 @@ describe("GET /api/public/templates (catalog, fitur 14)", () => {
     expect(res.body.data.items).toEqual([
       {
         slug: "elegan-01",
-        name: "Elegan 01",
+        name: "Gading Kencana",
         categoryCode: "pernikahan",
         categoryLabel: "Pernikahan",
         price: 150_000,

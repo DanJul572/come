@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Gunung 01 (Pernikahan): mountain theme for hikers in pine green, slate, mist and sunrise
+ * Menuju Puncak (Pernikahan): mountain theme for hikers in pine green, slate, mist and sunrise
  * orange on map paper, with layered ridges, a rising sun and topographic lines drawn in SVG,
  * peak-topped portraits, starry night sections and the love story as a trail of summits.
  * Section order: @come/shared templates registry.

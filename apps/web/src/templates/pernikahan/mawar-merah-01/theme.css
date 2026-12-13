@@ -1,5 +1,5 @@
 /*
- * Mawar Merah 01: red rose theme. Ivory paper, rose red titles, deep wine ink and sections,
+ * Kelopak Mawar: red rose theme. Ivory paper, rose red titles, deep wine ink and sections,
  * blush panels and thin gold lines, Gilda Display + Pinyon Script + Lora. EVERY selector
  * starts with .tpl-mawar-merah-01 (rule §5.6): Next.js keeps a stylesheet loaded after
  * navigating away, so an unscoped rule would leak into other templates and the dashboard.

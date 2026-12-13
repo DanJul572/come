@@ -5,7 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { getServerEnv } from "@/shared/lib/server-env";
 import { getContactHref } from "../lib/order";
 
-// Self-hosted by Next.js at build time, like the templates' fonts. Same pair as Monokrom 01.
+// Self-hosted by Next.js at build time, like the templates' fonts. Same pair as Hitam Putih.
 const display = Bodoni_Moda({
   subsets: ["latin"],
   weight: ["400", "500"],

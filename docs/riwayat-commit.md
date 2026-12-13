@@ -6,6 +6,19 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Nama template tanpa "01"
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Nama baru di registry** (`packages/shared/src/templates/registry.ts`): Elegan 01 → Gading Kencana, Modern 01 → Lembaran, Monokrom 01 → Hitam Putih, Botani 01 → Rimbun, Mawar Merah 01 → Kelopak Mawar, Gunung 01 → Menuju Puncak, Wayang 01 → Lakon Asmara, Neo City 01 → Kota Neon. Nama di tabel `templates` ikut berubah saat API start (sinkronisasi dari kode), tanpa migrasi.
+- Komentar di file tiap template, `globals.css`, `SiteShell.tsx`, contoh di `features/03-template.md`, dan test yang membaca nama dari registry (`template.test.ts`, `invitation.test.ts`) disesuaikan.
+
+**Masih terbuka**
+- Slug tetap berakhiran `-01` (`/demo/monokrom-01`, folder, gambar, kelas CSS `.tpl-…-01`) karena dipakai undangan dan pesanan yang sudah ada; mengubahnya perlu migrasi data.
+
+---
+
 ## `058f311` — Nama proyek menjadi Datengin
 
 **Tanggal:** 13 Desember 2026

@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Elegan 01 (Pernikahan): ivory and champagne gold. Section order: @come/shared
+ * Gading Kencana (Pernikahan): ivory and champagne gold. Section order: @come/shared
  * templates registry. The thumbnail and link preview image are in
  * apps/web/public/templates/elegan-01/.
  */

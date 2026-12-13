@@ -1,5 +1,5 @@
 /*
- * Modern 01: editorial layout, off-white paper, forest green ink, terracotta accent,
+ * Lembaran: editorial layout, off-white paper, forest green ink, terracotta accent,
  * Playfair Display + Jost. EVERY selector starts with .tpl-modern-01 (rule §5.6):
  * Next.js keeps a stylesheet loaded after navigating away, so an unscoped rule would
  * leak into other templates and the dashboard. Keyframe and counter names are global

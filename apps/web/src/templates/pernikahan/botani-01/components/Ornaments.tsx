@@ -1,5 +1,5 @@
 /**
- * Botanical decorations of Botani 01, drawn as inline SVG so the template needs no image
+ * Botanical decorations of Rimbun, drawn as inline SVG so the template needs no image
  * files. Colors come from the theme variables, so they follow a green section too.
  */
 

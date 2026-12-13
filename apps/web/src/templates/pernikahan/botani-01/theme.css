@@ -1,5 +1,5 @@
 /*
- * Botani 01: nature theme dominated by green. Warm cream paper, forest green ink, moss and
+ * Rimbun: nature theme dominated by green. Warm cream paper, forest green ink, moss and
  * sage for leaves and supporting colors, Fraunces + Karla. EVERY selector starts with
  * .tpl-botani-01 (rule §5.6): Next.js keeps a stylesheet loaded after navigating away, so
  * an unscoped rule would leak into other templates and the dashboard. Keyframe names are

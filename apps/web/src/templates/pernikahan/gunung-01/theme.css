@@ -1,5 +1,5 @@
 /*
- * Gunung 01: mountain theme for hikers. Map paper, pine green titles, slate and mist for
+ * Menuju Puncak: mountain theme for hikers. Map paper, pine green titles, slate and mist for
  * the far ridges, sunrise orange as the accent and a starry night slate for dark sections,
  * DM Serif Display + Barlow. EVERY selector starts with .tpl-gunung-01 (rule §5.6): Next.js
  * keeps a stylesheet loaded after navigating away, so an unscoped rule would leak into

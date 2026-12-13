@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Wayang 01 (Pernikahan): wayang kulit theme in sogan brown, maroon and prada gold on a
+ * Lakon Asmara (Pernikahan): wayang kulit theme in sogan brown, maroon and prada gold on a
  * lamp-lit kelir, with the gunungan (kayon) drawn in SVG, kawung and tumpal batik patterns,
  * kayon-shaped portraits and the love story told as acts (babak) of a lakon.
  * Section order: @come/shared templates registry.

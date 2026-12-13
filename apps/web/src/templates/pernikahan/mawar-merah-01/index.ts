@@ -15,7 +15,7 @@ import { Rsvp } from "./sections/Rsvp";
 import { Video } from "./sections/Video";
 
 /**
- * Mawar Merah 01 (Pernikahan): red rose theme in rose red, deep wine, blush and ivory with
+ * Kelopak Mawar (Pernikahan): red rose theme in rose red, deep wine, blush and ivory with
  * thin gold lines, roses drawn in SVG, falling petals on the cover, oval portraits and wine
  * sections. Section order: @come/shared templates registry.
  * The thumbnail and link preview image are in apps/web/public/templates/mawar-merah-01/.

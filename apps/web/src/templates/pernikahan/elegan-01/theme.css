@@ -1,5 +1,5 @@
 /*
- * Elegan 01: ivory, champagne gold, Cormorant Garamond + Great Vibes.
+ * Gading Kencana: ivory, champagne gold, Cormorant Garamond + Great Vibes.
  * EVERY selector starts with .tpl-elegan-01 (rule §5.6): Next.js keeps a stylesheet
  * loaded after navigating away, so an unscoped rule would leak into other templates
  * and the dashboard. Keyframe names are global too, hence the prefix.

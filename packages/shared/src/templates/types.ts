@@ -12,7 +12,7 @@ export type SectionKeyOf<C extends CategoryCode> = CategoryByCode<C>["sections"]
 export interface TemplateMeta<C extends CategoryCode = CategoryCode> {
   /** Stored in `templates.slug` and `invitations.template_slug`, used in /demo/<slug>. Never rename once used. */
   slug: string;
-  /** Shown to the admin, e.g. "Elegan 01". Synced to the database at every API start. */
+  /** Shown to the admin, e.g. "Gading Kencana". Synced to the database at every API start. */
   name: string;
   /** A template belongs to exactly ONE category (business rule §5.1). */
   categoryCode: C;

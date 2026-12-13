@@ -142,7 +142,7 @@ describe("POST /api/admin/invitations", () => {
       categoryCode: "pernikahan",
       categoryLabel: "Pernikahan",
       templateSlug: "elegan-01",
-      templateName: "Elegan 01",
+      templateName: "Gading Kencana",
       templateAvailable: true,
       slug: "budi-ani",
       slugLocked: false,
@@ -241,7 +241,7 @@ describe("GET /api/admin/invitations", () => {
     expect(all.items[1]).toMatchObject({
       slug: "aktif-dua",
       title: "Budi & Ani",
-      templateName: "Elegan 01",
+      templateName: "Gading Kencana",
       effectiveStatus: "AKTIF",
       eventDate: pernikahan.demoContent.cover.data.tanggalUtama,
     });
