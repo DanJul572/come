@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash-nama)` — Nama proyek menjadi Datengin
+## `058f311` — Nama proyek menjadi Datengin
 
 **Tanggal:** 13 Desember 2026
 
@@ -21,7 +21,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash-tema)` — Tema monokrom untuk landing page sampai pembayaran
+## `0d9a9bc` — Tema monokrom untuk landing page sampai pembayaran
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md), [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
 
