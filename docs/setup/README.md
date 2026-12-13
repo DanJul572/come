@@ -1,4 +1,4 @@
-# Setup Proyek Come
+# Setup Proyek Datengin
 
 Panduan menyiapkan dan menjalankan aplikasi, dipisah per proses. Kerjakan berurutan untuk mesin baru; setelah itu buka
 bagian yang dibutuhkan saja.

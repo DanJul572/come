@@ -2,7 +2,7 @@ import type { CatalogTemplate } from "@come/shared";
 import { getTemplateAssetUrl } from "@come/shared";
 import type { Metadata } from "next";
 
-export const SITE_TITLE = "Come — Undangan Digital Pernikahan";
+export const SITE_TITLE = "Datengin — Undangan Digital Pernikahan";
 export const SITE_DESCRIPTION =
   "Undangan digital pernikahan yang elegan: link personal untuk setiap tamu, kirim lewat WhatsApp, RSVP dan rekap kehadiran otomatis.";
 

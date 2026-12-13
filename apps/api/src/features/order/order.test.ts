@@ -184,7 +184,7 @@ describe("POST /api/public/orders (rules 1–5)", () => {
       snap: null,
       access: null,
     });
-    expect(order.code).toMatch(/^COME-\d{8}-[A-Z0-9]{6}$/);
+    expect(order.code).toMatch(/^DATENGIN-\d{8}-[A-Z0-9]{6}$/);
     const expires = new Date(order.expiresAt).getTime() - before;
     expect(expires).toBeGreaterThanOrEqual(24 * 3600_000 - 1000);
     expect(expires).toBeLessThan(24 * 3600_000 + 60_000);
@@ -335,7 +335,7 @@ describe("Midtrans notifications (rules 8–11)", () => {
 
   it("acknowledges a notification of an order the gateway does not know", async () => {
     fakeMidtrans();
-    await notify(notification("COME-20261211-TEST00", "settlement")).expect(200);
+    await notify(notification("DATENGIN-20261211-TEST00", "settlement")).expect(200);
   });
 
   it("asks the gateway at most once per 10 seconds from the order page", async () => {

@@ -82,7 +82,7 @@ Tidak ada tabel baru. Membaca tabel `templates` ([02](../02-model-data.md#24-tem
 ## 8. Halaman / UI
 
 **`/` (landing)**, satu halaman, dirender di server:
-1. **Header** tipis: logo teks "Come", tautan "Template" (ke `#template`) dan tombol WhatsApp (jika ada kontak).
+1. **Header** tipis: logo teks "Datengin", tautan "Template" (ke `#template`) dan tombol WhatsApp (jika ada kontak).
 2. **Hero**: judul *"Undangan digital pernikahan yang elegan, siap dikirim lewat WhatsApp"*, kalimat pendek,
    tombol **Lihat Template** dan harga mulai dari harga termurah di katalog.
 3. **Katalog** (`#template`): chip kategori (aturan 3), grid kartu (2 kolom di ponsel, 3–4 di desktop).

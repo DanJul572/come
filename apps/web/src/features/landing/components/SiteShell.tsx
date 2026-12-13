@@ -15,7 +15,7 @@ const display = Bodoni_Moda({
 });
 const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--site-sans", display: "swap" });
 
-export const SITE_NAME = "Come";
+export const SITE_NAME = "Datengin";
 
 /** Footer links of every site page (docs/features/14-landing-katalog.md §8). */
 const INFO_LINKS = [

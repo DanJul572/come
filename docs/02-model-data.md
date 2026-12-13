@@ -208,7 +208,7 @@ Pesanan online lewat Midtrans ([fitur 16](features/16-pemesanan-online.md)). Und
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | uuid PK | |
-| code | varchar(32) unik | `COME-YYYYMMDD-XXXXXX`, dipakai sebagai `order_id` Midtrans |
+| code | varchar(32) unik | `DATENGIN-YYYYMMDD-XXXXXX`, dipakai sebagai `order_id` Midtrans |
 | token | varchar(32) unik | token halaman `/pesanan/<token>` |
 | template_slug | varchar FK → templates | |
 | amount | integer, check > 0 | harga template saat checkout (rupiah) |

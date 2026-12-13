@@ -4,7 +4,7 @@ import { QueryProvider } from "@/shared/providers/QueryProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Come", template: "%s · Come" },
+  title: { default: "Datengin", template: "%s · Datengin" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

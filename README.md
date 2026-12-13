@@ -1,4 +1,4 @@
-# Come — Aplikasi Manajemen Undangan Digital
+# Datengin — Aplikasi Manajemen Undangan Digital
 
 Monorepo: `apps/web` (Next.js), `apps/api` (Express + Prisma + PostgreSQL), `packages/shared` (tipe & skema bersama).
 

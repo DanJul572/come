@@ -60,11 +60,11 @@ function requireGateway(): PaymentGateway {
   return gateway;
 }
 
-/** Rule 4: COME-YYYYMMDD-XXXXXX, the day in WIB, 6 characters without look-alikes (0/O, 1/I). */
+/** Rule 4: DATENGIN-YYYYMMDD-XXXXXX, the day in WIB, 6 characters without look-alikes (0/O, 1/I). */
 function newOrderCode(now: Date): string {
   const day = toWibDate(now).replaceAll("-", "");
   const suffix = Array.from(randomBytes(6), (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join("");
-  return `COME-${day}-${suffix}`;
+  return `DATENGIN-${day}-${suffix}`;
 }
 
 /** Rule 1: the same templates as the catalog (fitur 14 rule 1). */

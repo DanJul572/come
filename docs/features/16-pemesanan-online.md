@@ -47,7 +47,7 @@ Portal mode persiapan ──▶ Konten, Pengaturan (slug), Tamu, Pratinjau ─�
 2. Form: nama (wajib, ≤ 100), WhatsApp (wajib, `normalizePhone`), email (opsional, format email), centang setuju
    Syarat & Ketentuan (wajib). Rate limit 10 pesanan per jam per IP.
 3. `orders.amount` = harga template **saat checkout**. Perubahan harga setelahnya tidak memengaruhi pesanan itu.
-4. Kode pesanan `COME-YYYYMMDD-XXXXXX` (acak, unik) = `order_id` Midtrans. Token halaman pesanan 24 karakter acak.
+4. Kode pesanan `DATENGIN-YYYYMMDD-XXXXXX` (acak, unik) = `order_id` Midtrans. Token halaman pesanan 24 karakter acak.
 5. Batas bayar **24 jam** (`expires_at`). Pesanan PENDING yang lewat → EXPIRED (dari notifikasi Midtrans, cek
    status, atau saat halaman dibuka).
 6. Metode yang dibuka di Snap: QRIS, VA (BCA, BNI, BRI, Mandiri, Permata), GoPay, ShopeePay. Tanpa kartu kredit.

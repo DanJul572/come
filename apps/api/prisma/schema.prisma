@@ -368,7 +368,7 @@ enum OrderStatus {
 /// docs/features/16-pemesanan-online.md). The invitation is made once it is paid.
 model Order {
   id                   String      @id @default(uuid(7)) @db.Uuid
-  /// COME-YYYYMMDD-XXXXXX, the gateway's order_id.
+  /// DATENGIN-YYYYMMDD-XXXXXX, the gateway's order_id.
   code                 String      @unique @db.VarChar(32)
   /// The order page /pesanan/<token>.
   token                String      @unique @db.VarChar(32)

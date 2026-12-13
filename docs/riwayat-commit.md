@@ -6,6 +6,21 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash-nama)` — Nama proyek menjadi Datengin
+
+**Tanggal:** 13 Desember 2026
+
+**Garis besar**
+- **Label yang terlihat pengguna** diganti dari "Come" menjadi "Datengin": `SITE_NAME` (logo header/footer, hak cipta, teks Syarat & Ketentuan), judul tab dan akhirannya (`app/layout.tsx`, `landing/lib/metadata.ts`), sidebar dashboard "Datengin Admin".
+- **Kode pesanan baru** `DATENGIN-YYYYMMDD-XXXXXX` (`order.service.ts`, 24 karakter, muat di kolom `varchar(32)`), juga `order_id` Midtrans. Pesanan lama tetap berkode `COME-…` dan tetap diproses karena pencarian memakai kode lengkap. Test pesanan disesuaikan.
+- **Dokumen:** judul `README.md` dan `docs/setup/README.md`, spesifikasi `features/14`, `features/16`, `02-model-data.md`.
+
+**Masih terbuka**
+- Nama internal sengaja tetap: paket `@come/*`, database dan user `come`/`come_test`, image Docker `come-app`, prefix localStorage `come:page-size:`, dan info HKDF `come:portal-pin:v1`/`come:portal-session:v1` (mengubahnya membuat PIN dan sesi halaman kelola yang ada tidak berlaku).
+- Catatan lama di riwayat ini dan kuesioner tetap menyebut "Come" karena menggambarkan keadaan saat itu.
+
+---
+
 ## `(hash-tema)` — Tema monokrom untuk landing page sampai pembayaran
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md), [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
