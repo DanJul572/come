@@ -26,10 +26,10 @@ export function Catalog({ items, contactHref }: { items: CatalogItem[]; contactH
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line px-6 py-12 text-center">
-        <p className="font-display text-2xl">Template sedang disiapkan.</p>
+      <div className="border border-dashed border-ink/40 px-6 py-12 text-center">
+        <p className="font-display text-2xl italic">Template sedang disiapkan.</p>
         {contactHref ? (
-          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-clay underline underline-offset-4">
+          <a href={contactHref} target="_blank" rel="noopener noreferrer" className="site-link mt-3 inline-block">
             Hubungi kami lewat WhatsApp
           </a>
         ) : null}
@@ -40,7 +40,7 @@ export function Catalog({ items, contactHref }: { items: CatalogItem[]; contactH
   return (
     <div>
       {categories.length > 1 ? (
-        <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Filter kategori">
+        <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Filter kategori">
           {[[ALL, "Semua"] as const, ...categories].map(([code, label]) => (
             <button
               key={code}
@@ -48,8 +48,8 @@ export function Catalog({ items, contactHref }: { items: CatalogItem[]; contactH
               aria-pressed={category === code}
               onClick={() => setCategory(code)}
               className={cn(
-                "shrink-0 rounded-full border px-4 py-2 text-sm transition-colors",
-                category === code ? "border-ink bg-ink text-sand" : "border-line bg-sand hover:bg-sand-deep",
+                "min-h-11 shrink-0 border px-4 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase transition-colors",
+                category === code ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-ink",
               )}
             >
               {label}
@@ -74,7 +74,7 @@ function TemplateCard({ item }: { item: CatalogItem }) {
     <article className="group flex h-full flex-col">
       <Link
         href={item.demoPath}
-        className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-sand-deep shadow-sm ring-1 ring-line"
+        className="relative block aspect-[3/4] overflow-hidden border border-ink bg-paper-deep"
         aria-label={`Lihat demo ${item.name}`}
       >
         <img
@@ -86,26 +86,17 @@ function TemplateCard({ item }: { item: CatalogItem }) {
           className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       </Link>
-      <div className="mt-3 flex-1">
-        <p className="text-[0.6875rem] tracking-[0.18em] text-ink-soft uppercase">{item.categoryLabel}</p>
-        <h3 className="mt-0.5 font-display text-xl leading-tight font-semibold sm:text-2xl">{item.name}</h3>
-        <p className="mt-1 text-sm font-medium text-clay">{formatRupiah(item.price)}</p>
+      <div className="mt-4 flex-1">
+        <p className="site-label text-[0.625rem]">{item.categoryLabel}</p>
+        <h3 className="mt-1 font-display text-xl leading-tight sm:text-2xl">{item.name}</h3>
+        <p className="mt-1 text-sm font-semibold">{formatRupiah(item.price)}</p>
       </div>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <Link
-          href={item.demoPath}
-          className={cn(
-            "inline-flex h-11 items-center justify-center rounded-full border border-ink/25 px-3 text-sm font-medium hover:bg-sand-deep",
-            !item.orderHref && "sm:col-span-2",
-          )}
-        >
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <Link href={item.demoPath} className={cn("site-button site-button--sm", !item.orderHref && "sm:col-span-2")}>
           Lihat Demo
         </Link>
         {item.orderHref ? (
-          <a
-            {...orderLinkProps(item.orderHref)}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-clay px-3 text-sm font-medium text-white hover:bg-clay-deep"
-          >
+          <a {...orderLinkProps(item.orderHref)} className="site-button site-button--solid site-button--sm">
             Pesan
           </a>
         ) : null}

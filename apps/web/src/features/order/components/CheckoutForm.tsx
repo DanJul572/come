@@ -89,18 +89,18 @@ export function CheckoutForm({ templateSlug, price }: CheckoutFormProps) {
         <label className="flex items-start gap-3 text-sm leading-relaxed">
           <input
             type="checkbox"
-            className="mt-1 size-5 shrink-0 accent-clay"
+            className="mt-1 size-5 shrink-0 accent-ink"
             aria-invalid={!!errors.agree}
             aria-describedby="agree-error"
             {...register("agree")}
           />
           <span>
             Saya setuju dengan{" "}
-            <Link href="/syarat-ketentuan" target="_blank" className="text-clay underline underline-offset-4">
+            <Link href="/syarat-ketentuan" target="_blank" className="site-link font-medium">
               Syarat &amp; Ketentuan
             </Link>{" "}
             dan{" "}
-            <Link href="/kebijakan-refund" target="_blank" className="text-clay underline underline-offset-4">
+            <Link href="/kebijakan-refund" target="_blank" className="site-link font-medium">
               Kebijakan Refund
             </Link>
             .
@@ -116,7 +116,7 @@ export function CheckoutForm({ templateSlug, price }: CheckoutFormProps) {
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex h-12 w-full items-center justify-center rounded-full bg-clay px-5 text-base font-semibold text-white hover:bg-clay-deep disabled:opacity-60"
+        className="site-button site-button--solid w-full"
       >
         {busy ? "Memproses…" : `Bayar ${formatRupiah(price)}`}
       </button>

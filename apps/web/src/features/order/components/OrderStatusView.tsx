@@ -11,9 +11,11 @@ import { CopyButton } from "@/shared/ui/copy-button";
 import { useOrder, useSimulateOrder } from "../queries/useOrder";
 import { useSnap } from "./useSnap";
 
-const PILL = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-base font-semibold";
-const PRIMARY = `${PILL} bg-clay text-white hover:bg-clay-deep disabled:opacity-60`;
-const SECONDARY = `${PILL} border border-ink/25 hover:bg-sand-deep disabled:opacity-60`;
+/** Square buttons of the site theme (globals.css). */
+const PRIMARY = "site-button site-button--solid w-full";
+const SECONDARY = "site-button w-full";
+/** Alert's amber, recolored black and white like the rest of the site. */
+const NOTICE = "border-ink/40 bg-paper-deep text-ink";
 
 /**
  * /pesanan/<token> (docs/features/16-pemesanan-online.md §8): waiting for payment with a
@@ -56,22 +58,22 @@ export function OrderStatusView({ token }: { token: string }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-md space-y-5 px-5 py-8 sm:py-12">{children}</main>;
+  return <main className="mx-auto max-w-md space-y-6 px-5 py-10 sm:py-14">{children}</main>;
 }
 
 function Summary({ order }: { order: PublicOrder }) {
   return (
-    <section className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4">
+    <section className="flex items-center gap-4 border border-ink p-4">
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail */}
-      <img src={order.thumbnailUrl} alt="" className="h-20 w-14 shrink-0 rounded-md object-cover" />
+      <img src={order.thumbnailUrl} alt="" className="h-20 w-14 shrink-0 border border-line object-cover" />
       <div className="min-w-0 flex-1">
         <p className="text-xs text-ink-soft">Pesanan {order.code}</p>
-        <p className="truncate font-semibold">{order.templateName}</p>
-        <p className="text-sm">{formatRupiah(order.amount)}</p>
+        <p className="mt-0.5 truncate font-display text-xl leading-tight">{order.templateName}</p>
+        <p className="text-sm font-semibold">{formatRupiah(order.amount)}</p>
+        <span className="mt-2 inline-block border border-ink px-2.5 py-1 text-[0.625rem] font-semibold tracking-[0.18em] uppercase">
+          {ORDER_STATUS_LABELS[order.status]}
+        </span>
       </div>
-      <span className="shrink-0 rounded-full bg-sand-deep px-3 py-1 text-xs font-medium">
-        {ORDER_STATUS_LABELS[order.status]}
-      </span>
     </section>
   );
 }
@@ -103,13 +105,14 @@ function Pending({ order, token, onCheck, checking }: PendingProps) {
 
   return (
     <section className="space-y-4">
-      <div className="rounded-2xl border border-ink/10 bg-white p-4 text-center">
-        <p className="flex items-center justify-center gap-2 text-sm text-ink-soft">
-          <Clock className="size-4" />
+      <div className="border border-line px-4 py-6 text-center">
+        <p className="site-label flex items-center justify-center gap-2">
+          <Clock className="size-3.5" />
           Selesaikan pembayaran dalam
         </p>
-        <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">{countdown ?? "00:00:00"}</p>
-        <p className="mt-1 text-xs text-ink-soft">Batas bayar {formatDateTime(order.expiresAt)}</p>
+        <p className="mt-3 font-display text-5xl tabular-nums">{countdown ?? "00:00:00"}</p>
+        <span className="site-hairline mx-auto mt-4" aria-hidden />
+        <p className="mt-3 text-xs text-ink-soft">Batas bayar {formatDateTime(order.expiresAt)}</p>
       </div>
 
       {snap.error ? <Alert variant="error">{snap.error}</Alert> : null}
@@ -120,8 +123,8 @@ function Pending({ order, token, onCheck, checking }: PendingProps) {
       ) : null}
 
       {order.gateway === "mock" ? (
-        <div className="space-y-3 rounded-2xl border border-dashed border-amber-500/60 bg-amber-50 p-4">
-          <p className="text-sm text-amber-900">
+        <div className="space-y-3 border border-dashed border-ink/50 bg-paper-deep p-4">
+          <p className="text-sm">
             <span className="font-semibold">Mode simulasi.</span> Tidak ada pembayaran sungguhan. Pilih hasil pembayaran
             untuk mencoba alurnya.
           </p>
@@ -159,7 +162,7 @@ function Pending({ order, token, onCheck, checking }: PendingProps) {
 
       <p className="text-center text-sm text-ink-soft">
         Halaman ini diperbarui otomatis setelah pembayaran diterima.{" "}
-        <button type="button" className="text-clay underline underline-offset-4" disabled={checking} onClick={onCheck}>
+        <button type="button" className="site-link font-medium text-ink" disabled={checking} onClick={onCheck}>
           {checking ? "Memeriksa…" : "Cek sekarang"}
         </button>
       </p>
@@ -170,7 +173,11 @@ function Pending({ order, token, onCheck, checking }: PendingProps) {
 function Paid({ order }: { order: PublicOrder }) {
   const access = order.access;
   if (!access) {
-    return <Alert variant="warning">Pembayaran diterima, tetapi undangannya tidak ditemukan. Hubungi admin.</Alert>;
+    return (
+      <Alert variant="warning" className={NOTICE}>
+        Pembayaran diterima, tetapi undangannya tidak ditemukan. Hubungi admin.
+      </Alert>
+    );
   }
   const message = [
     `Halaman kelola undangan saya (${order.templateName}):`,
@@ -182,24 +189,28 @@ function Paid({ order }: { order: PublicOrder }) {
 
   return (
     <section className="space-y-4">
-      <p className="flex items-center gap-2 font-semibold text-green-700">
+      <p className="flex items-center gap-2 font-semibold">
         <CheckCircle2 className="size-5" />
         Pembayaran diterima{order.paidAt ? `, ${formatDateTime(order.paidAt)}` : ""}.
       </p>
 
-      <div className="space-y-3 rounded-2xl border border-ink/10 bg-white p-4">
+      <div className="space-y-4 border border-ink p-5">
         <div>
-          <p className="text-xs text-ink-soft">Link halaman kelola</p>
-          <p className="font-medium break-all">{access.portalUrl}</p>
+          <p className="site-label text-[0.625rem]">Link halaman kelola</p>
+          <p className="mt-1 font-medium break-all">{access.portalUrl}</p>
         </div>
         <div>
-          <p className="text-xs text-ink-soft">PIN</p>
-          <p className="font-mono text-3xl font-semibold tracking-[0.3em]">{access.pin}</p>
+          <p className="site-label text-[0.625rem]">PIN</p>
+          <p className="mt-1 font-mono text-3xl font-semibold tracking-[0.3em]">{access.pin}</p>
         </div>
-        <CopyButton text={`${access.portalUrl}\nPIN: ${access.pin}`} label="Salin link dan PIN" className="w-full" />
+        <CopyButton
+          text={`${access.portalUrl}\nPIN: ${access.pin}`}
+          label="Salin link dan PIN"
+          className="h-12 w-full border-ink text-[0.6875rem] font-semibold tracking-[0.28em] uppercase hover:bg-ink hover:text-paper"
+        />
       </div>
 
-      <p className="flex gap-2 rounded-xl border border-amber-500/40 bg-amber-50 p-3 text-sm text-amber-900">
+      <p className="flex gap-2 border-l-2 border-ink bg-paper-deep p-3 text-sm">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" />
         Simpan link dan PIN ini. Siapa pun yang punya keduanya bisa mengubah undangan kamu.
       </p>
@@ -234,7 +245,9 @@ const CLOSED_TEXT: Partial<Record<PublicOrder["status"], string>> = {
 function Closed({ order }: { order: PublicOrder }) {
   return (
     <section className="space-y-4">
-      <Alert variant="warning">{CLOSED_TEXT[order.status]}</Alert>
+      <Alert variant="warning" className={NOTICE}>
+        {CLOSED_TEXT[order.status]}
+      </Alert>
       {order.status === "REFUNDED" ? null : (
         <Link href={`/pesan/${encodeURIComponent(order.templateSlug)}`} className={PRIMARY}>
           Pesan lagi

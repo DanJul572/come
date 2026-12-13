@@ -1,13 +1,19 @@
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Bodoni_Moda, Manrope } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MessageCircle } from "lucide-react";
 import { getServerEnv } from "@/shared/lib/server-env";
 import { getContactHref } from "../lib/order";
 
-// Self-hosted by Next.js at build time, like the templates' fonts.
-const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], variable: "--site-display", display: "swap" });
-const sans = Jost({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--site-sans", display: "swap" });
+// Self-hosted by Next.js at build time, like the templates' fonts. Same pair as Monokrom 01.
+const display = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--site-display",
+  display: "swap",
+});
+const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--site-sans", display: "swap" });
 
 export const SITE_NAME = "Come";
 
@@ -19,20 +25,26 @@ const INFO_LINKS = [
 ] as const;
 
 /**
- * Frame of the landing page and the info pages: fonts, warm background, header and
- * footer. Server component (reads the contact number from the server environment).
+ * Frame of the landing page, the info pages, the checkout and the order page: fonts,
+ * the black-and-white theme (.site-mono in globals.css), header and footer. Server
+ * component (reads the contact number from the server environment).
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   const contactHref = getContactHref(getServerEnv().contactWhatsapp);
   return (
-    <div className={`${display.variable} ${sans.variable} flex min-h-dvh flex-col bg-sand font-site text-ink`}>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-sand/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
-          <Link href="/" className="font-display text-2xl font-semibold tracking-wide">
+    <div
+      className={`${display.variable} ${sans.variable} site-mono flex min-h-dvh flex-col bg-paper font-site text-ink`}
+    >
+      <header className="sticky top-0 z-30 border-b border-ink bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+          <Link href="/" className="font-display text-2xl tracking-[0.18em] uppercase">
             {SITE_NAME}
           </Link>
-          <nav className="flex items-center gap-1 text-sm">
-            <Link href="/#template" className="rounded-full px-3 py-2.5 hover:bg-sand-deep">
+          <nav className="flex items-center gap-2">
+            <Link
+              href="/#template"
+              className="px-3 py-3 text-[0.6875rem] font-semibold tracking-[0.28em] uppercase hover:underline hover:underline-offset-4"
+            >
               Template
             </Link>
             {contactHref ? (
@@ -40,7 +52,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 href={contactHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 font-medium text-sand hover:bg-ink/85"
+                className="site-button site-button--solid site-button--sm"
               >
                 <MessageCircle className="size-4" />
                 <span>Hubungi</span>
@@ -52,21 +64,25 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
       <div className="flex-1">{children}</div>
 
-      <footer className="border-t border-line bg-sand-deep">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-end sm:justify-between">
+      <footer className="site-invert bg-ink text-paper">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-display text-2xl font-semibold">{SITE_NAME}</p>
-            <p className="mt-1 max-w-xs text-sm text-ink-soft">Undangan digital pernikahan, dikirim lewat WhatsApp.</p>
+            <p className="font-display text-3xl tracking-[0.18em] uppercase">{SITE_NAME}</p>
+            <p className="mt-2 max-w-xs text-sm text-paper/60">Undangan digital pernikahan, dikirim lewat WhatsApp.</p>
           </div>
-          <nav className="flex flex-col gap-1 text-sm sm:flex-row sm:gap-5">
+          <nav className="flex flex-col gap-1 sm:flex-row sm:gap-6">
             {INFO_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="py-1.5 text-ink-soft hover:text-ink">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="py-1.5 text-[0.6875rem] tracking-[0.24em] text-paper/70 uppercase hover:text-paper"
+              >
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
-        <p className="border-t border-line px-5 py-4 text-center text-xs text-ink-soft">
+        <p className="border-t border-paper/20 px-5 py-5 text-center text-[0.625rem] tracking-[0.24em] text-paper/50 uppercase">
           © {new Date().getFullYear()} {SITE_NAME}. Semua hak dilindungi.
         </p>
       </footer>

@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash-tema)` — Tema monokrom untuk landing page sampai pembayaran
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md), [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
+
+**Garis besar**
+- **Tema situs publik** mengikuti template Monokrom 01: hanya hitam dan putih, tanpa radius border, font Bodoni Moda + Manrope. Berlaku di landing page, halaman info, checkout `/pesan/<template>`, dan status pesanan `/pesanan/<token>`.
+- **`globals.css`:** warna situs diganti (`paper`, `paper-deep`, `line`, `ink`, `ink-soft`; `sand`/`clay` dihapus). Kelas `.site-mono` (dipasang di `SiteShell`) mengisi ulang token shadcn, termasuk `--radius: 0`, sehingga Input, Alert, dan Button bersama ikut hitam putih dan persegi hanya di situs publik; dashboard admin tidak berubah. Kelas bersama: `site-label`, `site-hairline`, `site-button` (+ `--solid`, `--sm`, warna terbalik di dalam `.site-invert`), `site-link`.
+- **Komponen:** `SiteShell`, `LandingSections`, `Catalog`, `InfoPage`, `CheckoutPage`, `CheckoutForm`, `OrderStatusView`. Bagian fitur dan footer berlatar hitam; pesan error hitam tebal bergaris bawah; peringatan kuning dan teks sukses hijau diganti hitam putih. Label status pesanan dipindah ke bawah detail agar kode pesanan muat di layar 375 px.
+- **Bar "Pesan template ini"** di halaman demo (`DemoOrderBar`) ikut persegi.
+
+**Masih terbuka**
+- Gambar template di katalog dan hero sengaja tetap berwarna agar warna asli template terlihat.
+- Popup Midtrans Snap tidak bisa diatur tampilannya.
+- Dicek di browser (desktop dan 375 px): landing, katalog, halaman info, validasi checkout, status menunggu bayar dan lunas. Kotak mode simulasi (`mock`) dan tampilan pesanan ditutup belum terlihat karena data dev memakai Midtrans.
+
+---
+
 ## `2af8da8` — Template baru Neo City 01 (Pernikahan)
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
