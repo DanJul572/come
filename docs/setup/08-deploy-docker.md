@@ -1,5 +1,8 @@
 # 8. Deploy dengan Docker Compose
 
+> Langkah lengkap di VPS Ubuntu (spesifikasi, Docker, Cloudflare Tunnel / ngrok, webhook Midtrans, backup):
+> [09-deploy-vps-ubuntu.md](09-deploy-vps-ubuntu.md).
+
 `docker-compose.yml` menjalankan 3 container dari 1 image aplikasi: `web` (port 3000, meneruskan `/api/*` dan
 `/uploads/*` ke `api`), `api` (menerapkan migrasi lalu start), dan `postgres` (tidak dibuka ke luar).
 

@@ -13,6 +13,7 @@ bagian yang dibutuhkan saja.
 | 6 | [06-midtrans-sandbox.md](06-midtrans-sandbox.md) | Kunci Midtrans Sandbox, URL notifikasi, uji bayar | Saat menguji pembayaran online |
 | 7 | [07-test-dan-pengecekan.md](07-test-dan-pengecekan.md) | Test otomatis dan typecheck | Sebelum commit |
 | 8 | [08-deploy-docker.md](08-deploy-docker.md) | Menjalankan di server dengan Docker Compose, Midtrans Production | Saat deploy |
+| 9 | [09-deploy-vps-ubuntu.md](09-deploy-vps-ubuntu.md) | Spesifikasi VPS, instalasi Ubuntu dari nol, Cloudflare Tunnel / ngrok, webhook Midtrans, backup | Saat menyiapkan server baru |
 
 **Ringkas (mesin yang sudah punya Node 24, pnpm, dan Docker):**
 

@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Panduan deploy ke VPS Ubuntu
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`01-arsitektur.md`](01-arsitektur.md) §6, [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
+
+**Garis besar**
+- **Dokumen baru** [`setup/09-deploy-vps-ubuntu.md`](setup/09-deploy-vps-ubuntu.md): tabel spesifikasi VPS (Minimum 1 vCPU/2 GB + swap, Disarankan 2 vCPU/4 GB, Besar 4 vCPU/8 GB) dengan perkiraan undangan aktif, kunjungan per hari, pengunjung bersamaan, dan request per detik. Isinya juga persiapan Ubuntu (user `deploy`, UFW, swap, Docker, batas log), clone dengan deploy key, `.env` produksi, build, dan admin pertama.
+- **Akses publik:** Cloudflare Tunnel dengan domain sendiri (disarankan), Quick Tunnel untuk uji, ngrok dengan domain gratis sebagai service systemd, dan alternatif Nginx + Let's Encrypt.
+- **Midtrans:** URL notifikasi `https://<alamat>/api/public/payments/midtrans/notification` lewat container `web`, cek dengan `curl` (403 = sampai ke API), dan Bot Fight Mode Cloudflare harus OFF.
+- **Keputusan konfigurasi:** `WEB_PORT=127.0.0.1:3000`, karena port Docker melewati UFW. `COOKIE_SECURE=true` di belakang tunnel. `TRUST_PROXY=1` tetap benar karena rewrite Next.js tidak menambah entri `X-Forwarded-For`.
+- **Backup harian** `pg_dump` + arsip volume `uploads` lewat cron, beserta cara memulihkannya. Dokumen ditautkan dari `setup/README.md` dan `setup/08-deploy-docker.md`.
+
+**Masih terbuka**
+- Langkah-langkahnya belum dicoba di VPS sungguhan. Angka kapasitas masih perkiraan, belum hasil uji beban.
+- Nginx yang menyajikan `/uploads` dan `limit_req` untuk halaman undangan masih belum dibuat.
+
+---
+
 ## `9a4e50a` — Template Senja Jakarta dan tombol "Template lain" di demo
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/14-landing-katalog.md`](features/14-landing-katalog.md)
