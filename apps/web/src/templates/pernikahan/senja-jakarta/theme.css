@@ -1,0 +1,1048 @@
+/*
+ * Senja Jakarta: the city at dusk. An orange sky over Monas and the towers of Sudirman,
+ * green street signs, asphalt and zebra crossings, the red of ondel-ondel, Betawi
+ * gigi balang trim and the amber LED of a TransJakarta bus. Big Shoulders + Plus Jakarta
+ * Sans. Text is aligned left, unlike the other templates.
+ * EVERY selector starts with .tpl-senja-jakarta (rule §5.6): Next.js keeps a stylesheet
+ * loaded after navigating away, so an unscoped rule would leak into other templates and
+ * the dashboard. Keyframe and counter names are global too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pt-0 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-senja-jakarta {
+    --tpl-outer: #17191b;
+    --tpl-paper: #f5efe3;
+    --tpl-paper-deep: #ebe1cd;
+    --tpl-asphalt: #1e2124;
+    --tpl-asphalt-soft: #2b2f33;
+    /* Road sign green, ondel-ondel red, road marking yellow, bus LED amber. */
+    --tpl-green: #0d6b46;
+    --tpl-red: #d6322f;
+    --tpl-red-deep: #9d1f1d;
+    --tpl-yellow: #ffc533;
+    --tpl-led: #ffad1f;
+    /* Colors of the SVG skyline. */
+    --tpl-skyline: #221c2c;
+    --tpl-skyline-far: rgb(84 46 82 / 0.62);
+    --tpl-window: #ffd36b;
+    --tpl-sun: #ffd07a;
+    --tpl-flame: #f6b928;
+    /* Colors of the current block; the dark and green blocks flip them. */
+    --tpl-bg: var(--tpl-paper);
+    --tpl-text: #1e2124;
+    --tpl-muted: rgb(30 33 36 / 0.68);
+    --tpl-line: rgb(30 33 36 / 0.14);
+    --tpl-line-strong: rgb(30 33 36 / 0.3);
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-senja-jakarta-sans), "Segoe UI", Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-senja-jakarta .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-paper);
+    counter-reset: tpl-senja-jakarta-halte;
+  }
+
+  .tpl-senja-jakarta .tpl-display {
+    font-family: var(--tpl-senja-jakarta-display), "Arial Narrow", Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Small spaced capitals: labels, dates. */
+  .tpl-senja-jakarta .tpl-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  /* ---- Blocks ---- */
+
+  .tpl-senja-jakarta .tpl-section {
+    position: relative;
+    padding: 5rem 1.75rem;
+    text-align: left;
+    background: var(--tpl-bg);
+    color: var(--tpl-text);
+  }
+
+  .tpl-senja-jakarta .tpl-section--paper-deep {
+    --tpl-bg: var(--tpl-paper-deep);
+  }
+
+  .tpl-senja-jakarta .tpl-section--dark,
+  .tpl-senja-jakarta .tpl-road {
+    --tpl-bg: var(--tpl-asphalt);
+    --tpl-text: var(--tpl-paper);
+    --tpl-muted: rgb(245 239 227 / 0.68);
+    --tpl-line: rgb(245 239 227 / 0.14);
+    --tpl-line-strong: rgb(245 239 227 / 0.32);
+  }
+
+  .tpl-senja-jakarta .tpl-section--green {
+    --tpl-bg: var(--tpl-green);
+    --tpl-text: #ffffff;
+    --tpl-muted: rgb(255 255 255 / 0.74);
+    --tpl-line: rgb(255 255 255 / 0.16);
+    --tpl-line-strong: rgb(255 255 255 / 0.36);
+  }
+
+  /* Betawi gigi balang: a row of wooden teeth hanging from the bottom edge over the next block. */
+  .tpl-senja-jakarta .tpl-section--trim {
+    z-index: 1;
+  }
+
+  .tpl-senja-jakarta .tpl-section--trim::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.6rem;
+    height: 0.625rem;
+    background: conic-gradient(from 135deg at 50% 0, var(--tpl-bg) 90deg, transparent 0) 0 0 / 1.25rem 0.625rem
+      repeat-x;
+  }
+
+  /* Full column width, through the block's side padding. */
+  .tpl-senja-jakarta .tpl-bleed {
+    margin-inline: -1.75rem;
+  }
+
+  /* ---- Section title: a numbered bus stop ---- */
+
+  .tpl-senja-jakarta .tpl-heading {
+    margin-bottom: 2.75rem;
+  }
+
+  .tpl-senja-jakarta .tpl-halte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--tpl-red);
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+    font-family: var(--tpl-senja-jakarta-display), Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .tpl-senja-jakarta .tpl-halte-icon {
+    display: flex;
+    width: 1.375rem;
+    height: 1.375rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: var(--tpl-red);
+    letter-spacing: 0;
+  }
+
+  .tpl-senja-jakarta .tpl-halte-number::after {
+    counter-increment: tpl-senja-jakarta-halte;
+    content: counter(tpl-senja-jakarta-halte, decimal-leading-zero);
+  }
+
+  .tpl-senja-jakarta .tpl-heading-title {
+    margin-top: 1rem;
+    font-size: 3.25rem;
+    font-weight: 800;
+    line-height: 0.92;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Dusk sky, skyline, street signs, road ---- */
+
+  .tpl-senja-jakarta .tpl-dusk {
+    --tpl-muted: rgb(255 255 255 / 0.85);
+    background: linear-gradient(
+      to bottom,
+      #233a63 0%,
+      #5b3f75 22%,
+      #c2506a 46%,
+      #f0713f 68%,
+      #ffb347 90%
+    );
+    color: #ffffff;
+  }
+
+  .tpl-senja-jakarta .tpl-photo-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(35 58 99 / 0.6),
+      rgb(194 80 106 / 0.28) 45%,
+      rgb(30 33 36 / 0.55)
+    );
+  }
+
+  .tpl-senja-jakarta .tpl-sun {
+    filter: drop-shadow(0 0 14px rgb(255 208 122 / 0.8));
+  }
+
+  /* The golden flame on top of Monas, flickering gently. */
+  .tpl-senja-jakarta .tpl-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tpl-senja-jakarta-flame 2.6s ease-in-out infinite;
+  }
+
+  .tpl-senja-jakarta .tpl-kite {
+    transform-origin: 50% 100%;
+    animation: tpl-senja-jakarta-sway 5s ease-in-out infinite;
+  }
+
+  .tpl-senja-jakarta .tpl-kite--one {
+    top: 13%;
+    right: 12%;
+    width: 2.5rem;
+  }
+
+  .tpl-senja-jakarta .tpl-kite--two {
+    top: 7%;
+    right: 36%;
+    width: 1.5rem;
+    animation-duration: 6.5s;
+    animation-delay: -2s;
+  }
+
+  /* A street sign: white letters on green with a thin white line inside the edge. */
+  .tpl-senja-jakarta .tpl-signpost {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+    /* The pole goes down behind the skyline (or the road), so the sign stands in the city. */
+    margin-bottom: -4rem;
+  }
+
+  .tpl-senja-jakarta .tpl-street-sign {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    border-radius: 0.5rem;
+    background: var(--tpl-green);
+    padding: 0.875rem 1.375rem 1rem;
+    color: #ffffff;
+    box-shadow:
+      inset 0 0 0 3px var(--tpl-green),
+      inset 0 0 0 5px #ffffff,
+      0 12px 26px rgb(0 0 0 / 0.28);
+  }
+
+  .tpl-senja-jakarta .tpl-street-prefix {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .tpl-senja-jakarta .tpl-street-sign--plate {
+    margin-top: 0.375rem;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    padding: 0.375rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--tpl-green);
+    box-shadow:
+      inset 0 0 0 2px var(--tpl-green),
+      0 8px 18px rgb(0 0 0 / 0.22);
+  }
+
+  .tpl-senja-jakarta .tpl-pole {
+    display: block;
+    width: 0.5rem;
+    height: 8.5rem;
+    margin-left: 1.75rem;
+    background: linear-gradient(90deg, #5d6064, #c4c7cb 45%, #5d6064);
+  }
+
+  .tpl-senja-jakarta .tpl-pole--short {
+    height: 7rem;
+  }
+
+  /* The road: asphalt with a zebra crossing along its top edge. */
+  .tpl-senja-jakarta .tpl-road {
+    position: relative;
+    background: var(--tpl-asphalt);
+    color: var(--tpl-text);
+  }
+
+  .tpl-senja-jakarta .tpl-road::before {
+    content: "";
+    position: absolute;
+    top: 0.875rem;
+    left: 0;
+    right: 0;
+    height: 0.875rem;
+    background: repeating-linear-gradient(90deg, rgb(245 239 227 / 0.88) 0 1.25rem, transparent 1.25rem 2.25rem);
+  }
+
+  /* Cover spacing lives here, not in utility classes, so a short screen can tighten it. */
+  .tpl-senja-jakarta .tpl-cover {
+    color: #ffffff;
+  }
+
+  .tpl-senja-jakarta .tpl-cover-intro {
+    padding: 3.5rem 1.75rem 0;
+    max-width: 18rem;
+  }
+
+  .tpl-senja-jakarta .tpl-cover-main {
+    padding: 2rem 1.75rem 0;
+  }
+
+  .tpl-senja-jakarta .tpl-cover-names {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+
+  .tpl-senja-jakarta .tpl-cover-amp {
+    color: var(--tpl-yellow);
+  }
+
+  .tpl-senja-jakarta .tpl-cover-city {
+    height: auto;
+  }
+
+  .tpl-senja-jakarta .tpl-cover-road {
+    padding: 3rem 1.75rem 3rem;
+  }
+
+  /* Scrolling is locked until the invitation is opened, so the whole cover must fit. */
+  @media (max-height: 760px) {
+    .tpl-senja-jakarta .tpl-cover-intro {
+      padding-top: 2.5rem;
+    }
+
+    .tpl-senja-jakarta .tpl-cover-main {
+      padding-top: 1rem;
+    }
+
+    .tpl-senja-jakarta .tpl-cover-names {
+      font-size: 2.75rem;
+    }
+
+    .tpl-senja-jakarta .tpl-cover .tpl-pole {
+      height: 6.5rem;
+    }
+
+    /* Lower than the drawing: the sky above the towers is cropped (fit="slice"). */
+    .tpl-senja-jakarta .tpl-cover-city {
+      height: 8.5rem;
+    }
+
+    .tpl-senja-jakarta .tpl-cover-road {
+      padding: 2.5rem 1.75rem 2rem;
+    }
+  }
+
+  /* ---- Pembuka: LED ticker and the quote ---- */
+
+  .tpl-senja-jakarta .tpl-ticker {
+    position: relative;
+    overflow: hidden;
+    border-block: 3px solid #2e3237;
+    background: #0f1012;
+    padding: 0.625rem 0;
+  }
+
+  /* Dot-matrix grid over the letters, like the LEDs of the board. */
+  .tpl-senja-jakarta .tpl-ticker::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, transparent 52%, rgb(15 16 18 / 0.6) 56%);
+    background-size: 3px 3px;
+    pointer-events: none;
+  }
+
+  .tpl-senja-jakarta .tpl-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: tpl-senja-jakarta-ticker 24s linear infinite;
+  }
+
+  .tpl-senja-jakarta .tpl-ticker-text {
+    font-family: var(--tpl-senja-jakarta-display), Arial, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: pre;
+    color: var(--tpl-led);
+    text-shadow: 0 0 6px rgb(255 173 31 / 0.65);
+  }
+
+  .tpl-senja-jakarta .tpl-quote {
+    position: relative;
+    border-left: 4px solid var(--tpl-red);
+    padding-left: 1.25rem;
+  }
+
+  .tpl-senja-jakarta .tpl-quote-mark {
+    position: absolute;
+    top: -3.75rem;
+    left: 0.75rem;
+    font-size: 6.5rem;
+    line-height: 1;
+    color: var(--tpl-red);
+  }
+
+  /* ---- Countdown: departure board ---- */
+
+  .tpl-senja-jakarta .tpl-board {
+    border: 2px solid #34383d;
+    border-radius: 0.5rem;
+    background: #0d0e10;
+    padding: 1rem;
+  }
+
+  .tpl-senja-jakarta .tpl-board-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px dashed rgb(255 173 31 / 0.3);
+    padding-bottom: 0.625rem;
+    font-family: var(--tpl-senja-jakarta-display), Arial, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--tpl-led);
+  }
+
+  .tpl-senja-jakarta .tpl-board-status {
+    color: #5ee08a;
+  }
+
+  /* A split-flap digit: two halves and the dark gap between them. */
+  .tpl-senja-jakarta .tpl-flap {
+    position: relative;
+    border-radius: 0.25rem;
+    background: linear-gradient(#2a2d31 0 50%, #1d1f22 50%);
+    padding: 0.5rem 0;
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-align: center;
+    color: var(--tpl-led);
+  }
+
+  .tpl-senja-jakarta .tpl-flap::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: #0d0e10;
+  }
+
+  .tpl-senja-jakarta .tpl-board-unit {
+    margin-top: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+    color: rgb(245 239 227 / 0.62);
+  }
+
+  .tpl-senja-jakarta .tpl-board-over {
+    font-size: 1.625rem;
+    text-transform: uppercase;
+    color: var(--tpl-led);
+  }
+
+  .tpl-senja-jakarta .tpl-board-dest {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    border-top: 1px dashed rgb(255 173 31 / 0.3);
+    padding-top: 0.75rem;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tpl-led);
+  }
+
+  .tpl-senja-jakarta .tpl-board-key {
+    flex: none;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: rgb(245 239 227 / 0.62);
+  }
+
+  /* ---- Mempelai: billboards ---- */
+
+  .tpl-senja-jakarta .tpl-billboard-lamps {
+    display: block;
+    height: 0.875rem;
+    margin: 0 10%;
+    background:
+      linear-gradient(#26292d, #26292d) bottom / 100% 3px no-repeat,
+      radial-gradient(circle at 50% 35%, #ffe08a 0 3px, #26292d 3.5px 6px, transparent 6.5px) 0 0 / 33.33% 100% repeat-x;
+  }
+
+  .tpl-senja-jakarta .tpl-billboard-face {
+    position: relative;
+    overflow: hidden;
+    border: 6px solid #26292d;
+    background: #26292d;
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.22);
+  }
+
+  .tpl-senja-jakarta .tpl-billboard-band {
+    position: absolute;
+    left: 0;
+    bottom: 1.25rem;
+    max-width: 92%;
+    background: var(--tpl-red);
+    padding: 0.375rem 1rem 0.25rem 1.25rem;
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.25);
+  }
+
+  .tpl-senja-jakarta .tpl-billboard-poles {
+    display: block;
+    height: 2.5rem;
+    margin: 0 22%;
+    background: linear-gradient(
+      90deg,
+      #4a4e53 0 0.5rem,
+      transparent 0.5rem calc(100% - 0.5rem),
+      #4a4e53 calc(100% - 0.5rem)
+    );
+  }
+
+  /* A round traffic sign with the ampersand. */
+  .tpl-senja-jakarta .tpl-road-sign {
+    display: flex;
+    width: 5rem;
+    height: 5rem;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+    border: 0.5rem solid var(--tpl-red);
+    border-radius: 50%;
+    background: #ffffff;
+    font-size: 2.75rem;
+    font-weight: 800;
+    color: var(--tpl-asphalt);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+  }
+
+  .tpl-senja-jakarta .tpl-link {
+    font-weight: 600;
+    color: var(--tpl-red);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* ---- Love story: bus tickets in a row ---- */
+
+  .tpl-senja-jakarta .tpl-swipe-hint {
+    margin: -1.75rem 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-senja-jakarta .tpl-tickets {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.75rem;
+    padding: 0.5rem 1.75rem 1.5rem;
+    scrollbar-color: rgb(255 255 255 / 0.45) transparent;
+    scrollbar-width: thin;
+  }
+
+  .tpl-senja-jakarta .tpl-tickets:focus-visible {
+    outline: 2px solid var(--tpl-yellow);
+    outline-offset: -2px;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket {
+    --tpl-text: #1e2124;
+    --tpl-muted: rgb(30 33 36 / 0.7);
+    display: flex;
+    flex: 0 0 84%;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--tpl-paper);
+    color: var(--tpl-text);
+    scroll-snap-align: start;
+    box-shadow: 0 12px 26px rgb(0 0 0 / 0.25);
+  }
+
+  /* The stub, torn off along the dashed line, with a notch at both ends of it. */
+  .tpl-senja-jakarta .tpl-ticket-stub {
+    position: relative;
+    display: flex;
+    flex: none;
+    width: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.875rem;
+    border-right: 2px dashed rgb(30 33 36 / 0.35);
+    background: var(--tpl-yellow);
+    padding: 1rem 0;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-stub::before,
+  .tpl-senja-jakarta .tpl-ticket-stub::after {
+    content: "";
+    position: absolute;
+    right: -0.5625rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--tpl-green);
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-stub::before {
+    top: -0.5rem;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-stub::after {
+    bottom: -0.5rem;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-no {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-time {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-body {
+    min-width: 0;
+    flex: 1;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  .tpl-senja-jakarta .tpl-ticket-kind {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--tpl-red);
+  }
+
+  /* ---- Acara: direction signs ---- */
+
+  .tpl-senja-jakarta .tpl-direction {
+    background: var(--tpl-green);
+    padding: 1.25rem 3.5rem 1.25rem 1.375rem;
+    color: #ffffff;
+    clip-path: polygon(0 0, calc(100% - 2.25rem) 0, 100% 50%, calc(100% - 2.25rem) 100%, 0 100%);
+    overflow-wrap: anywhere;
+  }
+
+  /* The place hangs under the sign along a green post. */
+  .tpl-senja-jakarta .tpl-venue {
+    margin-left: 1.375rem;
+    border-left: 4px solid var(--tpl-green);
+    padding: 1.25rem 0 0.25rem 1.25rem;
+  }
+
+  /* ---- Galeri: tower windows ---- */
+
+  .tpl-senja-jakarta .tpl-windows {
+    display: grid;
+    grid-auto-flow: dense;
+    grid-auto-rows: 7.5rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: #0f1012;
+    padding: 4px;
+  }
+
+  /* Empty photo: a striped block, like a building site in the city. */
+  .tpl-senja-jakarta .tpl-placeholder {
+    background: repeating-linear-gradient(135deg, var(--tpl-asphalt-soft) 0 12px, #353a3f 12px 24px);
+    color: var(--tpl-yellow);
+  }
+
+  /* ---- Video: a videotron with a strip of lights ---- */
+
+  .tpl-senja-jakarta .tpl-videotron {
+    position: relative;
+    border: 10px solid #111214;
+    border-top-width: 20px;
+    border-radius: 0.25rem;
+    background: #111214;
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.22);
+  }
+
+  .tpl-senja-jakarta .tpl-videotron::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 0.5rem;
+    right: 0.5rem;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--tpl-led) 0 6px, transparent 6px 12px);
+    opacity: 0.85;
+  }
+
+  /* ---- Live streaming: a list of rows ---- */
+
+  .tpl-senja-jakarta .tpl-rows {
+    border-block: 2px solid var(--tpl-text);
+  }
+
+  .tpl-senja-jakarta .tpl-rows > li + li {
+    border-top: 1px solid var(--tpl-line-strong);
+  }
+
+  .tpl-senja-jakarta .tpl-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--tpl-red);
+    padding: 0.125rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .tpl-senja-jakarta .tpl-live::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: tpl-senja-jakarta-blink 1.4s steps(1) infinite;
+  }
+
+  /* ---- Amplop: printed receipts with a torn bottom edge ---- */
+
+  .tpl-senja-jakarta .tpl-receipt {
+    --tpl-bg: #fbfaf6;
+    --tpl-text: #1e2124;
+    --tpl-muted: rgb(30 33 36 / 0.68);
+    --tpl-line-strong: rgb(30 33 36 / 0.3);
+    background: var(--tpl-bg);
+    padding: 1.5rem 1.375rem 2.25rem;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    color: var(--tpl-text);
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1rem 100%;
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-title {
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-sub {
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--tpl-muted);
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-rule {
+    margin: 1rem 0;
+    border-top: 2px dashed var(--tpl-line-strong);
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-line + .tpl-receipt-line {
+    margin-top: 0.375rem;
+  }
+
+  .tpl-senja-jakarta .tpl-receipt-dots {
+    min-width: 1rem;
+    flex: 1;
+    border-bottom: 2px dotted var(--tpl-line-strong);
+  }
+
+  /* ---- Controls ---- */
+
+  .tpl-senja-jakarta .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    border: 2px solid var(--tpl-text);
+    border-radius: 0.375rem;
+    padding: 0.5rem 1.5rem;
+    font-family: var(--tpl-senja-jakarta-display), Arial, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--tpl-text);
+    background: transparent;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.1s,
+      box-shadow 0.1s;
+    cursor: pointer;
+  }
+
+  .tpl-senja-jakarta .tpl-button:hover {
+    background: var(--tpl-text);
+    color: var(--tpl-bg);
+  }
+
+  /* Solid: ondel-ondel red with a chunky edge, pressed down when clicked. */
+  .tpl-senja-jakarta .tpl-button--solid,
+  .tpl-senja-jakarta .tpl-button--solid:hover {
+    border-color: var(--tpl-red);
+    background: var(--tpl-red);
+    color: #ffffff;
+    box-shadow: 0 4px 0 var(--tpl-red-deep);
+  }
+
+  .tpl-senja-jakarta .tpl-button--solid:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--tpl-red-deep);
+  }
+
+  .tpl-senja-jakarta .tpl-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .tpl-senja-jakarta .tpl-button:focus-visible,
+  .tpl-senja-jakarta .tpl-input:focus-visible,
+  .tpl-senja-jakarta .tpl-choice:has(input:focus-visible) {
+    outline: 3px solid var(--tpl-yellow);
+    outline-offset: 3px;
+  }
+
+  .tpl-senja-jakarta .tpl-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 3px solid var(--tpl-text);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.5rem 0;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--tpl-text);
+  }
+
+  .tpl-senja-jakarta .tpl-input option {
+    background: var(--tpl-paper);
+    color: #1e2124;
+  }
+
+  .tpl-senja-jakarta .tpl-input[readonly] {
+    border-bottom-style: dashed;
+    color: var(--tpl-muted);
+  }
+
+  /* Attendance as a traffic light: each choice has its lamp, lit when chosen. */
+  .tpl-senja-jakarta .tpl-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.25rem;
+    border: 2px solid var(--tpl-line-strong);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .tpl-senja-jakarta .tpl-choice:hover {
+    border-color: var(--tpl-text);
+  }
+
+  .tpl-senja-jakarta .tpl-choice--hadir {
+    --tpl-lamp: #1fae5b;
+  }
+
+  .tpl-senja-jakarta .tpl-choice--ragu {
+    --tpl-lamp: #f5b51f;
+  }
+
+  .tpl-senja-jakarta .tpl-choice--tidak_hadir {
+    --tpl-lamp: #e2372f;
+  }
+
+  .tpl-senja-jakarta .tpl-lamp {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tpl-lamp) 30%, #1e2124);
+    box-shadow: inset 0 0 0 3px #1e2124;
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .tpl-senja-jakarta .tpl-choice--selected {
+    border-color: var(--tpl-text);
+    background: #ffffff;
+  }
+
+  .tpl-senja-jakarta .tpl-choice--selected .tpl-lamp {
+    background: var(--tpl-lamp);
+    box-shadow:
+      inset 0 0 0 3px #1e2124,
+      0 0 12px var(--tpl-lamp);
+  }
+
+  .tpl-senja-jakarta .tpl-error {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--tpl-red);
+  }
+
+  .tpl-senja-jakarta .tpl-music {
+    border: 2px solid var(--tpl-asphalt);
+    background: var(--tpl-yellow);
+    color: var(--tpl-asphalt);
+  }
+
+  /* ---- Penutup ---- */
+
+  .tpl-senja-jakarta .tpl-penutup {
+    color: #ffffff;
+  }
+
+  /* ---- Motion ---- */
+
+  .tpl-senja-jakarta .tpl-fade {
+    animation: tpl-senja-jakarta-fade 1.2s ease-out both;
+  }
+
+  .tpl-senja-jakarta .tpl-fade--late {
+    animation-delay: 0.3s;
+  }
+
+  .tpl-senja-jakarta .tpl-fade--later {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes tpl-senja-jakarta-fade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tpl-senja-jakarta-ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes tpl-senja-jakarta-sway {
+    0%,
+    100% {
+      transform: rotate(-7deg) translateY(0);
+    }
+    50% {
+      transform: rotate(6deg) translateY(-6px);
+    }
+  }
+
+  @keyframes tpl-senja-jakarta-flame {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(1.1) skewX(-3deg);
+    }
+  }
+
+  @keyframes tpl-senja-jakarta-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-senja-jakarta .tpl-fade,
+    .tpl-senja-jakarta .tpl-ticker-track,
+    .tpl-senja-jakarta .tpl-kite,
+    .tpl-senja-jakarta .tpl-flame,
+    .tpl-senja-jakarta .tpl-live::before {
+      animation: none;
+    }
+  }
+}

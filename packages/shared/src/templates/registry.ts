@@ -171,6 +171,27 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "senja-jakarta",
+    name: "Senja Jakarta",
+    categoryCode: "pernikahan",
+    // Its own route through the city: the countdown right after the opening, the couple
+    // and their story before the events, the envelope before the RSVP.
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "countdown",
+      "mempelai",
+      "love_story",
+      "acara",
+      "galeri",
+      "video",
+      "live_streaming",
+      "amplop",
+      "rsvp",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];

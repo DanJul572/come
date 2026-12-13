@@ -656,6 +656,6 @@ describe("template usage", () => {
     const usage = Object.fromEntries(
       res.body.data.map((row: { slug: string; usedCount: number }) => [row.slug, row.usedCount]),
     );
-    expect(usage).toEqual({ "elegan-01": 2, "modern-01": 0, "monokrom-01": 0, "botani-01": 0, "mawar-merah-01": 0, "gunung-01": 0, "wayang-01": 0, "neo-city-01": 0, "dummy-uji": 0 });
+    expect(usage).toEqual({ "elegan-01": 2, "modern-01": 0, "monokrom-01": 0, "botani-01": 0, "mawar-merah-01": 0, "gunung-01": 0, "wayang-01": 0, "neo-city-01": 0, "senja-jakarta": 0, "dummy-uji": 0 });
   });
 });

@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template Senja Jakarta dan tombol "Template lain" di demo
+
+**Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/14-landing-katalog.md`](features/14-landing-katalog.md)
+
+**Garis besar**
+- **Template baru `senja-jakarta`** (`apps/web/src/templates/pernikahan/senja-jakarta/`): Jakarta saat senja, dengan Monas di depan matahari terbenam, gedung Sudirman, dan layang-layang. Font Big Shoulders + Plus Jakarta Sans. Terdaftar di registry shared, `templateLoaders`, dan peta pemakaian di `invitation.test.ts`.
+- **Susunan berbeda dari template lain:** rata kiri, dan judul tiap section berbentuk papan halte bernomor otomatis (counter CSS). Cover berupa papan nama jalan "JL. BUDI & ANI" dengan tiang di balik gedung dan zebra cross. Countdown berupa papan keberangkatan, mempelai di baliho, love story berupa karcis bus yang digeser ke samping, acara di papan penunjuk arah, galeri rapat seperti jendela gedung, amplop berupa struk, dan pilihan RSVP berupa lampu lalu lintas.
+- **Gambar** `public/templates/senja-jakarta/thumbnail.jpg` (600×800) dan `og-default.jpg` (1200×630) diambil dari halaman demo dengan Chromium headless.
+- **Tombol "Template lain"** (`features/landing/components/DemoTemplateSwitcher.tsx`) ada di kanan atas setiap demo. Tombol membuka lembar berisi template katalog dengan kategori yang sama, menandai template yang sedang dilihat, dan membawa `?to=` ke demo berikutnya. Halaman demo kini memakai `getCatalog()` untuk tombol ini dan untuk bar pesan.
+
+**Masih terbuka**
+- Template baru masuk database dengan harga 0 dan nonaktif; admin perlu mengisi harga dan mengaktifkannya (di dev sudah aktif, Rp200.000).
+- Font Google diunduh saat build, jadi build butuh akses ke `fonts.googleapis.com`.
+- Cover berfoto belum dilihat di browser karena konten demo tidak memakai foto cover.
+
+---
+
 ## `a9a18c4` — Nama template tanpa "01"
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
