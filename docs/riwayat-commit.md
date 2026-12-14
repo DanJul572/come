@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Header situs tidak lagi melebihi lebar layar HP
+## `d747ac0` — Header situs tidak lagi melebihi lebar layar HP
 
 **Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md)
 
