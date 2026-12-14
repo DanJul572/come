@@ -28,6 +28,7 @@ export const templateLoaders: TemplateLoaders = {
   "wayang-01": () => import("../pernikahan/wayang-01"),
   "neo-city-01": () => import("../pernikahan/neo-city-01"),
   "senja-jakarta": () => import("../pernikahan/senja-jakarta"),
+  "sutra-merona": () => import("../pernikahan/sutra-merona"),
 };
 
 export interface LoadedTemplate {

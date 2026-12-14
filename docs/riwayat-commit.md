@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template Sutra Merona (soft pink dan putih)
+
+**Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template baru `sutra-merona`** (`apps/web/src/templates/pernikahan/sutra-merona/`): formal dan sederhana seperti Gading Kencana dan Lembaran, warna soft pink dan putih, font Italiana + EB Garamond, tanpa ornamen bunga. Terdaftar di registry shared, `templateLoaders`, dan peta pemakaian di `invitation.test.ts`. Urutan section: acara sebelum hitung mundur.
+- **Susunan berbeda dari Gading Kencana dan Lembaran:** cover berupa kartu undangan putih bergaris ganda di atas kertas pink, dengan monogram inisial di lingkaran ganda. Judul section diapit dua garis dan labelnya di bawah judul. Foto kedua mempelai berdampingan dan saling menumpuk dengan lencana "&" di tengah, lalu nama dan orang tua di bawahnya. Kartu acara punya pita nama acara dan tanggal "Juni | 12 | 2027". Hitung mundur dalam empat lingkaran, love story bernomor romawi, galeri tiga kolom dengan foto besar bergantian kiri-kanan, pilihan RSVP berupa baris dengan tanda bulat, dan rekening amplop dengan lipatan amplop.
+- **Warna latar berselang otomatis** putih dan pink menurut posisi section (`[data-section]:nth-child(even)`), jadi dua section berwarna sama tidak bertemu saat ada section yang dimatikan.
+- **Gambar** `public/templates/sutra-merona/thumbnail.jpg` (600×800, cover demo) dan `og-default.jpg` (1200×630) dibuat dengan Chrome headless.
+- **Dicek di browser:** 375×812 dan 360×640 (cover pas satu layar, termasuk nama tamu panjang), tanpa scroll ke samping, validasi dan sukses RSVP. Cover berfoto dicek dengan gambar tiruan.
+
+**Masih terbuka**
+- Template masuk database dengan harga 0 dan nonaktif; admin perlu mengisi harga dan mengaktifkannya.
+- Galeri berisi foto, video, dan live streaming belum terlihat karena konten demo tidak memakainya.
+
+---
+
 ## `d747ac0` — Header situs tidak lagi melebihi lebar layar HP
 
 **Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md)

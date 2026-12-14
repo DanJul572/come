@@ -192,6 +192,26 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "sutra-merona",
+    name: "Sutra Merona",
+    categoryCode: "pernikahan",
+    // The events come before the countdown, so the guest reads the date first.
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "acara",
+      "countdown",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];

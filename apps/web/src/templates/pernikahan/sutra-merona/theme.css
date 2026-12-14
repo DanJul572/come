@@ -1,0 +1,293 @@
+/*
+ * Sutra Merona: formal and simple, soft pink and white, Italiana + EB Garamond.
+ * EVERY selector starts with .tpl-sutra-merona (rule §5.6): Next.js keeps a stylesheet
+ * loaded after navigating away, so an unscoped rule would leak into other templates
+ * and the dashboard. Keyframe names are global too, hence the prefix.
+ *
+ * Everything sits in Tailwind's `components` layer (declared by globals.css), so a
+ * utility class on an element (e.g. pb-24 on a .tpl-section) wins over these rules.
+ */
+
+@layer components {
+  .tpl-sutra-merona {
+    --tpl-outer: #f1dde1;
+    --tpl-white: #ffffff;
+    --tpl-blush: #fbeef0;
+    --tpl-pink: #f3d3d9;
+    --tpl-rose: #b9707f;
+    --tpl-rose-deep: #9c5767;
+    --tpl-text: #4b3a3f;
+    --tpl-muted: #85737a;
+    --tpl-line: #e8c3cb;
+
+    min-height: 100dvh;
+    background: var(--tpl-outer);
+    color: var(--tpl-text);
+    font-family: var(--tpl-sutra-merona-serif), Georgia, "Times New Roman", serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  /* Mobile-first column, at most 480 px wide on large screens (fitur 07 §8.9). */
+  .tpl-sutra-merona .tpl-page {
+    position: relative;
+    max-width: 480px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow-x: hidden;
+    background: var(--tpl-white);
+    box-shadow: 0 0 44px rgb(156 87 103 / 0.14);
+  }
+
+  .tpl-sutra-merona .tpl-display {
+    font-family: var(--tpl-sutra-merona-display), "Didot", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .tpl-sutra-merona .tpl-serif {
+    font-family: var(--tpl-sutra-merona-serif), Georgia, "Times New Roman", serif;
+  }
+
+  .tpl-sutra-merona .tpl-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--tpl-rose);
+  }
+
+  .tpl-sutra-merona .tpl-rule {
+    display: block;
+    height: 1px;
+    background: var(--tpl-line);
+  }
+
+  .tpl-sutra-merona .tpl-section {
+    position: relative;
+    padding: 4.25rem 1.5rem;
+    text-align: center;
+  }
+
+  /*
+   * White and blush take turns by position, so two sections of the same color never
+   * meet when a section is turned off. The renderer wraps each section in a div; the
+   * cover is outside that list, so the first section after it is white.
+   */
+  .tpl-sutra-merona [data-section]:nth-child(even) > .tpl-section {
+    background: var(--tpl-blush);
+  }
+
+  /* Formal card: a thin rose line with a second line just inside it. */
+  .tpl-sutra-merona .tpl-card {
+    position: relative;
+    border: 1px solid var(--tpl-line);
+    background: var(--tpl-white);
+    padding: 2rem 1.25rem;
+  }
+
+  .tpl-sutra-merona .tpl-card::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--tpl-blush);
+    pointer-events: none;
+  }
+
+  .tpl-sutra-merona .tpl-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tpl-sutra-merona .tpl-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--tpl-rose);
+    border-radius: 0.25rem;
+    padding: 0.6rem 1.5rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--tpl-rose-deep);
+    background: transparent;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .tpl-sutra-merona .tpl-button:hover,
+  .tpl-sutra-merona .tpl-button--solid {
+    background: var(--tpl-rose);
+    color: #fff;
+  }
+
+  .tpl-sutra-merona .tpl-button--solid:hover {
+    border-color: var(--tpl-rose-deep);
+    background: var(--tpl-rose-deep);
+  }
+
+  /* Outline button on the cover photo. */
+  .tpl-sutra-merona .tpl-button--light {
+    border-color: rgb(255 255 255 / 0.85);
+    background: rgb(255 255 255 / 0.92);
+    color: var(--tpl-rose-deep);
+  }
+
+  .tpl-sutra-merona .tpl-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .tpl-sutra-merona .tpl-button:focus-visible,
+  .tpl-sutra-merona .tpl-input:focus-visible,
+  .tpl-sutra-merona .tpl-choice:has(input:focus-visible) {
+    outline: 2px solid var(--tpl-rose);
+    outline-offset: 2px;
+  }
+
+  /* Filled field without a border, soft pink like the paper of the cover. */
+  .tpl-sutra-merona .tpl-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--tpl-line);
+    border-radius: 0.25rem 0.25rem 0 0;
+    background: var(--tpl-blush);
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--tpl-text);
+  }
+
+  .tpl-sutra-merona .tpl-input[readonly] {
+    color: var(--tpl-muted);
+  }
+
+  /* Attendance option: a full-width row with a round mark on the left. */
+  .tpl-sutra-merona .tpl-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3rem;
+    border: 1px solid var(--tpl-line);
+    border-radius: 0.25rem;
+    padding: 0.6rem 1rem;
+    background: var(--tpl-white);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .tpl-sutra-merona .tpl-choice::before {
+    content: "";
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--tpl-rose);
+    border-radius: 999px;
+    background: var(--tpl-white);
+    transition: box-shadow 0.2s;
+  }
+
+  .tpl-sutra-merona .tpl-choice--selected {
+    border-color: var(--tpl-rose);
+    background: var(--tpl-blush);
+  }
+
+  .tpl-sutra-merona .tpl-choice--selected::before {
+    background: var(--tpl-rose);
+    box-shadow: inset 0 0 0 3px var(--tpl-white);
+  }
+
+  .tpl-sutra-merona .tpl-error {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: #a1392b;
+  }
+
+  /* Round portrait with a thin ring a little away from the photo. */
+  .tpl-sutra-merona .tpl-portrait {
+    border-radius: 999px;
+    padding: 0.4rem;
+    border: 1px solid var(--tpl-rose);
+    background: var(--tpl-white);
+  }
+
+  .tpl-sutra-merona .tpl-portrait > * {
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  /* Initials in a double circle, on the cover and at the end. */
+  .tpl-sutra-merona .tpl-monogram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    width: 4.75rem;
+    height: 4.75rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    outline: 1px solid currentColor;
+    outline-offset: -6px;
+  }
+
+  .tpl-sutra-merona .tpl-music {
+    background: var(--tpl-rose);
+    color: #fff;
+  }
+
+  .tpl-sutra-merona .tpl-fade {
+    animation: tpl-sutra-merona-fade 1.4s ease-out both;
+  }
+
+  .tpl-sutra-merona .tpl-fade--late {
+    animation-delay: 0.35s;
+  }
+
+  @keyframes tpl-sutra-merona-fade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
+   * Scrolling is locked until the invitation is opened, so on short phones the cover
+   * gets tighter spacing and smaller names to keep the button in view.
+   */
+  @media (max-height: 700px) {
+    .tpl-sutra-merona .tpl-cover-frame {
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .tpl-sutra-merona .tpl-cover-names {
+      font-size: 2.75rem;
+    }
+
+    .tpl-sutra-merona .tpl-cover-gap {
+      margin-top: 1rem;
+    }
+
+    .tpl-sutra-merona .tpl-cover-frame .tpl-monogram {
+      width: 3.75rem;
+      height: 3.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tpl-sutra-merona .tpl-fade {
+      animation: none;
+    }
+  }
+}
