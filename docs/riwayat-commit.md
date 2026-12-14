@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template Sutra Merona (soft pink dan putih)
+## `1807dd9` — Template Sutra Merona (soft pink dan putih)
 
 **Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
