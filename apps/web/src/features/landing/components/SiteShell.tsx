@@ -36,14 +36,19 @@ export function SiteShell({ children }: { children: ReactNode }) {
       className={`${display.variable} ${sans.variable} site-mono flex min-h-dvh flex-col bg-paper font-site text-ink`}
     >
       <header className="sticky top-0 z-30 border-b border-ink bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-          <Link href="/" className="font-display text-2xl tracking-[0.18em] uppercase">
+        {/* Phones (≥ 320 px) get a smaller logo, tighter links and an icon-only "Hubungi" so
+            the header never overflows the screen width. */}
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:gap-4">
+          <Link
+            href="/"
+            className="shrink-0 font-display text-xl tracking-[0.12em] uppercase sm:text-2xl sm:tracking-[0.18em]"
+          >
             {SITE_NAME}
           </Link>
-          <nav className="flex items-center gap-2">
+          <nav className="flex min-w-0 items-center gap-1 sm:gap-2">
             <Link
               href="/#template"
-              className="px-3 py-3 text-[0.6875rem] font-semibold tracking-[0.28em] uppercase hover:underline hover:underline-offset-4"
+              className="px-2 py-3 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase hover:underline hover:underline-offset-4 sm:px-3 sm:tracking-[0.28em]"
             >
               Template
             </Link>
@@ -52,10 +57,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 href={contactHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="site-button site-button--solid site-button--sm"
+                aria-label="Hubungi kami lewat WhatsApp"
+                className="site-button site-button--solid site-button--sm min-w-11 shrink-0"
               >
                 <MessageCircle className="size-4" />
-                <span>Hubungi</span>
+                <span className="max-sm:sr-only">Hubungi</span>
               </a>
             ) : null}
           </nav>

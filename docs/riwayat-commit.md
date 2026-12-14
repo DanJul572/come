@@ -6,6 +6,20 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Header situs tidak lagi melebihi lebar layar HP
+
+**Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/14-landing-katalog.md`](features/14-landing-katalog.md)
+
+**Garis besar**
+- **Masalah:** di layar 375 px, header (`features/landing/components/SiteShell.tsx`) butuh sekitar 420 px (logo 164 + "Template" 103 + tombol "Hubungi" 109), sehingga halaman melebar 45 px.
+- **Perbaikan di bawah 640 px:** logo `text-xl` dengan tracking `0.12em`, link "Template" dengan padding dan tracking lebih rapat, dan tombol "Hubungi" hanya berisi ikon dalam kotak 44 × 44 px. Teks "Hubungi" tetap ada untuk screen reader (`max-sm:sr-only`) dan tombol diberi `aria-label` "Hubungi kami lewat WhatsApp". Mulai 640 px tampilannya sama seperti sebelumnya.
+- **Dicek di browser:** lebar halaman pas 375 px di layar 375 px dan pas 320 px di layar 320 px. Header di 1024 px tidak berubah.
+
+**Masih terbuka**
+- Tidak ada.
+
+---
+
 ## `8be1589` — Panduan deploy ke VPS Ubuntu
 
 **Tanggal:** 13 Desember 2026 · **Kebutuhan:** [`01-arsitektur.md`](01-arsitektur.md) §6, [`features/16-pemesanan-online.md`](features/16-pemesanan-online.md)
