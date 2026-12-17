@@ -108,6 +108,7 @@ Dokumen pendukung:
 - Kategori **Pernikahan** (arsitektur siap untuk kategori lain)
 - Semua modul di tabel atas, termasuk landing page, pemesanan mandiri, dan pembayaran online Midtrans (fitur 14–16, ditambahkan 11 Desember 2026)
 - Ucapan & doa dari tamu yang tampil di undangan ([fitur 17](features/17-ucapan.md), ditambahkan 15 Desember 2026)
+- Template unggulan di halaman utama, halaman `/katalog`, dan filter gaya template ([fitur 18](features/18-katalog-gaya.md), ditambahkan 17 Desember 2026)
 - Deployment ke VPS
 
 **Tidak termasuk (ditunda):**

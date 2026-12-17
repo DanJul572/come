@@ -44,6 +44,11 @@ Footer ──▶ /syarat-ketentuan · /kebijakan-refund · /kontak
 2. Kartu katalog: gambar mini (`thumbnail.jpg`, 3:4), nama, label kategori, harga (`Rp150.000`), tombol
    **Lihat Demo** dan **Pesan**.
 3. **Filter kategori** (chip) hanya muncul jika katalog berisi lebih dari satu kategori. Default "Semua".
+
+   > **Sejak fitur 18** ([18-katalog-gaya.md](18-katalog-gaya.md)): halaman utama hanya menampilkan template
+   > unggulan (maks. 8) tanpa chip; semua template dan chip (kategori + gaya) pindah ke `/katalog`. Label kartu
+   > berisi gaya template, bukan kategori. `CatalogTemplate` ditambah `styles` dan `isFeatured`. Tautan
+   > "Template" di header menuju `/katalog`.
 4. Katalog kosong → *"Template sedang disiapkan."* dan tautan kontak (jika ada).
 5. **Kontak**: nomor WhatsApp admin dari env web `CONTACT_WHATSAPP` (dinormalisasi `normalizePhone`, contoh
    `6281234567890`) dan email opsional `CONTACT_EMAIL`. Keduanya opsional agar development tetap jalan. Tanpa

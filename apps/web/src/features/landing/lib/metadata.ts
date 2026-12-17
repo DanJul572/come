@@ -23,5 +23,15 @@ export function buildLandingMetadata(catalog: CatalogTemplate[], appOrigin: stri
   };
 }
 
-/** Paths in sitemap.xml (rule 10). Demo pages are noindex, so they are left out. */
-export const SITEMAP_PATHS = ["/", "/syarat-ketentuan", "/kebijakan-refund", "/kontak"] as const;
+/** Paths in sitemap.xml (rule 10, fitur 18 rule 17). Demo pages are noindex, so they are left out. */
+export const SITEMAP_PATHS = ["/", "/katalog", "/syarat-ketentuan", "/kebijakan-refund", "/kontak"] as const;
+
+/**
+ * Metadata of /katalog (docs/features/18-katalog-gaya.md rule 17): indexable, one canonical
+ * address for every filter.
+ */
+export const CATALOG_METADATA: Metadata = {
+  title: "Semua Template Undangan Pernikahan",
+  description: "Semua template undangan digital pernikahan Datengin, bisa disaring menurut gaya. Buka demonya dan pesan.",
+  alternates: { canonical: "/katalog" },
+};

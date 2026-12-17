@@ -119,10 +119,11 @@ Galat `PUT`: batas 8 → 422 `details[path=isFeatured]`; template tidak tersedia
 
 ## 8. Halaman / UI
 - **`/`**: bagian katalog sesuai aturan 9–11, kartu sama dengan sebelumnya ditambah label gaya.
-- **`/katalog`**: aturan 12–18. Chip memakai gaya chip yang sudah ada (min. 44 px, bisa digeser ke samping di
-  ponsel). Filter tanpa hasil (hanya mungkin lewat aturan 15) menampilkan *Semua*.
-- **Admin › Template**: label gaya (badge) di bawah nama template; kolom **Unggulan** berupa saklar di sebelah kolom
-  Aktif, nonaktif untuk template yang dihapus dari kode. Pesan galat tampil di bawah saklar.
+- **`/katalog`**: aturan 12–18. Chip memakai gaya chip yang sudah ada (min. 44 px) dan **turun ke baris
+  berikutnya** jika tidak muat, tidak digeser ke samping, agar chip yang terpilih selalu terlihat di ponsel. Filter tanpa hasil (hanya mungkin lewat aturan 15) menampilkan *Semua*.
+- **Admin › Template**: label gaya (badge) di bawah nama template. Saklar **Unggulan** ada di kolom Status, di bawah
+  saklar Aktif (bukan kolom sendiri, agar tabel tidak perlu digeser ke samping di samping sidebar admin), nonaktif
+  untuk template yang dihapus dari kode. Pesan galat tampil di bawah saklarnya masing-masing.
 
 ## 9. Struktur Kode
 ```

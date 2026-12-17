@@ -76,7 +76,6 @@ export function TemplateTable() {
                       <TableHead>Template</TableHead>
                       <TableHead>Harga</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Halaman utama</TableHead>
                       <TableHead className="text-right">Dipakai</TableHead>
                       <TableHead className="text-right">Demo</TableHead>
                     </TableRow>

@@ -6,7 +6,29 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Katalog tahap 2: template unggulan
+## `(hash)` — Katalog tahap 3: halaman /katalog dan halaman utama
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 3)
+
+**Garis besar**
+- **`lib/catalog.ts`** (fitur landing): `pickLandingTemplates` (≤ 8 tampil semua; lebih dari itu unggulan, atau 8 pertama jika belum ada), `styleOptions`/`categoryOptions` dengan jumlah, `readCatalogFilter` (nilai `?kategori=`/`?gaya=` yang tidak dikenal atau tanpa template dianggap *Semua*), `filterCatalog`, `catalogHref`.
+- **`Catalog.tsx`** kini server component: `FeaturedCatalog` untuk halaman utama ("Template pilihan", tautan "Cari berdasarkan gaya", tombol "Lihat semua template (N)") dan `CatalogBrowser` untuk `/katalog` (chip berupa tautan, mengetuk chip terpilih kembali ke *Semua*, jumlah template). Chip turun ke baris berikutnya, tidak digeser ke samping, agar chip terpilih selalu terlihat di ponsel.
+- **Rute `/katalog`** (`app/(site)/katalog/page.tsx` + `CatalogPage`): judul "Semua Template", canonical `/katalog`, masuk `sitemap.xml`. Tautan "Template" di header menuju `/katalog`.
+- **Admin › Template:** saklar Unggulan dipindah dari kolom sendiri ke kolom Status, di bawah saklar Aktif. Dengan kolom sendiri, tabel di 1280 px lebih lebar 127 px dari ruangnya dan harus digeser.
+- **Dokumen:** catatan "Sejak fitur 18" di fitur 14, fitur 18 di `00-overview.md`, spesifikasi 18 §8 (chip dan letak saklar).
+- **Test:** `lib/catalog.test.ts` (16 test). Typecheck dan semua test shared, API, dan web lolos.
+- **Dicek di browser** (template diaktifkan sementara di database development, lalu dikembalikan ke harga 0, nonaktif, bukan unggulan):
+  - Halaman utama 375 px: tanpa unggulan tampil 8 template pertama + "Lihat semua template (10)"; dengan 3 unggulan hanya ketiganya tampil; tanpa geser ke samping.
+  - `/katalog?gaya=floral` 375 px: 4 template, chip Floral & Alam terpilih dan terlihat; Kembali dari demo mempertahankan filter.
+  - Admin 1280 px: tabel muat tanpa geser; template ke-9 ditolak dengan pesan di bawah saklarnya; setelah satu unggulan dimatikan, template lain bisa ditandai dan pesan hilang.
+
+**Masih terbuka**
+- Chip kategori di `/katalog` baru diuji lewat test, karena baru ada satu kategori.
+- Pembagian gaya ke-10 template bisa disesuaikan setelah dilihat pemilik usaha (spesifikasi §12).
+
+---
+
+## `487e742` — Katalog tahap 2: template unggulan
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 2)
 

@@ -47,7 +47,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
           <nav className="flex min-w-0 items-center gap-1 sm:gap-2">
             <Link
-              href="/#template"
+              href="/katalog"
               className="px-2 py-3 text-[0.6875rem] font-semibold tracking-[0.2em] uppercase hover:underline hover:underline-offset-4 sm:px-3 sm:tracking-[0.28em]"
             >
               Template

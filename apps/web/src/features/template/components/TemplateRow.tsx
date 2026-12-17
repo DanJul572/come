@@ -116,12 +116,9 @@ export function TemplateRow({ template }: { template: TemplateSummary }) {
               {activeError}
             </p>
           ) : null}
-        </div>
-      </TableCell>
-      <TableCell>
-        {/* Fitur 18 rules 6–8: shown on the landing page while active; at most 8. */}
-        <div className="flex w-40 flex-col gap-1">
-          <div className="flex items-center gap-2">
+          {/* Fitur 18 rules 6–8: shown on the landing page while active; at most 8. Same cell as
+              the active switch, so the table keeps its width next to the admin sidebar. */}
+          <div className="mt-2 flex items-center gap-2">
             <Switch
               checked={template.isFeatured}
               onCheckedChange={(isFeatured) => {
@@ -132,7 +129,9 @@ export function TemplateRow({ template }: { template: TemplateSummary }) {
               aria-label={`Jadikan ${template.name} unggulan`}
               aria-describedby={errors.featured ? `featured-${template.slug}-error` : undefined}
             />
-            <span className="text-sm text-muted-foreground">{template.isFeatured ? "Unggulan" : "Biasa"}</span>
+            <span className="text-sm text-muted-foreground">
+              {template.isFeatured ? "Unggulan" : "Bukan unggulan"}
+            </span>
           </div>
           {errors.featured ? (
             <p id={`featured-${template.slug}-error`} className="text-xs text-destructive">
