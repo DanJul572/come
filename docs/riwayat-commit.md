@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Warning font Big Shoulders dan preload yang tidak terpakai
+## `992cd69` — Warning font Big Shoulders dan preload yang tidak terpakai
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md)
 
