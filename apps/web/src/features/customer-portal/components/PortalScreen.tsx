@@ -11,7 +11,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
-import { RsvpManager } from "@/features/rsvp";
 import { PublicLinkTools, WaMessageEditor } from "@/features/whatsapp";
 import { useBeforeUnload } from "@/shared/hooks/useBeforeUnload";
 import { isApiError } from "@/shared/lib/http";
@@ -24,6 +23,7 @@ import { usePortalAccess, usePortalLogout } from "../queries/usePortal";
 import { PinForm } from "./PinForm";
 import { PortalCard } from "./PortalCard";
 import { PortalHeader } from "./PortalHeader";
+import { PortalAttendanceTab } from "./PortalAttendanceTab";
 import { PortalContentTab } from "./PortalContentTab";
 import { PortalSettingsTab } from "./PortalSettingsTab";
 import { ALL_TABS, PREPARING_TABS, PortalTabs, isPortalPanel, type PortalPanelKey } from "./PortalTabs";
@@ -160,6 +160,8 @@ function Portal({ token, info, initialTab }: PortalProps) {
     // In the URL, so a reload stays on the same tab; replaced, so Back leaves the portal.
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
+    // The Konfirmasi | Ucapan choice belongs to the Kehadiran tab only.
+    if (next !== "kehadiran") url.searchParams.delete("view");
     window.history.replaceState(window.history.state, "", url);
     window.scrollTo({ top: 0 });
   }, []);
@@ -232,7 +234,7 @@ function Portal({ token, info, initialTab }: PortalProps) {
         )}
         {tab === "kehadiran" ? (
           <section role="tabpanel" id="portal-panel-kehadiran" aria-label="Kehadiran">
-            <RsvpManager scope={scope} canDelete={false} />
+            <PortalAttendanceTab scope={{ kind: "portal", token }} readOnly={info.readOnly} />
           </section>
         ) : null}
       </main>

@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { GuestManager, useLatestGuest, type GuestScope } from "@/features/guest";
 import { PaymentTab } from "@/features/payment";
 import { RsvpManager, type RsvpScope } from "@/features/rsvp";
+import { WishManager, type WishScope } from "@/features/wish";
 import { PublicLinkTools, WaMessageEditor, useRefreshWaMessage } from "@/features/whatsapp";
 import { formatDateTime, formatDay } from "@/shared/lib/format";
 import { isApiError } from "@/shared/lib/http";
@@ -31,6 +32,7 @@ const TABS = [
   { key: "tamu", label: "Tamu" },
   { key: "pesan-wa", label: "Pesan WA" },
   { key: "rsvp", label: "RSVP" },
+  { key: "ucapan", label: "Ucapan" },
   { key: "pembayaran", label: "Pembayaran" },
   { key: "akses", label: "Akses Customer" },
 ] as const;
@@ -57,6 +59,7 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
   const guard = useUnsavedChangesGuard(contentDirty || settingsDirty || waMessageDirty);
   const guestScope = useMemo<GuestScope>(() => ({ kind: "admin", invitationId: id }), [id]);
   const rsvpScope = useMemo<RsvpScope>(() => ({ kind: "admin", invitationId: id }), [id]);
+  const wishScope = useMemo<WishScope>(() => ({ kind: "admin", invitationId: id }), [id]);
   const refreshWaMessage = useRefreshWaMessage(guestScope);
   const { refetch } = invitation;
   // A content save can change the title or date used by the WhatsApp message (fitur 10).
@@ -268,6 +271,11 @@ export function InvitationDetailView({ id, initialTab }: InvitationDetailViewPro
       {tab === "rsvp" ? (
         <div role="tabpanel" id="panel-rsvp" aria-labelledby="tab-rsvp">
           <RsvpManager scope={rsvpScope} canDelete />
+        </div>
+      ) : null}
+      {tab === "ucapan" ? (
+        <div role="tabpanel" id="panel-ucapan" aria-labelledby="tab-ucapan">
+          <WishManager scope={wishScope} />
         </div>
       ) : null}
       {tab === "pembayaran" ? (

@@ -6,6 +6,35 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Ucapan & doa tahap 3: kelola di admin dan portal
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 3)
+
+**Garis besar**
+- **Fitur web `apps/web/src/features/wish/`** (pola sama dengan RSVP):
+  - `api/wish.api.ts`: daftar, ringkasan, sembunyikan/tampilkan, hapus, dan link CSV, untuk scope admin dan portal.
+  - `queries/`: `useWishes`, `useWishesInfinite`, `useWishSummary`, `useUpdateWish`, `useDeleteWish`. Setiap perubahan memuat ulang daftar dan ringkasan undangan itu.
+- **`WishManager`:**
+  - Baris ringkas "32 ucapan · 2 disembunyikan", tombol Unduh CSV, pencarian nama/isi, dan filter Semua/Tampil/Tersembunyi.
+  - Mulai 1024 px berupa tabel dengan pagination bersama. Di bawahnya kartu yang dimuat saat digulir, dengan tombol aksi 44 px dan tombol ↑.
+  - Setiap ucapan menampilkan nama, "Tidak terdaftar", badge "Tersembunyi", waktu, dan teks yang dipotong 3 baris (`WishText` dari `_core`). Di tabel, waktu diletakkan di bawah nama agar kolom ucapan tetap lebar di samping sidebar admin, dan tombol aksi bertumpuk sampai layar cukup lebar. Tombolnya Sembunyikan/Tampilkan dan Hapus, dengan dialog yang menyebut nama pengirim.
+  - Mode `readOnly` (portal BERAKHIR) hanya untuk melihat dan mengunduh.
+- **Admin:** tab **Ucapan** setelah RSVP di `InvitationDetailView` (`?tab=ucapan`). Undangan demo tetap tanpa tab.
+- **Portal:** tab Kehadiran mendapat pilihan **Konfirmasi | Ucapan** (`PortalAttendanceTab`, lebar penuh di ponsel), disimpan di `?view=ucapan`. Pilihan ini dibuang dari URL saat pindah ke tab lain.
+- **Test:** `features/wish/wish.test.ts` (prefix endpoint, baris ringkas, pembacaan `?view=`). Typecheck dan semua test shared, API, dan web lolos.
+
+- **Dicek di browser** dengan data uji di database development (undangan `uji-ucapan`, 26 ucapan, 3 tersembunyi):
+  - Admin di 1024 px: tabel tanpa geser ke samping, pagination 10 per halaman, filter Tersembunyi, Sembunyikan/Tampilkan memperbarui ringkasan, dan dialog hapus menyebut nama.
+  - Admin di 375 px: kartu dengan tombol 44 px, dimuat 10 → 20 → 26 saat digulir tanpa duplikat.
+  - Portal di 375 px: pilihan Konfirmasi | Ucapan, `?view=ucapan` bertahan setelah dimuat ulang dan hilang saat pindah tab. Customer bisa menyembunyikan dan menampilkan lagi.
+  - Halaman undangan publik (sisa tahap 2): kotak memuat 20 lalu 3 ucapan berikutnya, tanpa duplikat dan tanpa ucapan tersembunyi, dan halaman tidak ikut tergulir.
+
+**Masih terbuka**
+- Mode baca saja portal (undangan BERAKHIR) dan CSV baru diuji lewat test, belum dibuka di browser.
+- Data uji ada di database development dan sengaja dibiarkan. Akun, link portal, dan PIN-nya dicatat di `.claude/data-uji-ucapan.md` (tidak masuk git). Section Galeri undangan uji dimatikan karena foto demo tidak lolos validasi aktivasi.
+
+---
+
 ## `0be375b` — Katalog tahap 3: halaman /katalog dan halaman utama
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 3)
