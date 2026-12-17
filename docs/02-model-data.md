@@ -1,6 +1,6 @@
 # Model Data
 
-> Status: Draf v5 · 11 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12; kolom `updated_via`/`uploaded_via` untuk fitur 15; kolom `source`, metode `ONLINE`, `payments.order_id`, dan tabel `orders` untuk fitur 16)
+> Status: Draf v5 · 11 Desember 2026 (tabel `invitations` diperbarui untuk fitur 04, tabel `media` untuk fitur 05, tabel `payments` untuk fitur 12; kolom `updated_via`/`uploaded_via` untuk fitur 15; kolom `source`, metode `ONLINE`, `payments.order_id`, dan tabel `orders` untuk fitur 16; tabel `wishes` dan section `ucapan` untuk fitur 17)
 > Nama tabel dan kolom memakai `snake_case` di database (Prisma memetakannya ke `camelCase` di kode).
 > Semua tabel punya `created_at` dan `updated_at`, kecuali disebutkan lain.
 
@@ -16,6 +16,7 @@ music ──< invitations >── templates
               │
               ├──< guests ──○ rsvps      (1 tamu terdaftar maksimal 1 RSVP)
               ├──< rsvps                 (termasuk RSVP dari tamu tidak terdaftar)
+              ├──< wishes                (ucapan tamu, fitur 17; guests ──○ wishes: 1 tamu terdaftar maksimal 1 ucapan)
               ├──< payments ──○ media     (foto bukti opsional)
               │       └──○ orders         (pembayaran online, fitur 16)
               ├──○ orders >── templates   (pesanan online yang sudah lunas, fitur 16)
@@ -225,6 +226,24 @@ Pesanan online lewat Midtrans ([fitur 16](features/16-pemesanan-online.md)). Und
 | created_at, updated_at | timestamptz | indeks `created_at` |
 | last_notification | jsonb null | notifikasi terakhir dari gateway, untuk penelusuran |
 
+### 2.13 `wishes` *(fitur 17)*
+
+Ucapan & doa dari tamu ([fitur 17](features/17-ucapan.md)).
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | uuid PK | |
+| invitation_id | uuid FK → invitations (hapus berantai) | |
+| guest_id | uuid FK → guests, null, **unik** | null = tamu tidak terdaftar; jika tamu dihapus → di-set null |
+| name | varchar(100) | nama tamu terdaftar ikut diperbarui saat nama tamu diubah ([17](features/17-ucapan.md) aturan 20) |
+| message | varchar(500) | teks biasa yang sudah dirapikan (aturan 4); CHECK panjang 1–500 |
+| is_hidden | boolean, default false | disembunyikan customer/admin; tetap tersembunyi saat tamu memperbaruinya |
+| sent_at | timestamptz | waktu kirim/perbarui terakhir oleh tamu; dasar urutan dan kursor |
+| created_at | timestamptz | |
+| updated_at | timestamptz | |
+
+Indeks `(invitation_id, is_hidden, sent_at DESC, id DESC)` untuk daftar di undangan (kursor) dan `(invitation_id, sent_at DESC, id DESC)` untuk daftar portal/admin. Ucapan tamu terdaftar disimpan dengan upsert pada indeks unik `guest_id`.
+
 ## 3. Struktur Kolom `content` (jsonb)
 
 Bentuknya sama untuk semua kategori. Daftar section dan field-nya ditentukan oleh definisi kategori di `packages/shared`.
@@ -241,5 +260,6 @@ Bentuknya sama untuk semua kategori. Daftar section dan field-nya ditentukan ole
 
 - Setiap section kategori **selalu ada** di `content` (diisi dari `defaults.ts` saat undangan dibuat), meskipun nonaktif.
 - Data section yang nonaktif tetap disimpan, jadi ketika diaktifkan kembali, isinya tidak hilang.
+- Section baru ditambahkan ke undangan lama lewat migrasi data yang idempoten, karena `validateContent` menolak konten yang tidak lengkap. Contoh: section `ucapan` (fitur 17) ditambahkan nonaktif ke undangan AKTIF/NONAKTIF/BERAKHIR dan aktif ke DRAF serta demo.
 - Gambar disimpan sebagai `{ mediaId, url }`. Saat konten disimpan, API memastikan setiap `mediaId` milik undangan itu dan menulis ulang `url` dari tabel `media` ([fitur 05](features/05-media.md) aturan 12).
 - Field per section untuk kategori Pernikahan: lihat [features/02-kategori-section.md](features/02-kategori-section.md).

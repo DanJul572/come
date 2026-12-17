@@ -140,7 +140,9 @@ Respons publik/preview (`PublicInvitationResult` di `packages/shared/src/types/p
   "music": { "url": "https://…" } | null,
   "rsvp": { "open": true, "maxPax": 2 },
   "guest": { "name": "Pak Ahmad", "code": "k7x2p9",
-             "rsvp": { "attendance": "HADIR", "pax": 2 } | null } | null,   // jawaban sebelumnya (fitur 09 aturan 8)
+             "rsvp": { "attendance": "HADIR", "pax": 2 } | null,   // jawaban sebelumnya (fitur 09 aturan 8)
+             "wish": { "message": "…" } | null } | null,             // ucapan sebelumnya (fitur 17 aturan 5)
+  "wishes": { "items": [ … ], "nextCursor": "…" | null, "total": 32, "open": true } | null,   // 20 ucapan pertama (fitur 17 aturan 16)
   "og": { "title": "The Wedding of Budi & Ani", "description": "…", "image": "/uploads/…-og.jpg",
           "imageWidth": 1200, "imageHeight": 630 }
 }

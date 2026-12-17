@@ -9,7 +9,7 @@ Tamu mengonfirmasi kehadiran dari halaman undangan. Customer dan admin melihat r
 
 ## 2. Ruang Lingkup
 **Termasuk:** form RSVP di undangan, aturan pengisian ulang, batas waktu, rekap, daftar respons, unduh CSV, hapus RSVP (admin), status RSVP di daftar tamu, tab "RSVP" di dashboard admin.
-**Tidak termasuk:** buku ucapan, notifikasi RSVP ke customer, QR check-in, CAPTCHA.
+**Tidak termasuk:** buku ucapan (dibuat terpisah di [fitur 17](17-ucapan.md)), notifikasi RSVP ke customer, QR check-in, CAPTCHA.
 
 ### Bagian dari fitur lain yang dipakai atau disiapkan
 

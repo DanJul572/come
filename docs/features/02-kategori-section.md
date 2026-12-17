@@ -67,6 +67,7 @@ Tipe bersama: `Image = { mediaId: string, url: string }`.
 | 7 | `video` | Video | | |
 | 8 | `love_story` | Love Story | | |
 | 9 | `rsvp` | RSVP | | ✔ |
+| 13 | `ucapan` | Ucapan & Doa *(fitur 17)* | | ✔ |
 | 10 | `amplop` | Amplop Digital | | ✔ |
 | 11 | `live_streaming` | Live Streaming | | |
 | 12 | `penutup` | Penutup | | ✔ |
@@ -141,6 +142,13 @@ Cover juga otomatis menampilkan nama panggilan kedua mempelai, sapaan tamu ("Kep
 | teksPengantar | text ≤ 300 | contoh "Mohon konfirmasi kehadiran Anda" |
 
 Batas waktu dan maksimal jumlah orang diatur di pengaturan undangan (lihat [09-rsvp.md](09-rsvp.md)).
+
+**ucapan** *(fitur 17)*
+| Field | Tipe | Aturan |
+|---|---|---|
+| teksPengantar | text ≤ 300 | contoh "Kirimkan doa dan ucapan terbaik untuk kami." |
+
+Ucapan tamu disimpan di tabel `wishes`, bukan di `content` (lihat [17-ucapan.md](17-ucapan.md)). Form ditambahkan di bawah `rsvp` di form Konten; nomor 13 karena section ditambahkan belakangan.
 
 **amplop**
 | Field | Tipe | Aturan |
@@ -227,7 +235,7 @@ apps/web/src/features/category/
 ```
 
 ## 11. Kriteria Penerimaan
-- [ ] Kategori Pernikahan muncul di dashboard dengan 12 section.
+- [ ] Kategori Pernikahan muncul di dashboard dengan 13 section (12 + `ucapan` dari fitur 17).
 - [ ] Section Cover dan Mempelai tidak bisa dinonaktifkan.
 - [ ] Draf bisa disimpan walaupun field wajib masih kosong.
 - [ ] Aktivasi gagal dan menunjukkan field yang kurang jika section aktif belum lengkap.

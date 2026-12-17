@@ -107,11 +107,12 @@ Dokumen pendukung:
 **Termasuk:**
 - Kategori **Pernikahan** (arsitektur siap untuk kategori lain)
 - Semua modul di tabel atas, termasuk landing page, pemesanan mandiri, dan pembayaran online Midtrans (fitur 14–16, ditambahkan 11 Desember 2026)
+- Ucapan & doa dari tamu yang tampil di undangan ([fitur 17](features/17-ucapan.md), ditambahkan 15 Desember 2026)
 - Deployment ke VPS
 
 **Tidak termasuk (ditunda):**
 - Kategori selain pernikahan (khitanan, aqiqah, ulang tahun, dll.)
-- Buku ucapan, QR check-in, pembagian sesi acara per tamu
+- QR check-in, pembagian sesi acara per tamu
 - Akun customer, kode promo, perpanjangan berbayar oleh customer, email otomatis
 - Pengiriman WA otomatis (API WhatsApp)
 - Multi-bahasa, custom domain per customer

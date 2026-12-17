@@ -68,7 +68,7 @@ export const templates = [
     categoryCode: "pernikahan",
     sectionOrder: ["cover", "pembuka", "mempelai", "countdown", "acara",
                    "love_story", "galeri", "video", "live_streaming",
-                   "rsvp", "amplop", "penutup"],
+                   "rsvp", "ucapan", "amplop", "penutup"],   // ucapan: fitur 17
   },
 ] as const;
 ```
@@ -121,7 +121,7 @@ interface ViewContext {
 
 ### Langkah membuat template baru (developer)
 1. Salin folder template yang sudah ada, misalnya `elegan-01` menjadi `rustic-01`.
-2. Ubah `theme.css`, `Layout.tsx`, dan komponen di `sections/`.
+2. Ubah `theme.css`, `Layout.tsx`, dan komponen di `sections/` (termasuk `Ucapan.tsx`, memakai `useWishes`, `WishList`, `WishText` dari `_core`; lihat [17](17-ucapan.md) aturan 11–16).
 3. Tambahkan metadata di `packages/shared/src/templates/registry.ts`.
 4. Daftarkan di `apps/web/src/templates/_core/registry.ts`.
 5. Deploy. Template muncul di dashboard (nonaktif, harga 0). Admin mengisi harga, lalu mengaktifkannya.
