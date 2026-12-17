@@ -1,4 +1,4 @@
-import type { CategoryCode } from "../categories";
+import { getCategory, type CategoryCode, type TemplateStyle } from "../categories";
 import type { TemplateMeta } from "./types";
 
 /**
@@ -22,6 +22,7 @@ const templateList = [
     slug: "elegan-01",
     name: "Gading Kencana",
     categoryCode: "pernikahan",
+    styles: ["elegan", "floral"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -42,6 +43,7 @@ const templateList = [
     slug: "modern-01",
     name: "Lembaran",
     categoryCode: "pernikahan",
+    styles: ["minimalis"],
     // The love story follows the couple, before the date and the events.
     sectionOrder: [
       "cover",
@@ -63,6 +65,7 @@ const templateList = [
     slug: "monokrom-01",
     name: "Hitam Putih",
     categoryCode: "pernikahan",
+    styles: ["minimalis"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -83,6 +86,7 @@ const templateList = [
     slug: "botani-01",
     name: "Rimbun",
     categoryCode: "pernikahan",
+    styles: ["floral"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -103,6 +107,7 @@ const templateList = [
     slug: "mawar-merah-01",
     name: "Kelopak Mawar",
     categoryCode: "pernikahan",
+    styles: ["floral", "elegan"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -123,6 +128,7 @@ const templateList = [
     slug: "gunung-01",
     name: "Menuju Puncak",
     categoryCode: "pernikahan",
+    styles: ["floral", "ilustrasi"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -143,6 +149,7 @@ const templateList = [
     slug: "wayang-01",
     name: "Lakon Asmara",
     categoryCode: "pernikahan",
+    styles: ["tradisional", "elegan"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -163,6 +170,7 @@ const templateList = [
     slug: "neo-city-01",
     name: "Kota Neon",
     categoryCode: "pernikahan",
+    styles: ["ilustrasi"],
     sectionOrder: [
       "cover",
       "pembuka",
@@ -183,6 +191,7 @@ const templateList = [
     slug: "senja-jakarta",
     name: "Senja Jakarta",
     categoryCode: "pernikahan",
+    styles: ["ilustrasi"],
     // Its own route through the city: the countdown right after the opening, the couple
     // and their story before the events, the envelope before the RSVP. The wishes follow
     // the RSVP here too (docs/features/17-ucapan.md rule 2), so they come before penutup.
@@ -206,6 +215,7 @@ const templateList = [
     slug: "sutra-merona",
     name: "Sutra Merona",
     categoryCode: "pernikahan",
+    styles: ["elegan", "minimalis"],
     // The events come before the countdown, so the guest reads the date first.
     sectionOrder: [
       "cover",
@@ -242,6 +252,20 @@ export function getTemplateMeta(slug: string): TemplateMeta | undefined {
 
 export function isTemplateSlug(slug: string): slug is TemplateSlug {
   return templatesBySlug.has(slug);
+}
+
+/**
+ * Styles of a template with their labels, main style first (docs/features/18-katalog-gaya.md
+ * rule 3). Empty for a slug that is not in the registry.
+ */
+export function getTemplateStyles(slug: string): TemplateStyle[] {
+  const template = getTemplateMeta(slug);
+  const categoryStyles = template ? getCategory(template.categoryCode)?.styles : undefined;
+  if (!template || !categoryStyles) return [];
+  return template.styles.flatMap((code) => {
+    const style = categoryStyles.find((candidate) => candidate.code === code);
+    return style ? [{ code: style.code, label: style.label }] : [];
+  });
 }
 
 /** Templates of one category, in registry order. */

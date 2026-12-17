@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/shared/lib/utils";
 import { formatRupiah } from "@/shared/lib/format";
+import { cardLabel, hasManyCategories } from "../lib/catalog";
 import { orderLinkProps } from "../lib/order";
 
 export interface CatalogItem extends CatalogTemplate {
@@ -61,7 +62,7 @@ export function Catalog({ items, contactHref }: { items: CatalogItem[]; contactH
       <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
         {shown.map((item) => (
           <li key={item.slug}>
-            <TemplateCard item={item} />
+            <TemplateCard item={item} showCategory={hasManyCategories(items)} />
           </li>
         ))}
       </ul>
@@ -69,7 +70,7 @@ export function Catalog({ items, contactHref }: { items: CatalogItem[]; contactH
   );
 }
 
-function TemplateCard({ item }: { item: CatalogItem }) {
+function TemplateCard({ item, showCategory }: { item: CatalogItem; showCategory: boolean }) {
   return (
     <article className="group flex h-full flex-col">
       <Link
@@ -87,7 +88,7 @@ function TemplateCard({ item }: { item: CatalogItem }) {
         />
       </Link>
       <div className="mt-4 flex-1">
-        <p className="site-label text-[0.625rem]">{item.categoryLabel}</p>
+        <p className="site-label text-[0.625rem]">{cardLabel(item, showCategory)}</p>
         <h3 className="mt-1 font-display text-xl leading-tight sm:text-2xl">{item.name}</h3>
         <p className="mt-1 text-sm font-semibold">{formatRupiah(item.price)}</p>
       </div>

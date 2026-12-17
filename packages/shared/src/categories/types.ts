@@ -73,9 +73,20 @@ export interface StarterContent<TContent> {
   build(images: Readonly<Record<string, Image>>): TContent;
 }
 
+/**
+ * A design style of templates, e.g. "floral" → "Floral & Alam" (docs/features/18-katalog-gaya.md
+ * rules 1–4). Used as a filter on /katalog and shown on the catalog card.
+ */
+export interface TemplateStyle {
+  /** Used in the URL (/katalog?gaya=floral). Never change once used. */
+  code: string;
+  label: string;
+}
+
 export interface CategoryDefinition<
   TCode extends string = string,
   TSections extends readonly AnySectionDefinition[] = readonly AnySectionDefinition[],
+  TStyles extends readonly TemplateStyle[] = readonly TemplateStyle[],
 > {
   /** Stored in `invitations.category_code` and the URL. Never change once used. */
   code: TCode;
@@ -87,6 +98,8 @@ export interface CategoryDefinition<
   ogTitlePrefix: string;
   /** Order of the admin form. The order on the invitation page comes from the template. */
   sections: TSections;
+  /** Styles a template of this category can have, in display order (fitur 18 rule 1). */
+  styles: TStyles;
   /** Initial value of `category_settings.default_wa_message`; the admin can edit it later. */
   defaultWaMessage: string;
   /** Initial content of the category's demo invitation. */

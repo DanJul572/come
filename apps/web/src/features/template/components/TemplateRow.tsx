@@ -56,6 +56,15 @@ export function TemplateRow({ template }: { template: TemplateSummary }) {
           <div className="space-y-1">
             <p className="font-medium">{template.name}</p>
             <p className="font-mono text-xs text-muted-foreground">{template.slug}</p>
+            {template.styles.length > 0 ? (
+              <ul className="flex flex-wrap gap-1" aria-label={`Gaya ${template.name}`}>
+                {template.styles.map((style) => (
+                  <li key={style.code}>
+                    <Badge variant="outline">{style.label}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {template.isAvailable ? null : <Badge variant="secondary">Dihapus dari kode</Badge>}
           </div>
         </div>

@@ -2,6 +2,7 @@ import { defineCategory } from "../define";
 import { defaultWaMessage, demoContent } from "./defaults";
 import { pernikahanSections } from "./sections";
 import { starter } from "./starter";
+import { pernikahanStyles } from "./styles";
 import { getEventDate, getOgDescription, getOgImage, getTitle, validatePernikahanContent } from "./summary";
 
 export const pernikahan = defineCategory({
@@ -9,6 +10,7 @@ export const pernikahan = defineCategory({
   label: "Pernikahan",
   ogTitlePrefix: "The Wedding of",
   sections: pernikahanSections,
+  styles: pernikahanStyles,
   defaultWaMessage,
   demoContent,
   starter,

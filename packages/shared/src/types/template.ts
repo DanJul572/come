@@ -1,5 +1,7 @@
 /** API response shapes of the template endpoints (docs/features/03-template.md §7). */
 
+import type { TemplateStyle } from "../categories";
+
 /** One row of GET /api/admin/templates and the response of PUT /api/admin/templates/:slug. */
 export interface TemplateSummary {
   slug: string;
@@ -7,6 +9,8 @@ export interface TemplateSummary {
   categoryCode: string;
   /** Label of the category, or the code itself if the category was removed from code. */
   categoryLabel: string;
+  /** Styles from code, main style first; empty when the template is no longer in code (fitur 18). */
+  styles: TemplateStyle[];
   /** Rupiah. 0 for a template that was just added by the sync. */
   price: number;
   /** Can be chosen for a NEW invitation (together with isAvailable). */
@@ -30,6 +34,8 @@ export interface CatalogTemplate {
   name: string;
   categoryCode: string;
   categoryLabel: string;
+  /** Styles from code, main style first (docs/features/18-katalog-gaya.md rule 3). */
+  styles: TemplateStyle[];
   /** Rupiah, always > 0 (an active template has a price). */
   price: number;
   /** Relative to the site, e.g. /templates/elegan-01/thumbnail.jpg. */

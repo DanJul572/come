@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Katalog tahap 1: gaya template
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 1) · **Keputusan:** [`00-kuesioner-fitur-18.md`](00-kuesioner-fitur-18.md)
+
+**Garis besar**
+- **Dokumen:** kuesioner fitur 18 (semua rekomendasi disetujui) dan spesifikasi `features/18-katalog-gaya.md`. Langkah membuat template (03) dan kategori (02) menyebut gaya.
+- **Kontrak kategori** (`packages/shared/src/categories/`): `TemplateStyle { code, label }` dan `styles` di `CategoryDefinition`; `defineCategory` menyimpan kode gaya sebagai literal.
+- **Gaya Pernikahan** (`pernikahan/styles.ts`): Elegan, Minimalis, Floral & Alam, Tradisional, Ilustrasi & Kekinian.
+- **Registry template:** setiap template punya `styles` (1–3, gaya utama dulu). TypeScript menolak kode gaya di luar kategorinya; `checkTemplateMeta` menolak jumlah salah, duplikat, dan kode tidak dikenal. `getTemplateStyles(slug)` memberi kode + label.
+- **API:** `styles` di `TemplateSummary` (admin) dan `CatalogTemplate` (katalog publik). Tidak ada perubahan database.
+- **Web:** kartu katalog menampilkan gaya di atas nama ("ELEGAN · FLORAL & ALAM"), dengan kategori di depannya hanya jika ada lebih dari satu kategori (`lib/catalog.ts`). Halaman admin Template menampilkan gaya sebagai badge.
+- **Test:** aturan gaya di `templates.test.ts`, bentuk respons di `template.test.ts` (API), `lib/catalog.test.ts` (web). Typecheck dan test shared, API (template, kategori), dan web lolos.
+
+**Masih terbuka**
+- Tanda unggulan (tahap 2) dan halaman `/katalog` (tahap 3) belum ada.
+
+---
+
 ## `7624198` — Ucapan & doa tahap 2: tampilan di template
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 2)

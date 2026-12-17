@@ -3,6 +3,7 @@ import type {
   AnySectionDefinition,
   CategoryDefinition,
   SectionDefinition,
+  TemplateStyle,
   ValidationMode,
 } from "./types";
 
@@ -32,11 +33,14 @@ export function defineSection<const TKey extends string, TSchema extends z.ZodTy
 }
 
 /**
- * Identity function that only exists for typing: it keeps the literal category code
- * and the exact section list, so `ContentOf` knows every section key and data type.
+ * Identity function that only exists for typing: it keeps the literal category code, the
+ * exact section list (so `ContentOf` knows every section key and data type) and the style
+ * codes (so a template can only name a style of its own category).
  */
-export function defineCategory<const TCode extends string, const TSections extends readonly AnySectionDefinition[]>(
-  category: CategoryDefinition<TCode, TSections>,
-): CategoryDefinition<TCode, TSections> {
+export function defineCategory<
+  const TCode extends string,
+  const TSections extends readonly AnySectionDefinition[],
+  const TStyles extends readonly TemplateStyle[],
+>(category: CategoryDefinition<TCode, TSections, TStyles>): CategoryDefinition<TCode, TSections, TStyles> {
   return category;
 }

@@ -36,6 +36,7 @@ const dummyCategory = defineCategory({
     }),
   ],
   ogTitlePrefix: "Demo of",
+  styles: [{ code: "uji", label: "Uji" }],
   defaultWaMessage: "Halo {nama_tamu}, {link_undangan}",
   demoContent: { cover: { enabled: true, data: { judul: "Demo" } } },
   getTitle: (content) => content.cover.data.judul,

@@ -147,6 +147,10 @@ describe("GET /api/admin/templates", () => {
       name: "Gading Kencana",
       categoryCode: "pernikahan",
       categoryLabel: "Pernikahan",
+      styles: [
+        { code: "elegan", label: "Elegan" },
+        { code: "floral", label: "Floral & Alam" },
+      ],
       price: 0,
       isActive: false,
       isAvailable: true,
@@ -293,6 +297,10 @@ describe("GET /api/public/templates (catalog, fitur 14)", () => {
         name: "Gading Kencana",
         categoryCode: "pernikahan",
         categoryLabel: "Pernikahan",
+        styles: [
+          { code: "elegan", label: "Elegan" },
+          { code: "floral", label: "Floral & Alam" },
+        ],
         price: 150_000,
         thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
         demoPath: "/demo/elegan-01",

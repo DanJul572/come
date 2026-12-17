@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getTemplateAssetUrl, getTemplateMeta, getTemplatesOfCategory, isTemplateSlug, templates } from "./registry";
+import {
+  getTemplateAssetUrl,
+  getTemplateMeta,
+  getTemplateStyles,
+  getTemplatesOfCategory,
+  isTemplateSlug,
+  templates,
+} from "./registry";
 import type { TemplateMeta } from "./types";
 import { checkTemplateMeta } from "./validate";
 
@@ -30,6 +37,14 @@ describe("registry", () => {
     expect(isTemplateSlug("tidak-ada")).toBe(false);
     expect(getTemplatesOfCategory("pernikahan").map((template) => template.slug)).toContain("elegan-01");
     expect(getTemplatesOfCategory("tidak-ada")).toEqual([]);
+  });
+
+  it("gives the styles of a template with labels, main style first", () => {
+    expect(getTemplateStyles("elegan-01")).toEqual([
+      { code: "elegan", label: "Elegan" },
+      { code: "floral", label: "Floral & Alam" },
+    ]);
+    expect(getTemplateStyles("tidak-ada")).toEqual([]);
   });
 
   it("builds asset URLs from the slug", () => {
@@ -68,6 +83,21 @@ describe("checkTemplateMeta", () => {
 
   it("rejects an order that does not start with cover", () => {
     expect(checkTemplateMeta(withOrder([...rest, "cover"]))).toEqual([`sectionOrder must start with "cover"`]);
+  });
+
+  // Same reason for the cast: the type of `styles` rejects these, the runtime check must too.
+  const withStyles = (styles: string[]) => ({ ...valid, styles }) as unknown as TemplateMeta;
+
+  it("rejects a template without styles or with more than 3", () => {
+    expect(checkTemplateMeta(withStyles([]))).toEqual(["styles must have 1 to 3 entries"]);
+    expect(checkTemplateMeta(withStyles(["elegan", "minimalis", "floral", "ilustrasi"]))).toEqual([
+      "styles must have 1 to 3 entries",
+    ]);
+  });
+
+  it("rejects an unknown or duplicate style", () => {
+    expect(checkTemplateMeta(withStyles(["elegan", "rustic"]))).toEqual(["styles has unknown styles: rustic"]);
+    expect(checkTemplateMeta(withStyles(["elegan", "elegan"]))).toEqual(["styles has duplicates: elegan"]);
   });
 
   it("rejects an unknown category and a badly formed slug", () => {

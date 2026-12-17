@@ -34,6 +34,7 @@ interface CategoryDefinition {
   code: string;                // contoh "pernikahan"
   label: string;               // contoh "Pernikahan"
   sections: SectionDefinition<any>[];
+  styles: { code: string; label: string }[];  // gaya template, fitur 18
   defaultWaMessage: string;
   demoContent: Content;        // isi awal undangan demo
   getTitle(content): string;           // contoh "Budi & Ani"
@@ -46,7 +47,7 @@ interface CategoryDefinition {
 > **Catatan implementasi (v1.0, 8 Desember 2026):** kontrak di kode menambahkan `validateContent?(content, mode)` untuk aturan lintas section (contoh: countdown ↔ acara), memakai tipe kuat (`defineCategory`, `ContentOf`) alih-alih `any`, dan membuat `draftSchema`/`schema` dari satu fungsi `build(mode)`. Lihat commit `2f77928` di [`docs/riwayat-commit.md`](../riwayat-commit.md).
 
 ### Menambah kategori baru (developer)
-1. Buat folder `packages/shared/src/categories/<kode>/` berisi `sections.ts`, `defaults.ts`, `summary.ts`, `index.ts`.
+1. Buat folder `packages/shared/src/categories/<kode>/` berisi `sections.ts`, `styles.ts` (daftar gaya template, [18](18-katalog-gaya.md) aturan 1), `defaults.ts`, `summary.ts`, `index.ts`.
 2. Daftarkan di `packages/shared/src/categories/index.ts`.
 3. Buat form section di `apps/web/src/features/invitation/forms/<kode>/` (lihat [04-undangan.md](04-undangan.md)).
 4. Buat minimal satu template di `apps/web/src/templates/<kode>/` (lihat [03-template.md](03-template.md)).

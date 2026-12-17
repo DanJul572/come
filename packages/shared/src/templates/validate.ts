@@ -1,5 +1,5 @@
 import { getCategory } from "../categories";
-import type { TemplateMeta } from "./types";
+import { TEMPLATE_MAX_STYLES, TEMPLATE_MIN_STYLES, type TemplateMeta } from "./types";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -35,6 +35,17 @@ export function checkTemplateMeta(template: TemplateMeta): string[] {
   if (duplicates.length > 0) problems.push(`sectionOrder has duplicates: ${[...new Set(duplicates)].join(", ")}`);
 
   if (order[0] !== "cover") problems.push(`sectionOrder must start with "cover"`);
+
+  // Styles: docs/features/18-katalog-gaya.md rule 2.
+  const styles: readonly string[] = template.styles;
+  const styleCodes = category.styles.map((style) => style.code);
+  if (styles.length < TEMPLATE_MIN_STYLES || styles.length > TEMPLATE_MAX_STYLES) {
+    problems.push(`styles must have ${TEMPLATE_MIN_STYLES} to ${TEMPLATE_MAX_STYLES} entries`);
+  }
+  const unknownStyles = styles.filter((code) => !styleCodes.includes(code));
+  if (unknownStyles.length > 0) problems.push(`styles has unknown styles: ${unknownStyles.join(", ")}`);
+  const duplicateStyles = styles.filter((code, index) => styles.indexOf(code) !== index);
+  if (duplicateStyles.length > 0) problems.push(`styles has duplicates: ${[...new Set(duplicateStyles)].join(", ")}`);
 
   return problems;
 }
