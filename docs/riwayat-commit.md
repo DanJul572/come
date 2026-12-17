@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Katalog tahap 3: halaman /katalog dan halaman utama
+## `0be375b` — Katalog tahap 3: halaman /katalog dan halaman utama
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 3)
 
