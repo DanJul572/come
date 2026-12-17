@@ -15,6 +15,8 @@ export interface TemplateSummary {
   price: number;
   /** Can be chosen for a NEW invitation (together with isAvailable). */
   isActive: boolean;
+  /** Shown on the landing page (fitur 18 rules 6–9). Kept while inactive, removed with the code. */
+  isFeatured: boolean;
   /** false = the template was removed from code; invitations using it need attention. */
   isAvailable: boolean;
   /** Invitations (not the demo) that use this template. */
@@ -36,6 +38,8 @@ export interface CatalogTemplate {
   categoryLabel: string;
   /** Styles from code, main style first (docs/features/18-katalog-gaya.md rule 3). */
   styles: TemplateStyle[];
+  /** Chosen by the admin for the landing page (docs/features/18-katalog-gaya.md rule 9). */
+  isFeatured: boolean;
   /** Rupiah, always > 0 (an active template has a price). */
   price: number;
   /** Relative to the site, e.g. /templates/elegan-01/thumbnail.jpg. */

@@ -60,6 +60,7 @@ Tabel bawaan store session PostgreSQL (`sid`, `sess` jsonb, `expire`). Data sess
 | price | integer, default 0 | rupiah, diatur admin |
 | is_active | boolean, default false | apakah template bisa dipilih untuk undangan baru |
 | is_available | boolean, default true | `false` jika template sudah dihapus dari kode |
+| is_featured | boolean, default false | tampil di halaman utama, maksimal 8 ([18](features/18-katalog-gaya.md) aturan 6–9); `CHECK (NOT is_featured OR is_available)` |
 
 ### 2.5 `invitations`
 

@@ -1,6 +1,8 @@
 import {
   ACTIVATE_UNAVAILABLE_MESSAGE,
   ACTIVATE_WITHOUT_PRICE_MESSAGE,
+  FEATURED_LIMIT_MESSAGE,
+  FEATURE_UNAVAILABLE_MESSAGE,
   ZERO_PRICE_WHILE_ACTIVE_MESSAGE,
   templates,
   type TemplateMeta,
@@ -33,7 +35,10 @@ const dummyTemplate = {
 /** Slugs of the templates in code, in registry order (the order of the admin list). */
 const codeSlugs = templates.map((template) => template.slug);
 
-function setTemplate(slug: string, data: { price?: number; isActive?: boolean; isAvailable?: boolean }) {
+function setTemplate(
+  slug: string,
+  data: { price?: number; isActive?: boolean; isAvailable?: boolean; isFeatured?: boolean },
+) {
   return prisma.template.update({ where: { slug }, data });
 }
 
@@ -154,6 +159,7 @@ describe("GET /api/admin/templates", () => {
       price: 0,
       isActive: false,
       isAvailable: true,
+      isFeatured: false,
       usedCount: 0,
       demoUrl: "http://localhost:3000/demo/elegan-01",
       thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
@@ -261,12 +267,17 @@ describe("PUT /api/admin/templates/:slug", () => {
   });
 
   it.each([
-    ["an empty body", {}, [{ path: "", message: "Isi harga atau status aktif" }]],
+    ["an empty body", {}, [{ path: "", message: "Isi harga, status aktif, atau status unggulan" }]],
     ["a negative price", { price: -1 }, [{ path: "price", message: "Harga tidak boleh negatif" }]],
     ["a decimal price", { price: 1000.5 }, [{ path: "price", message: "Harga harus bilangan bulat" }]],
     ["a price as text", { price: "150000" }, [{ path: "price", message: "Harga harus berupa angka" }]],
     ["a price that is too high", { price: 100_000_001 }, [{ path: "price", message: "Harga maksimal Rp100.000.000" }]],
     ["isActive as text", { isActive: "true" }, [{ path: "isActive", message: "Status aktif harus true atau false" }]],
+    [
+      "isFeatured as text",
+      { isFeatured: "true" },
+      [{ path: "isFeatured", message: "Status unggulan harus true atau false" }],
+    ],
   ])("rejects %s", async (_case, body, details) => {
     await syncTemplates();
     const agent = await loggedInAgent();
@@ -301,6 +312,7 @@ describe("GET /api/public/templates (catalog, fitur 14)", () => {
           { code: "elegan", label: "Elegan" },
           { code: "floral", label: "Floral & Alam" },
         ],
+        isFeatured: false,
         price: 150_000,
         thumbnailUrl: "/templates/elegan-01/thumbnail.jpg",
         demoPath: "/demo/elegan-01",
@@ -325,5 +337,72 @@ describe("GET /api/public/templates (catalog, fitur 14)", () => {
     await syncTemplates();
     const res = await request(createApp()).get("/api/public/templates").expect(200);
     expect(res.body.data.items).toEqual([]);
+  });
+});
+
+describe("featured templates (fitur 18 rules 6–8)", () => {
+  it("features and unfeatures a template, and shows the flag in the catalog", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+    const agent = await loggedInAgent();
+
+    const featured = await putTemplate(agent, "elegan-01", { isFeatured: true }).expect(200);
+    expect(featured.body.data).toMatchObject({ isFeatured: true, isActive: true, price: 150_000 });
+    const catalog = await request(createApp()).get("/api/public/templates").expect(200);
+    expect(catalog.body.data.items[0]).toMatchObject({ slug: "elegan-01", isFeatured: true });
+
+    const unfeatured = await putTemplate(agent, "elegan-01", { isFeatured: false }).expect(200);
+    expect(unfeatured.body.data.isFeatured).toBe(false);
+  });
+
+  it("can feature an inactive template and keeps the flag when a template is deactivated", async () => {
+    await syncTemplates();
+    await setTemplate("elegan-01", { price: 150_000, isActive: true });
+    const agent = await loggedInAgent();
+
+    await putTemplate(agent, "modern-01", { isFeatured: true }).expect(200);
+    await putTemplate(agent, "elegan-01", { isFeatured: true }).expect(200);
+    const deactivated = await putTemplate(agent, "elegan-01", { isActive: false }).expect(200);
+
+    expect(deactivated.body.data).toMatchObject({ isActive: false, isFeatured: true });
+  });
+
+  it("refuses a 9th featured template, but accepts featuring one that already is", async () => {
+    await syncTemplates();
+    const [ninth, ...firstEight] = codeSlugs.slice(0, 9).reverse();
+    for (const slug of firstEight) await setTemplate(slug, { isFeatured: true });
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, ninth!, { isFeatured: true }).expect(422);
+    expect(res.body.error.details).toEqual([{ path: "isFeatured", message: FEATURED_LIMIT_MESSAGE }]);
+    expect((await prisma.template.findUniqueOrThrow({ where: { slug: ninth! } })).isFeatured).toBe(false);
+
+    await putTemplate(agent, firstEight[0]!, { isFeatured: true }).expect(200);
+  });
+
+  it("refuses to feature a template removed from code", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await syncTemplates();
+    const agent = await loggedInAgent();
+
+    const res = await putTemplate(agent, "dummy-uji", { isFeatured: true }).expect(409);
+    expect(res.body.error).toEqual({ code: "CONFLICT", message: FEATURE_UNAVAILABLE_MESSAGE });
+  });
+
+  it("unfeatures a template when the sync finds it removed from code", async () => {
+    await syncTemplates([...templates, dummyTemplate]);
+    await setTemplate("dummy-uji", { isFeatured: true });
+
+    await syncTemplates();
+
+    expect(await prisma.template.findUniqueOrThrow({ where: { slug: "dummy-uji" } })).toMatchObject({
+      isAvailable: false,
+      isFeatured: false,
+    });
+  });
+
+  it("rejects a featured template that is unavailable even when written directly", async () => {
+    await syncTemplates();
+    await expect(setTemplate("elegan-01", { isFeatured: true, isAvailable: false })).rejects.toThrow();
   });
 });

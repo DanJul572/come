@@ -63,7 +63,8 @@ model CategorySetting {
 /// section order, design) is defined in code (@come/shared templates + apps/web/src/templates).
 /// The sync at API start creates a row (price 0, inactive) for every new template and
 /// marks templates removed from code as unavailable (and inactive). Rows are never deleted.
-/// CHECK constraints in the migration: price >= 0, active => price > 0, active => available.
+/// CHECK constraints in the migrations: price >= 0, active => price > 0, active => available,
+/// featured => available.
 model Template {
   slug         String       @id @db.VarChar(50)
   categoryCode String       @map("category_code") @db.VarChar(50)
@@ -74,6 +75,8 @@ model Template {
   isActive     Boolean      @default(false) @map("is_active")
   /// false = the template is no longer in the code registry (it is then always inactive).
   isAvailable  Boolean      @default(true) @map("is_available")
+  /// Shown on the landing page (docs/features/18-katalog-gaya.md rules 6–9). At most 8, checked by the service.
+  isFeatured   Boolean      @default(false) @map("is_featured")
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   invitations  Invitation[]

@@ -6,7 +6,27 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Katalog tahap 1: gaya template
+## `(hash)` — Katalog tahap 2: template unggulan
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 2)
+
+**Garis besar**
+- **Database:** kolom `templates.is_featured` (default `false`) dan CHECK `NOT is_featured OR is_available`; migrasi `20261217150000_template_featured`.
+- **API** (`features/template/`):
+  - `PUT /api/admin/templates/:slug` menerima `isFeatured`. Menandai template ke-9 ditolak 422 di `isFeatured` ("Maksimal 8 template unggulan…"); template yang dihapus dari kode ditolak 409. Batas dihitung dari semua template, aktif maupun tidak, dan hanya dicek saat template baru ditandai.
+  - Menonaktifkan template tidak mencabut tanda unggulan. Sinkronisasi mencabutnya saat template dihapus dari kode.
+  - `isFeatured` di `TemplateSummary` dan `CatalogTemplate`. Konstanta `FEATURED_TEMPLATE_LIMIT` dan pesan galat ada di `@come/shared`.
+- **Web:** kolom **Halaman utama** di halaman admin Template (saklar Unggulan/Biasa, nonaktif untuk template yang dihapus dari kode). Galat perubahan unggulan tampil di bawah saklarnya sendiri, bukan di bawah saklar Aktif.
+- **Dokumen:** `02-model-data.md` §2.4.
+- **Test:** 6 test unggulan di `template.test.ts` (tandai/cabut, tetap unggulan saat nonaktif, batas 8, template dihapus, sinkronisasi, CHECK). Typecheck dan semua test shared, API, dan web lolos.
+
+**Masih terbuka**
+- Halaman utama belum memakai tanda unggulan; itu tahap 3 bersama `/katalog`.
+- Batas 8 dicek tanpa kunci (lihat spesifikasi §7).
+
+---
+
+## `b090ffa` — Katalog tahap 1: gaya template
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/18-katalog-gaya.md`](features/18-katalog-gaya.md) (§10 tahap 1) · **Keputusan:** [`00-kuesioner-fitur-18.md`](00-kuesioner-fitur-18.md)
 

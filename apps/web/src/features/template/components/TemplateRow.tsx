@@ -1,6 +1,6 @@
 "use client";
 
-import { ACTIVATE_WITHOUT_PRICE_MESSAGE, type TemplateSummary } from "@come/shared";
+import { ACTIVATE_WITHOUT_PRICE_MESSAGE, type TemplateSummary, type UpdateTemplateInput } from "@come/shared";
 import { useState } from "react";
 import { ApiError } from "@/shared/lib/http";
 import { Badge } from "@/shared/ui/badge";
@@ -11,21 +11,37 @@ import { useUpdateTemplate } from "../queries/useUpdateTemplate";
 import { DemoLinkButton } from "./DemoLinkButton";
 import { PriceInput } from "./PriceInput";
 
-/** Splits a failed update into the message under the price and the one under the switch. */
-function splitError(error: Error | null): { price: string | null; active: string | null } {
-  if (!error) return { price: null, active: null };
-  if (!(error instanceof ApiError)) return { price: null, active: "Gagal menyimpan. Silakan coba lagi." };
-  const price = error.details.find((detail) => detail.path === "price")?.message ?? null;
-  if (price) return { price, active: null };
-  return { price: null, active: error.details.find((detail) => detail.path === "isActive")?.message ?? error.message };
+interface RowErrors {
+  price: string | null;
+  active: string | null;
+  featured: string | null;
 }
 
-/** One template: thumbnail, name, inline price, active switch, usage and demo links. */
+/**
+ * Splits a failed update into the message under the price, the active switch and the featured
+ * switch. A failed featured change (fitur 18) always shows under its own switch.
+ */
+function splitError(error: Error | null, input: UpdateTemplateInput | undefined): RowErrors {
+  const none: RowErrors = { price: null, active: null, featured: null };
+  if (!error) return none;
+  const isFeaturedChange = input?.isFeatured !== undefined;
+  if (!(error instanceof ApiError)) {
+    const message = "Gagal menyimpan. Silakan coba lagi.";
+    return isFeaturedChange ? { ...none, featured: message } : { ...none, active: message };
+  }
+  const detail = (path: string) => error.details.find((item) => item.path === path)?.message ?? null;
+  if (isFeaturedChange) return { ...none, featured: detail("isFeatured") ?? error.message };
+  const price = detail("price");
+  if (price) return { ...none, price };
+  return { ...none, active: detail("isActive") ?? error.message };
+}
+
+/** One template: thumbnail, name, styles, inline price, active and featured switches, usage and demo links. */
 export function TemplateRow({ template }: { template: TemplateSummary }) {
   const update = useUpdateTemplate(template.slug);
   // Shown without calling the API when the rule is already known to fail (price 0).
   const [localError, setLocalError] = useState<string | null>(null);
-  const errors = splitError(update.error);
+  const errors = splitError(update.error, update.variables);
   const activeError = localError ?? errors.active;
 
   function toggle(isActive: boolean) {
@@ -98,6 +114,29 @@ export function TemplateRow({ template }: { template: TemplateSummary }) {
           {activeError ? (
             <p id={`active-${template.slug}-error`} className="text-xs text-destructive">
               {activeError}
+            </p>
+          ) : null}
+        </div>
+      </TableCell>
+      <TableCell>
+        {/* Fitur 18 rules 6–8: shown on the landing page while active; at most 8. */}
+        <div className="flex w-40 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={template.isFeatured}
+              onCheckedChange={(isFeatured) => {
+                setLocalError(null);
+                update.mutate({ isFeatured });
+              }}
+              disabled={update.isPending || !template.isAvailable}
+              aria-label={`Jadikan ${template.name} unggulan`}
+              aria-describedby={errors.featured ? `featured-${template.slug}-error` : undefined}
+            />
+            <span className="text-sm text-muted-foreground">{template.isFeatured ? "Unggulan" : "Biasa"}</span>
+          </div>
+          {errors.featured ? (
+            <p id={`featured-${template.slug}-error`} className="text-xs text-destructive">
+              {errors.featured}
             </p>
           ) : null}
         </div>

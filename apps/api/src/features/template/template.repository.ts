@@ -14,8 +14,16 @@ export const templateRepository = {
     return prisma.template.findUnique({ where: { slug } });
   },
 
-  update(slug: string, data: { price?: number | undefined; isActive?: boolean | undefined }) {
+  update(
+    slug: string,
+    data: { price?: number | undefined; isActive?: boolean | undefined; isFeatured?: boolean | undefined },
+  ) {
     return prisma.template.update({ where: { slug }, data });
+  },
+
+  /** Featured templates, active or not (docs/features/18-katalog-gaya.md rule 6). */
+  countFeatured() {
+    return prisma.template.count({ where: { isFeatured: true } });
   },
 
   // ---- used by the sync at API start ----
@@ -37,11 +45,14 @@ export const templateRepository = {
     return prisma.template.update({ where: { slug }, data: { name, isAvailable: true } });
   },
 
-  /** Templates removed from code: unavailable AND inactive, so nobody can pick them anymore. */
+  /**
+   * Templates removed from code: unavailable AND inactive, so nobody can pick them anymore,
+   * and no longer featured (docs/features/18-katalog-gaya.md rule 7).
+   */
   markUnavailable(slugs: string[]) {
     return prisma.template.updateMany({
       where: { slug: { in: slugs } },
-      data: { isAvailable: false, isActive: false },
+      data: { isAvailable: false, isActive: false, isFeatured: false },
     });
   },
 };

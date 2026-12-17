@@ -42,6 +42,8 @@ export function TemplateTable() {
         <p className="text-sm text-muted-foreground">
           Template dibuat oleh developer di kode, lalu muncul di sini dengan harga 0 dan nonaktif. Isi harganya, lalu
           aktifkan agar bisa dipilih untuk undangan baru. Undangan yang sudah memakai template tidak terpengaruh.
+          Tandai maksimal 8 template sebagai <strong>unggulan</strong> untuk ditampilkan di halaman utama; template
+          lainnya tetap ada di halaman Semua Template.
         </p>
       </div>
 
@@ -74,6 +76,7 @@ export function TemplateTable() {
                       <TableHead>Template</TableHead>
                       <TableHead>Harga</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead>Halaman utama</TableHead>
                       <TableHead className="text-right">Dipakai</TableHead>
                       <TableHead className="text-right">Demo</TableHead>
                     </TableRow>

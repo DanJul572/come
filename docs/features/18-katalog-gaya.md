@@ -115,7 +115,7 @@ CHECK baru: `NOT is_featured OR is_available`. Batas 8 dijaga service.
 `styles` = `{ code, label }[]` sesuai urutan registry template. Tetap satu endpoint katalog publik; halaman utama dan
 `/katalog` memilih isinya di server Next.js, sehingga harga tetap dibaca setiap request.
 
-Galat `PUT`: batas 8 → 400 `details[path=isFeatured]`; template tidak tersedia → 409.
+Galat `PUT`: batas 8 → 422 `details[path=isFeatured]`; template tidak tersedia → 409. Batas dicek tanpa kunci: dua admin yang menandai template ke-8 pada saat bersamaan bisa menghasilkan 9, dan halaman utama tetap hanya menampilkan 8.
 
 ## 8. Halaman / UI
 - **`/`**: bagian katalog sesuai aturan 9–11, kartu sama dengan sebelumnya ditambah label gaya.
