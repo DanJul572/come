@@ -232,9 +232,10 @@ describe("previous answer on the invitation page (rule 8)", () => {
       name: "Pak Ahmad",
       code: "k7x2p9",
       rsvp: { attendance: "RAGU", pax: 2 },
+      wish: null,
     });
     const fresh = await request(app).get("/api/public/invitations/budi-ani?g=m3n4p5").expect(200);
-    expect((fresh.body.data as PublicInvitationView).guest).toEqual({ name: "Bu Siti", code: "m3n4p5", rsvp: null });
+    expect((fresh.body.data as PublicInvitationView).guest).toEqual({ name: "Bu Siti", code: "m3n4p5", rsvp: null, wish: null });
   });
 });
 

@@ -62,7 +62,8 @@ Customer (portal: Kehadiran ▸ Ucapan) & admin (tab Ucapan)
 1. Section `ucapan` (label **"Ucapan & Doa"**): **opsional**, default **aktif** untuk undangan baru. Satu field:
    `teksPengantar` (text ≤ 300, opsional), contoh *"Kirimkan doa dan ucapan terbaik untuk kami."* Tidak ada field
    wajib, jadi tidak memengaruhi validasi aktivasi/terbit. Judul section ditulis di template.
-2. Di semua template, section `ucapan` berada **setelah `rsvp` dan sebelum `amplop`** di `sectionOrder`.
+2. Di semua template, section `ucapan` berada **langsung setelah `rsvp`** di `sectionOrder`. Di 9 template itu berarti
+   sebelum `amplop`; di Senja Jakarta, yang menaruh `amplop` sebelum `rsvp`, berarti sebelum `penutup`.
 3. **Migrasi data** menambah `ucapan` ke `content` semua undangan yang belum punya (idempoten):
    - Bukan demo, kolom `status` tersimpan `ACTIVE` atau `INACTIVE` (termasuk undangan yang status efektifnya BERAKHIR, karena
      BERAKHIR hanya dihitung dari `ACTIVE` + `ends_at` dan tidak pernah disimpan, lihat
@@ -252,7 +253,7 @@ apps/web/src/templates/pernikahan/<10 template>/sections/Ucapan.tsx
 Setiap tahap = satu commit fitur + satu commit docs pengisi hash di [riwayat-commit.md](../riwayat-commit.md).
 
 ## 11. Kriteria Penerimaan
-- [ ] Ke-10 template menampilkan section Ucapan setelah RSVP dan sebelum Amplop; test gagal jika ada template tanpa `Ucapan`.
+- [ ] Ke-10 template menampilkan section Ucapan langsung setelah RSVP; test gagal jika ada template tanpa `Ucapan`.
 - [ ] Undangan lama AKTIF tidak berubah tampilannya setelah migrasi (section `ucapan` nonaktif) dan tetap bisa disimpan; demo menampilkan 6 ucapan contoh.
 - [ ] Tamu link personal mengirim dua kali (juga bersamaan) → satu ucapan dengan isi terbaru, naik ke atas; form terisi ucapan sebelumnya.
 - [ ] Tamu link bebas mengirim dua kali → dua entri "tidak terdaftar".

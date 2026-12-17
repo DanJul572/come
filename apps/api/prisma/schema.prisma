@@ -166,6 +166,7 @@ model Invitation {
   media              Media[]
   guests             Guest[]
   rsvps              Rsvp[]
+  wishes             Wish[]
   portalLockouts     PortalLockout[]
   payments           Payment[]
   order              Order?
@@ -252,6 +253,8 @@ model Guest {
   updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// Back-relation (no column): the guest's RSVP, if any (fitur 09).
   rsvp         Rsvp?
+  /// Back-relation (no column): the guest's wish, if any (fitur 17).
+  wish         Wish?
 
   @@unique([invitationId, phone])
   @@unique([invitationId, code])
@@ -289,6 +292,34 @@ model Rsvp {
 
   @@index([invitationId, respondedAt])
   @@map("rsvps")
+}
+
+/// A wish of a guest (docs/02-model-data.md §2.13, docs/features/17-ucapan.md).
+/// guest_id set = registered guest (one wish, upserted on the unique index, rule 5);
+/// null = free link, or the guest was deleted later (rule 19).
+/// CHECK constraint in the migration: the message is 1–500 characters.
+model Wish {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  invitationId String     @map("invitation_id") @db.Uuid
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  guestId      String?    @unique @map("guest_id") @db.Uuid
+  guest        Guest?     @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  /// For a registered guest, kept equal to the guest's name (rule 20).
+  name         String     @db.VarChar(100)
+  /// Plain text, already tidied by normalizeWishMessage (rule 4).
+  message      String     @db.VarChar(500)
+  /// Hidden by the customer or the admin; stays hidden when the guest updates it (rule 5).
+  isHidden     Boolean    @default(false) @map("is_hidden")
+  /// Last time the guest sent or updated it (rule 21): the order and the cursor of the
+  /// list. Milliseconds only, like a JavaScript Date, so a cursor made from a row always
+  /// finds that row again (rule 16).
+  sentAt       DateTime   @map("sent_at") @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([invitationId, isHidden, sentAt(sort: Desc), id(sort: Desc)])
+  @@index([invitationId, sentAt(sort: Desc), id(sort: Desc)])
+  @@map("wishes")
 }
 
 /// Failed PIN attempts of the customer portal (docs/02-model-data.md §2.11,

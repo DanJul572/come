@@ -24,6 +24,7 @@ import { logger } from "../../shared/lib/logger";
 import { guestService } from "../guest";
 import { mediaService } from "../media";
 import { isRsvpOpen, rsvpService } from "../rsvp";
+import { wishService } from "../wish";
 import { publicInvitationRepository, type ViewRow } from "./public-invitation.repository";
 
 /**
@@ -47,12 +48,14 @@ function contentOf(row: ViewRow): InvitationContent {
 
 /**
  * The registered guest of ?g= (docs/features/08-tamu.md rule 5): only a guest of this
- * invitation. With the guest's previous RSVP answer (docs/features/09-rsvp.md rule 8).
+ * invitation. With the guest's previous RSVP answer (docs/features/09-rsvp.md rule 8) and
+ * own wish, even a hidden one (docs/features/17-ucapan.md rule 5).
  */
 async function findGuestByCode(invitationId: string, code: string): Promise<PublicInvitationView["guest"]> {
   const guest = await guestService.findByCode(invitationId, code);
   if (!guest) return null;
-  return { name: guest.name, code: guest.code, rsvp: await rsvpService.answerOfGuest(guest.id) };
+  const [rsvp, wish] = await Promise.all([rsvpService.answerOfGuest(guest.id), wishService.wishOfGuest(guest.id)]);
+  return { name: guest.name, code: guest.code, rsvp, wish };
 }
 
 async function guestOf(row: ViewRow, code: string | undefined): Promise<PublicInvitationView["guest"]> {
@@ -120,6 +123,7 @@ async function invitationView(
     content: pickEnabledSections(content) as Record<string, unknown>,
     music: musicOf(row),
     rsvp: { open: isRsvpOpen(row, mode, status, new Date()), maxPax: row.rsvpMaxPax },
+    wishes: await wishService.firstPage(row, mode, status),
     guest: mode === "public" ? await guestOf(row, guestCode) : null,
     og: ogOf(
       getPageTitle(category.ogTitlePrefix, row.title),
@@ -178,6 +182,7 @@ export const publicInvitationService = {
       content: pickEnabledSections(content) as Record<string, unknown>,
       music: musicOf(row),
       rsvp: { open: true, maxPax: row.rsvpMaxPax },
+      wishes: wishService.demoWishes(row.content),
       guest: null,
       // Questionnaire 07 C2: the template's own image, so the link reads as a sample.
       og: ogOf(

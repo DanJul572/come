@@ -5,7 +5,7 @@ import { createFields, imageSchema } from "../fields";
 import type { ContentOf } from "../types";
 
 /**
- * The 12 sections of the Pernikahan category, in the order of the admin form.
+ * The 13 sections of the Pernikahan category, in the order of the admin form.
  * Field rules: docs/features/02-kategori-section.md §5.1. The order on the invitation
  * page is decided by each template, not by this list.
  */
@@ -192,6 +192,24 @@ export const rsvp = defineSection({
   defaultData: { teksPengantar: "" },
 });
 
+/**
+ * Wishes from the guests (docs/features/17-ucapan.md rule 1). The wishes themselves live
+ * in the `wishes` table, not in the content: this section only switches the form and the
+ * list on and holds the intro text.
+ */
+export const ucapan = defineSection({
+  key: "ucapan",
+  label: "Ucapan & Doa",
+  description: "Form ucapan dan doa dari tamu, beserta daftar ucapan yang sudah masuk.",
+  required: false,
+  defaultEnabled: true,
+  build: (mode) => {
+    const f = createFields(mode);
+    return z.object({ teksPengantar: f.text(300) });
+  },
+  defaultData: { teksPengantar: "" },
+});
+
 export const AMPLOP_EMPTY_MESSAGE = "Isi minimal satu: rekening, QRIS, atau alamat kado";
 
 export const amplop = defineSection({
@@ -273,6 +291,7 @@ export const pernikahanSections = [
   video,
   loveStory,
   rsvp,
+  ucapan,
   amplop,
   liveStreaming,
   penutup,

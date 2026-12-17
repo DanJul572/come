@@ -1,3 +1,4 @@
+import { WISH_INTRO_EXAMPLE } from "../../wish/constants";
 import type { PernikahanContent } from "./sections";
 
 /**
@@ -111,6 +112,7 @@ export const demoContent: PernikahanContent = {
     },
   },
   rsvp: { enabled: true, data: { teksPengantar: "Mohon konfirmasi kehadiran Anda melalui form berikut." } },
+  ucapan: { enabled: true, data: { teksPengantar: WISH_INTRO_EXAMPLE } },
   amplop: {
     enabled: true,
     data: {

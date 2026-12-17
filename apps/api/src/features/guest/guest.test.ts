@@ -381,7 +381,7 @@ describe("personal link ?g= on the invitation page (rule 5)", () => {
     const foreign: GuestItem = (await addGuest(agent, other, "Bu Citra", "081234567891").expect(201)).body.data;
 
     const page = await request(createApp()).get(`/api/public/invitations/budi-ani?g=${guest.code}`).expect(200);
-    expect(page.body.data.guest).toEqual({ name: "Pak Ahmad", code: guest.code, rsvp: null });
+    expect(page.body.data.guest).toEqual({ name: "Pak Ahmad", code: guest.code, rsvp: null, wish: null });
     const wrong = await request(createApp()).get(`/api/public/invitations/budi-ani?g=${foreign.code}`).expect(200);
     expect(wrong.body.data.guest).toBeNull();
   });

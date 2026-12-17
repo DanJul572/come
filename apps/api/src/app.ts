@@ -19,6 +19,7 @@ import { createPublicInvitationRouter } from "./features/public-invitation";
 import { createRsvpAdminRouter, createRsvpPortalRouter, createRsvpPublicRouter } from "./features/rsvp";
 import { createTemplatePublicRouter, createTemplateRouter } from "./features/template";
 import { createWhatsappAdminRouter, createWhatsappPortalRouter } from "./features/whatsapp";
+import { createWishAdminRouter, createWishPortalRouter, createWishPublicRouter } from "./features/wish";
 import { config } from "./shared/lib/config";
 import { createAdminSession } from "./shared/lib/session";
 import { csrfGuard } from "./shared/middlewares/csrfGuard";
@@ -56,12 +57,13 @@ export function createApp(): Express {
     res.json({ data: { status: "ok" } });
   });
 
-  // Invitation pages (fitur 07), the RSVP form (fitur 09) and the landing page's
-  // catalog (fitur 14): no login, no session.
+  // Invitation pages (fitur 07), the RSVP form (fitur 09), the wishes (fitur 17) and the
+  // landing page's catalog (fitur 14): no login, no session.
   app.use(
     "/api/public",
     createPublicInvitationRouter(),
     createRsvpPublicRouter(),
+    createWishPublicRouter(),
     createTemplatePublicRouter(),
     createOrderPublicRouter(),
   );
@@ -93,6 +95,7 @@ function createAdminRouter(): Router {
   router.use("/invitations/:id", createWhatsappAdminRouter());
   router.use("/invitations/:id/guests", createGuestAdminRouter());
   router.use("/invitations/:id/rsvps", createRsvpAdminRouter());
+  router.use("/invitations/:id/wishes", createWishAdminRouter());
   router.use("/invitations/:id/payments", createPaymentRouter());
   router.use("/invitations/:id/portal", createPortalAdminRouter());
   router.use("/invitations", createInvitationRouter());
@@ -103,7 +106,7 @@ function createAdminRouter(): Router {
 }
 
 /**
- * Every endpoint under /api/portal/:token after requirePortal. The guest, RSVP and
+ * Every endpoint under /api/portal/:token after requirePortal. The guest, RSVP, wishes and
  * WhatsApp features serve the customer with their own portal routes
  * (docs/features/11-portal-customer.md §7).
  */
@@ -114,6 +117,7 @@ function createPortalRouter(): Router {
   router.use(createWhatsappPortalRouter());
   router.use("/guests", createGuestPortalRouter());
   router.use("/rsvps", createRsvpPortalRouter());
+  router.use("/wishes", createWishPortalRouter());
   // Fitur 15: content, settings, music choices and uploads of the customer.
   router.use(createInvitationPortalRouter());
   router.use("/music", createMusicPortalRouter());

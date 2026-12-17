@@ -1,5 +1,6 @@
 "use client";
 
+import { WISH_INTRO_EXAMPLE } from "@come/shared";
 import { FieldRow, TextField, TextareaField } from "../../components/editor/fields";
 import { ContentImageField, ContentImageListField } from "../../components/editor/image-fields";
 import { n } from "./path";
@@ -98,6 +99,19 @@ export function RsvpForm() {
       maxLength={300}
       placeholder="Mohon konfirmasi kehadiran Anda melalui form berikut."
       hint="Batas waktu RSVP dan jumlah orang per RSVP diatur di tab Pengaturan."
+    />
+  );
+}
+
+/** docs/features/17-ucapan.md rule 1: only the intro; the wishes are managed in their own tab. */
+export function UcapanForm() {
+  return (
+    <TextareaField
+      name={n("ucapan.data.teksPengantar")}
+      label="Teks pengantar"
+      maxLength={300}
+      placeholder={WISH_INTRO_EXAMPLE}
+      hint="Ucapan dari tamu langsung tampil di undangan. Ucapan yang tidak pantas bisa disembunyikan atau dihapus dari daftar ucapan."
     />
   );
 }

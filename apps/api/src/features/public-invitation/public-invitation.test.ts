@@ -128,7 +128,7 @@ describe("GET /api/public/invitations/:slug", () => {
       expect(body).not.toContain(secret);
     }
     expect(Object.keys(data).sort()).toEqual(
-      ["categoryCode", "content", "guest", "music", "og", "rsvp", "slug", "status", "templateSlug", "title", "view"],
+      ["categoryCode", "content", "guest", "music", "og", "rsvp", "slug", "status", "templateSlug", "title", "view", "wishes"],
     );
   });
 

@@ -150,7 +150,8 @@ export const guestService = {
 
   /**
    * Rule 4: the code never changes. Rule 7: a new phone number means "not sent yet".
-   * docs/features/09-rsvp.md rule 10: a new name is copied to the guest's RSVP.
+   * docs/features/09-rsvp.md rule 10 and 17-ucapan.md rule 20: a new name is copied to the
+   * guest's RSVP and wish.
    */
   async update(invitationId: string, guestId: string, input: GuestData, actor: GuestActor): Promise<GuestItem> {
     const invitation = await requireInvitation(invitationId, actor, true);
@@ -161,7 +162,10 @@ export const guestService = {
         if (phoneChanged && (await guestRepository.isPhoneTaken(tx, invitationId, input.phone, guestId))) {
           throw phoneTaken();
         }
-        if (current.name !== input.name) await guestRepository.renameRsvp(tx, guestId, input.name);
+        if (current.name !== input.name) {
+          await guestRepository.renameRsvp(tx, guestId, input.name);
+          await guestRepository.renameWish(tx, guestId, input.name);
+        }
         return guestRepository.update(tx, guestId, {
           name: input.name,
           phone: input.phone,

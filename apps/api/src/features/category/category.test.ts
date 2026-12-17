@@ -99,12 +99,12 @@ describe("GET /api/admin/categories", () => {
     expect(res.body.error.code).toBe("UNAUTHENTICATED");
   });
 
-  it("lists Pernikahan with its 12 sections", async () => {
+  it("lists Pernikahan with its 13 sections", async () => {
     const agent = await loggedInAgent();
     const res = await agent.get("/api/admin/categories").expect(200);
 
     expect(res.body.data).toEqual([
-      { code: "pernikahan", label: "Pernikahan", sectionCount: 12, templateCount: getTemplatesOfCategory("pernikahan").length, demoInvitationId: null },
+      { code: "pernikahan", label: "Pernikahan", sectionCount: 13, templateCount: getTemplatesOfCategory("pernikahan").length, demoInvitationId: null },
     ]);
   });
 });
@@ -127,7 +127,7 @@ describe("GET /api/admin/categories/:code", () => {
     const res = await agent.get("/api/admin/categories/pernikahan").expect(200);
 
     const { sections, defaultWaMessage, defaultWaMessageEdit } = res.body.data;
-    expect(sections).toHaveLength(12);
+    expect(sections).toHaveLength(13);
     expect(sections[0]).toEqual({
       key: "cover",
       label: "Cover",

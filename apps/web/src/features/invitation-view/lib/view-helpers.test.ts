@@ -16,6 +16,7 @@ const view: PublicInvitationView = {
   content: {},
   music: null,
   rsvp: { open: true, maxPax: 2 },
+  wishes: null,
   guest: null,
   og: {
     title: "The Wedding of Budi & Ani",
@@ -29,7 +30,7 @@ const view: PublicInvitationView = {
 describe("resolveGuest (questionnaire 07 A4)", () => {
   it("prefers the registered guest of ?g=, whose name is locked", () => {
     const rsvp = { attendance: "HADIR", pax: 2 } as const;
-    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9", rsvp }, "Nama Bebas")).toEqual({
+    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9", rsvp, wish: null }, "Nama Bebas")).toEqual({
       name: "Pak Ahmad",
       code: "k7x2p9",
       registered: true,

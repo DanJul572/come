@@ -28,7 +28,7 @@ function paths(content: unknown, mode: "draft" | "full") {
 }
 
 describe("definition", () => {
-  it("has the 12 sections in form order", () => {
+  it("has the 13 sections in form order", () => {
     expect(pernikahan.sections.map((section) => section.key)).toEqual([
       "cover",
       "pembuka",
@@ -39,6 +39,7 @@ describe("definition", () => {
       "video",
       "love_story",
       "rsvp",
+      "ucapan",
       "amplop",
       "live_streaming",
       "penutup",
@@ -100,7 +101,7 @@ describe("draft validation", () => {
   it("reports a missing or malformed section", () => {
     const { video: _video, ...withoutVideo } = draft();
     expect(paths(withoutVideo, "draft")).toEqual(["video.enabled"]);
-    expect(paths(null, "draft")).toHaveLength(12);
+    expect(paths(null, "draft")).toHaveLength(13);
   });
 
   it("returns trimmed text and drops unknown keys and sections", () => {

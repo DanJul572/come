@@ -1,3 +1,4 @@
+import { WISH_INTRO_EXAMPLE } from "../../wish/constants";
 import type { Image, StarterContent } from "../types";
 import type { PernikahanContent } from "./sections";
 
@@ -107,6 +108,7 @@ function build(images: Readonly<Record<string, Image>>): PernikahanContent {
       },
     },
     rsvp: { enabled: true, data: { teksPengantar: "Mohon konfirmasi kehadiran Anda melalui form berikut." } },
+    ucapan: { enabled: true, data: { teksPengantar: WISH_INTRO_EXAMPLE } },
     amplop: {
       enabled: true,
       data: {

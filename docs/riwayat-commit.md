@@ -6,6 +6,28 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Ucapan & doa tahap 1: data dan API
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 1)
+
+**Garis besar**
+- **Section `ucapan`** ("Ucapan & Doa", opsional, default aktif, satu field `teksPengantar`) di `packages/shared/src/categories/pernikahan/sections.ts`, ikut di `defaults.ts` (demo) dan `starter.ts` (pesanan online). Di ke-10 template urutannya langsung setelah `rsvp`. Form Konten admin dan portal mendapat `UcapanForm`.
+- **Shared** `packages/shared/src/wish/`: konstanta (batas, ukuran halaman, pesan, 6 ucapan contoh demo), `normalizeWishMessage` (aturan 4), skema `createWishSchema` / `listWishesQuerySchema` / `updateWishSchema`, tipe `PublicWish`, `PublicWishes`, `WishSubmitResult`, `WishItem`, `WishSummary`.
+- **Tabel `wishes`** (migrasi `20261217120000_wishes`): `guest_id` unik dengan `ON DELETE SET NULL`, CHECK panjang ucapan 1–500, `sent_at` presisi milidetik agar kursor selalu menemukan barisnya lagi, dan dua indeks untuk daftar undangan dan daftar kelola. Migrasi data menambah section `ucapan` ke undangan lama: nonaktif untuk status tersimpan `ACTIVE`/`INACTIVE`, aktif untuk `DRAFT` dan demo, dan undangan yang sudah punya section ini tidak diubah.
+- **API `apps/api/src/features/wish/`:**
+  - Kirim ucapan publik dengan upsert per tamu terdaftar. Ucapan tersembunyi tetap tersembunyi dan responsnya `listed: false`. Ada honeypot dan rate limit 5/menit per IP + slug.
+  - Halaman berikutnya lewat kursor `(sent_at, id)` untuk undangan dan preview, dengan rate limit 60/menit per IP.
+  - Kelola admin (`/api/admin/invitations/:id/wishes`) dan portal (`/api/portal/:token/wishes`): daftar, ringkasan, sembunyikan/tampilkan, hapus, dan CSV. Portal saat BERAKHIR hanya bisa lihat dan unduh. Undangan demo selalu 404.
+- **API halaman publik:** respons undangan dan preview berisi `wishes` (20 ucapan terbaru, jumlah, `open`), demo berisi 6 ucapan contoh, dan `guest.wish` berisi ucapan tamu itu sendiri. Mengganti nama tamu ikut mengganti nama di ucapannya.
+- **Test:** `wish.test.ts` (23 test: upsert bersamaan, link bebas, ucapan tersembunyi, perapian teks, 429, honeypot, 403/404, paginasi tanpa duplikat, preview, demo, kelola admin/portal, CSV, tamu dihapus/diganti nama, migrasi data) dan `wish/wish.test.ts` di shared. Semua test shared, API, dan web lolos.
+
+**Masih terbuka**
+- Tampilan section Ucapan di ke-10 template belum ada (tahap 2). Sementara itu setiap template memakai `WishSectionPending` dari `_core`, yang tidak menggambar apa-apa. Jadi demo dan undangan dengan section aktif belum menampilkan ucapan.
+- `ViewContext` web belum membawa `wishes` dan `guest.wish` (tahap 2), dan tab Ucapan admin serta pilihan Konfirmasi | Ucapan di portal belum ada (tahap 3).
+- Database development perlu `pnpm --filter @come/api db:deploy` untuk menerapkan migrasi.
+
+---
+
 ## `992cd69` — Warning font Big Shoulders dan preload yang tidak terpakai
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md)

@@ -2,7 +2,16 @@ import type { PernikahanContent } from "@come/shared";
 import type { ComponentType } from "react";
 import { AcaraForm, AmplopForm, LiveStreamingForm, LoveStoryForm } from "./list-forms";
 import { MempelaiForm } from "./MempelaiForm";
-import { CountdownForm, CoverForm, GaleriForm, PembukaForm, PenutupForm, RsvpForm, VideoForm } from "./simple-forms";
+import {
+  CountdownForm,
+  CoverForm,
+  GaleriForm,
+  PembukaForm,
+  PenutupForm,
+  RsvpForm,
+  UcapanForm,
+  VideoForm,
+} from "./simple-forms";
 
 type SectionKey = keyof PernikahanContent;
 
@@ -17,6 +26,7 @@ export const pernikahanForms: Record<SectionKey, ComponentType> = {
   video: VideoForm,
   love_story: LoveStoryForm,
   rsvp: RsvpForm,
+  ucapan: UcapanForm,
   amplop: AmplopForm,
   live_streaming: LiveStreamingForm,
   penutup: PenutupForm,

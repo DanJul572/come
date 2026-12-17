@@ -1,5 +1,6 @@
 import type { RsvpAttendance } from "../schemas/rsvp";
 import type { EffectiveStatus } from "../invitation/status";
+import type { PublicWishes } from "./wish";
 
 /**
  * Responses of the public endpoints (docs/features/07-tampilan-undangan.md §9):
@@ -41,10 +42,21 @@ export interface PublicInvitationView {
     maxPax: number;
   };
   /**
-   * The registered guest of ?g= (fitur 08); null when there is no valid code. `rsvp` is
-   * the guest's previous answer, to fill the form again (docs/features/09-rsvp.md rule 8).
+   * The first page of wishes (docs/features/17-ucapan.md rule 16); null when the wishes
+   * section is disabled.
    */
-  guest: { name: string; code: string; rsvp: { attendance: RsvpAttendance; pax: number } | null } | null;
+  wishes: PublicWishes | null;
+  /**
+   * The registered guest of ?g= (fitur 08); null when there is no valid code. `rsvp` is
+   * the guest's previous answer, to fill the form again (docs/features/09-rsvp.md rule 8);
+   * `wish` the guest's own wish, even a hidden one (docs/features/17-ucapan.md rule 5).
+   */
+  guest: {
+    name: string;
+    code: string;
+    rsvp: { attendance: RsvpAttendance; pax: number } | null;
+    wish: { message: string } | null;
+  } | null;
   og: PublicOg;
 }
 

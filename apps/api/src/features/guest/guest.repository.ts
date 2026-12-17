@@ -112,6 +112,11 @@ export const guestRepository = {
     return tx.rsvp.updateMany({ where: { guestId }, data: { name } });
   },
 
+  /** docs/features/17-ucapan.md rule 20: the wish keeps the guest's current name; its sent_at stays. */
+  renameWish(tx: Tx, guestId: string, name: string) {
+    return tx.wish.updateMany({ where: { guestId }, data: { name } });
+  },
+
   async delete(invitationId: string, id: string): Promise<boolean> {
     const { count } = await prisma.guest.deleteMany({ where: { id, invitationId } });
     return count === 1;
