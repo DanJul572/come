@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Ucapan & doa tahap 2: tampilan di template
+## `7624198` — Ucapan & doa tahap 2: tampilan di template
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 2)
 
