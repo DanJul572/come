@@ -1,5 +1,6 @@
 // Public surface of the invitation-view feature (fitur 07): what the pages /<slug>,
-// /preview/<token> and /demo/<template> need. Pages import ONLY from here.
+// /preview/<token> and /demo/<template> need. Pages import ONLY from here, except the
+// root app/not-found.tsx, which imports from ./status (see the comment there).
 export { getDemoInvitation, getPreviewInvitation, getPublicInvitation } from "./api/public-invitation.api";
 export { InvitationPage } from "./components/InvitationPage";
 export { StatusPage } from "./components/StatusPage";

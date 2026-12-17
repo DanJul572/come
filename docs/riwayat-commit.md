@@ -6,6 +6,22 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Warning font Big Shoulders dan preload yang tidak terpakai
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md), [`features/07-tampilan-undangan.md`](features/07-tampilan-undangan.md)
+
+**Garis besar**
+- **Big Shoulders** (`senja-jakarta/Layout.tsx`): Next.js tidak punya data ukuran font ini, jadi setiap build menampilkan "Failed to find font override values". Sekarang `adjustFontFallback: false` dengan cadangan `"Arial Narrow", Arial, sans-serif` (sama seperti `theme.css`).
+- **Font template tidak di-preload lagi** (`preload: false` di 10 `Layout.tsx`): semua template ada di satu bundle server, jadi setiap halaman undangan mem-preload font semua template (32 file di `modern-01`, padahal yang dipakai hanya 2 keluarga font) dan browser memberi warning "preloaded using link preload but not used". Font tetap dimuat dari CSS dengan `display: swap`.
+- **CSS template tidak lagi di-preload di semua halaman:** `app/not-found.tsx` (ikut di setiap route) mengimpor dari `index.ts` invitation-view, yang juga mengekspor `InvitationPage` dan registry template. Akibatnya `/`, `/kontak`, `/admin/...` mem-preload 10 CSS template. Sekarang not-found mengimpor dari pintu keluar ringan `features/invitation-view/status.ts`.
+- **Dicek di build produksi** (`next build` + `next start`): `/`, `/kontak`, `/admin/login`, `/demo/...` tanpa preload CSS/font yang tidak terpakai. Typecheck dan test web lolos.
+
+**Masih terbuka**
+- URL yang tidak dikenal (misalnya `/xyz`) melewati route `/[slug]` yang memuat template, jadi halaman 404-nya masih mem-preload CSS template.
+- `pnpm dev:web` (Turbopack dev) masih bisa memberi satu warning untuk `[root-of-the-server]…css`: chunk CSS ganda khas mode dev, tidak terjadi di build produksi.
+
+---
+
 ## `1807dd9` — Template Sutra Merona (soft pink dan putih)
 
 **Tanggal:** 14 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)

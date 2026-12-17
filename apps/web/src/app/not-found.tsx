@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { NOT_FOUND_METADATA, StatusPage } from "@/features/invitation-view";
+// From the light entry, NOT the feature's index.ts: see the comment in status.ts.
+import { NOT_FOUND_METADATA, StatusPage } from "@/features/invitation-view/status";
 
 export const metadata: Metadata = NOT_FOUND_METADATA;
 
