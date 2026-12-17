@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Ucapan & doa tahap 3: kelola di admin dan portal
+## `e13b46e` — Ucapan & doa tahap 3: kelola di admin dan portal
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 3)
 
