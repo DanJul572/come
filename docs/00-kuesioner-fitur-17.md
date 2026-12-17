@@ -24,7 +24,7 @@
 | Pola form tamu | RSVP: `useRsvpForm` + `RsvpHoneypot` di `_core`, endpoint publik dengan rate limit per IP + slug, simulasi di demo/preview | Dipakai sebagai pola: hook `useWishes` di `_core`, template hanya menggambar |
 | Data halaman publik | Dimuat server Next.js (`getPublicInvitation`), dilindungi `limit_req` Nginx | Ucapan halaman pertama bisa ikut di respons ini (C2) |
 | Portal customer | Bar tab bawah di ponsel berupa **grid 4 kolom** (Konten, Tamu, Pesan WA, Kehadiran) | Tab ke-5 membuat bar padat di 375 px, lihat D1 |
-| Detail undangan admin | Tab Konten · Pengaturan · Tamu · RSVP · Pembayaran · Akses Customer | Tambah tab Ucapan (D3) |
+| Detail undangan admin | Tab Konten · Pengaturan · Tamu · Pesan WA · RSVP · Pembayaran · Akses Customer | Tambah tab Ucapan (D3) |
 
 ---
 

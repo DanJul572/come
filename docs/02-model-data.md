@@ -260,6 +260,6 @@ Bentuknya sama untuk semua kategori. Daftar section dan field-nya ditentukan ole
 
 - Setiap section kategori **selalu ada** di `content` (diisi dari `defaults.ts` saat undangan dibuat), meskipun nonaktif.
 - Data section yang nonaktif tetap disimpan, jadi ketika diaktifkan kembali, isinya tidak hilang.
-- Section baru ditambahkan ke undangan lama lewat migrasi data yang idempoten, karena `validateContent` menolak konten yang tidak lengkap. Contoh: section `ucapan` (fitur 17) ditambahkan nonaktif ke undangan AKTIF/NONAKTIF/BERAKHIR dan aktif ke DRAF serta demo.
+- Section baru ditambahkan ke undangan lama lewat migrasi data yang idempoten, karena `validateContent` menolak konten yang tidak lengkap. Contoh: section `ucapan` (fitur 17) ditambahkan nonaktif ke undangan dengan `status` `ACTIVE`/`INACTIVE` (termasuk yang efektifnya BERAKHIR) dan aktif ke `DRAFT` serta demo.
 - Gambar disimpan sebagai `{ mediaId, url }`. Saat konten disimpan, API memastikan setiap `mediaId` milik undangan itu dan menulis ulang `url` dari tabel `media` ([fitur 05](features/05-media.md) aturan 12).
 - Field per section untuk kategori Pernikahan: lihat [features/02-kategori-section.md](features/02-kategori-section.md).

@@ -1,6 +1,7 @@
 # Fitur 17 — Ucapan & Doa dari Tamu
 
-> Status: Draf v1 · 15 Desember 2026 · belum dibangun
+> Status: Draf v2 · 17 Desember 2026 · belum dibangun (v2: aturan 3 memakai status tersimpan yang benar, respons
+> kirim ditambah `listed` agar sesuai aturan 5/22, urutan tab admin dilengkapi Pesan WA)
 > Keputusan: [00-kuesioner-fitur-17.md](../00-kuesioner-fitur-17.md) (semua rekomendasi disetujui; C2 ditambah
 > *infinite scroll* di dalam kotak daftar, tanpa memuat semua ucapan sekaligus)
 > Nama folder fitur: `wish` (API dan web). Section key: `ucapan`. Tabel: `wishes`.
@@ -63,9 +64,11 @@ Customer (portal: Kehadiran ▸ Ucapan) & admin (tab Ucapan)
    wajib, jadi tidak memengaruhi validasi aktivasi/terbit. Judul section ditulis di template.
 2. Di semua template, section `ucapan` berada **setelah `rsvp` dan sebelum `amplop`** di `sectionOrder`.
 3. **Migrasi data** menambah `ucapan` ke `content` semua undangan yang belum punya (idempoten):
-   - AKTIF / NONAKTIF / BERAKHIR (status tersimpan, bukan status efektif saja): `{ enabled: false, data: { teksPengantar: "" } }`,
-     agar halaman yang sudah dibagikan tidak berubah.
-   - DRAF dan undangan demo: `enabled: true` dengan teks pengantar contoh.
+   - Bukan demo, kolom `status` tersimpan `ACTIVE` atau `INACTIVE` (termasuk undangan yang status efektifnya BERAKHIR, karena
+     BERAKHIR hanya dihitung dari `ACTIVE` + `ends_at` dan tidak pernah disimpan, lihat
+     [02-model-data.md](../02-model-data.md) §2.5, "Status efektif"): `{ enabled: false, data: { teksPengantar: "" } }`, agar halaman
+     yang sudah dibagikan tidak berubah.
+   - `status = DRAFT` dan undangan demo (`is_demo = true`): `enabled: true` dengan teks pengantar contoh.
 
 ### Form & kirim
 4. **Field** (skema `createWishSchema`, dipakai browser dan API; error field → 422):
@@ -88,8 +91,12 @@ Customer (portal: Kehadiran ▸ Ucapan) & admin (tab Ucapan)
    - Slug tidak ada, demo, atau DRAF → **404**.
    - NONAKTIF/BERAKHIR atau section `ucapan` nonaktif → **403 `FORBIDDEN`** *"Ucapan sudah ditutup"*.
    - `guestCode` dikirim tetapi tidak ditemukan → disimpan sebagai entri tidak terdaftar dengan nama yang dikirim.
-   - Sukses → **201** `{ wish: { id, name, message, sentAt } }`, yang langsung ditampilkan di atas daftar
-     (kecuali ucapan tersembunyi pada aturan 5: tidak ditambahkan ke daftar).
+   - Sukses → **201** `{ wish: { id, name, message, sentAt }, listed: boolean }`. `listed: true` → ucapan langsung
+     ditampilkan di atas daftar dan jumlah bertambah satu. `listed: false` (ucapan tersembunyi pada aturan 5) → tidak
+     ditambahkan ke daftar dan jumlah tidak berubah; tamu tetap melihat pesan sukses biasa, tanpa keterangan bahwa
+     ucapannya disembunyikan. `listed` hanya ada di respons kirim ini dan hanya menyangkut ucapan pengirim sendiri,
+     jadi tidak melanggar daftar putih aturan 22. Honeypot terisi (aturan 10) dibalas `listed: true` dengan data
+     kiriman itu, tanpa menyimpan.
 8. **Demo & preview:** form berfungsi di layar tetapi **tidak menyimpan**; ucapan simulasi ditambahkan di atas daftar
    sampai halaman dimuat ulang. Di preview form terbuka walaupun undangan belum AKTIF (hanya section `ucapan`
    yang dilihat), sama dengan RSVP aturan 5.
@@ -135,7 +142,8 @@ Customer (portal: Kehadiran ▸ Ucapan) & admin (tab Ucapan)
 21. `sent_at` diisi setiap kali tamu mengirim atau memperbarui. Kolom ini (bukan `updated_at`) menjadi "waktu" di
     daftar dan CSV, karena menyembunyikan atau mengganti nama tamu tidak boleh mengubah urutan.
 22. Ucapan dari halaman pertama di respons publik dan endpoint daftar memakai **daftar putih** field:
-    `{ id, name, message, sentAt }` (tanpa `guest_id`, status terdaftar, atau `is_hidden`).
+    `{ id, name, message, sentAt }` (tanpa `guest_id`, status terdaftar, atau `is_hidden`). Satu-satunya tambahan
+    adalah `listed` di respons `POST …/wishes` (aturan 7).
 
 ### Akses & pengelolaan
 23. **Customer (portal) dan admin** bisa: melihat semua ucapan (termasuk tersembunyi), mencari, memfilter,
@@ -172,7 +180,7 @@ Tabel baru `wishes`, dan section `ucapan` di `invitations.content`. Lihat
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| POST | `/api/public/invitations/:slug/wishes` | `{ guestCode?, name, message, website? }` → 201 `{ wish }` (aturan 4–10) |
+| POST | `/api/public/invitations/:slug/wishes` | `{ guestCode?, name, message, website? }` → 201 `{ wish, listed }` (aturan 4–10) |
 | GET | `/api/public/invitations/:slug/wishes?cursor=` | `{ items, nextCursor }`, 20 per halaman, hanya yang tampil. 404 jika DRAF/demo/tidak ada; NONAKTIF/BERAKHIR atau section nonaktif → `{ items: [], nextCursor: null }` |
 | GET | `/api/public/preview/:token/wishes?cursor=` | sama, untuk link preview |
 | GET | `/api/admin/invitations/:id/wishes` | query `visibility`, `q`, `page`, `pageSize` → `{ items, total, page, pageSize }`. Item: `id, name, registered, message, isHidden, sentAt` |
@@ -200,7 +208,9 @@ Perubahan pada `GET /api/public/invitations/:slug?g=` dan `GET /api/public/previ
 - **Portal, tab Kehadiran**: pilihan **Konfirmasi | Ucapan** (segmented control, lebar penuh di ponsel) di atas
   isi tab. Pilihan disimpan di URL (`?tab=kehadiran&view=ucapan`) agar tetap saat dimuat ulang. Bar tab bawah tetap
   4 tab.
-- **Admin, detail undangan**: urutan tab **Konten · Pengaturan · Tamu · RSVP · Ucapan · Pembayaran · Akses Customer**.
+- **Admin, detail undangan**: urutan tab **Konten · Pengaturan · Tamu · Pesan WA · RSVP · Ucapan · Pembayaran · Akses
+  Customer** (tab Ucapan disisipkan setelah RSVP di `InvitationDetailView`; tab lain tidak berubah). Tab aktif tetap
+  lewat `?tab=`, dengan kunci baru `ucapan`.
 - Portal dan admin memakai komponen yang sama, `WishManager` (`scope`: `admin`/`portal`, `readOnly`).
 
 ## 9. Struktur Kode
@@ -246,7 +256,7 @@ Setiap tahap = satu commit fitur + satu commit docs pengisi hash di [riwayat-com
 - [ ] Undangan lama AKTIF tidak berubah tampilannya setelah migrasi (section `ucapan` nonaktif) dan tetap bisa disimpan; demo menampilkan 6 ucapan contoh.
 - [ ] Tamu link personal mengirim dua kali (juga bersamaan) → satu ucapan dengan isi terbaru, naik ke atas; form terisi ucapan sebelumnya.
 - [ ] Tamu link bebas mengirim dua kali → dua entri "tidak terdaftar".
-- [ ] Ucapan tersembunyi yang diperbarui tamunya tetap tersembunyi.
+- [ ] Ucapan tersembunyi yang diperbarui tamunya tetap tersembunyi: respons `listed: false`, tidak muncul di daftar, jumlah tidak berubah.
 - [ ] Ucapan 501 karakter ditolak (browser dan API); HTML ditampilkan sebagai teks, baris baru dipertahankan.
 - [ ] Kiriman ke-6 dalam satu menit dari IP yang sama ke undangan yang sama ditolak (429); honeypot terisi tidak tersimpan.
 - [ ] NONAKTIF/BERAKHIR/section nonaktif → 403; DRAF → 404; demo dan preview tidak menyimpan.
