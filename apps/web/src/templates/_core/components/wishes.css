@@ -1,0 +1,134 @@
+/*
+ * Wishes on the invitation (docs/features/17-ucapan.md rules 12–15), shared by every
+ * template. Each template themes it with variables on its root class, e.g.
+ *   .tpl-botani-01 { --tpl-wish-bg: var(--tpl-paper); --tpl-wish-radius: 1.5rem; }
+ * Variables: --tpl-wish-height (box, 380–460 px), --tpl-wish-bg, --tpl-wish-line,
+ * --tpl-wish-radius, --tpl-wish-accent (links, focus), --tpl-wish-name-font,
+ * --tpl-wish-name-color, --tpl-wish-field-radius (the textarea), --tpl-wish-align (count).
+ * Every template already defines --tpl-text and --tpl-muted.
+ */
+
+.tpl-wishes {
+  --tpl-wish-line-resolved: var(--tpl-wish-line, var(--tpl-line, currentColor));
+  text-align: left;
+}
+
+.tpl-wishes .tpl-wish-count {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--tpl-muted);
+  text-align: var(--tpl-wish-align, center);
+}
+
+/* Rule 12: scrolls inside itself; the page does not move once the box reaches its end. */
+.tpl-wishes .tpl-wish-box {
+  max-height: var(--tpl-wish-height, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--tpl-wish-line-resolved);
+  border-radius: var(--tpl-wish-radius, 0.75rem);
+  background: var(--tpl-wish-bg, color-mix(in srgb, var(--tpl-text) 3%, transparent));
+  padding: 0 1rem;
+}
+.tpl-wishes .tpl-wish-box:focus-visible {
+  outline: 2px solid var(--tpl-wish-accent, var(--tpl-text));
+  outline-offset: 2px;
+}
+
+.tpl-wishes .tpl-wish {
+  padding: 0.95rem 0;
+}
+.tpl-wishes .tpl-wish + .tpl-wish {
+  border-top: 1px solid var(--tpl-wish-line-resolved);
+}
+
+.tpl-wishes .tpl-wish-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 0.75rem;
+}
+.tpl-wishes .tpl-wish-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--tpl-wish-name-font, inherit);
+  font-weight: 600;
+  color: var(--tpl-wish-name-color, var(--tpl-text));
+}
+.tpl-wishes .tpl-wish-time {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--tpl-muted);
+}
+.tpl-wishes .tpl-wish-text {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--tpl-text);
+}
+
+/* "Selengkapnya" / "Tutup", "Muat lebih banyak", "Coba lagi": quiet text links. */
+.tpl-wishes .tpl-wish-link {
+  min-height: 2.25rem;
+  border: 0;
+  background: none;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tpl-wish-accent, var(--tpl-text));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tpl-wishes .tpl-wish-link:focus-visible {
+  outline: 2px solid var(--tpl-wish-accent, var(--tpl-text));
+  outline-offset: 2px;
+}
+
+.tpl-wishes .tpl-wish-foot {
+  padding: 0.5rem 0 0.75rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--tpl-muted);
+}
+
+/* Rule 15: no wish yet. */
+.tpl-wishes .tpl-wish-empty {
+  border: 1px dashed var(--tpl-wish-line-resolved);
+  border-radius: var(--tpl-wish-radius, 0.75rem);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--tpl-muted);
+}
+
+/* The form: a textarea needs its own shape whatever the template's inputs look like. */
+.tpl-wish-form textarea.tpl-input {
+  display: block;
+  min-height: 7.5rem;
+  resize: vertical;
+  border-radius: var(--tpl-wish-field-radius, 0.75rem);
+  line-height: 1.55;
+  text-align: left;
+}
+.tpl-wish-form .tpl-wish-counter {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--tpl-muted);
+}
+.tpl-wish-form .tpl-wish-counter[data-over] {
+  color: var(--tpl-error, #b42318);
+  font-weight: 600;
+}
+.tpl-wish-form .tpl-wish-thanks:empty {
+  display: none;
+}
+.tpl-wish-form .tpl-wish-thanks {
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--tpl-muted);
+}

@@ -204,8 +204,11 @@ Perubahan pada `GET /api/public/invitations/:slug?g=` dan `GET /api/public/previ
 
 ## 8. Halaman / UI
 - **Halaman undangan**: komponen section `Ucapan` dari tiap template, memakai `useWishes` dan komponen `_core`
-  (`WishList`, `WishText`, `RsvpHoneypot`). Susunan umum: judul + teks pengantar → form (nama, ucapan dengan
-  penghitung, tombol "Kirim Ucapan" / "Perbarui Ucapan") → jumlah → kotak daftar.
+  (`WishForm`, `WishList`, `WishText`, `RsvpHoneypot`). Form ucapan adalah komponen `_core` yang sama di semua
+  template agar field, pesan error, dan aksesibilitasnya seragam; template memberi kelas form RSVP-nya sendiri
+  (`classes`), jadi tampilannya sama dengan form RSVP template itu. Warna kotak daftar diatur lewat variabel
+  `--tpl-wish-*` di `theme.css` (lihat `_core/components/wishes.css`). Susunan umum: judul + teks pengantar → form
+  (nama, ucapan dengan penghitung, tombol "Kirim Ucapan" / "Perbarui Ucapan") → jumlah → kotak daftar.
 - **Portal, tab Kehadiran**: pilihan **Konfirmasi | Ucapan** (segmented control, lebar penuh di ponsel) di atas
   isi tab. Pilihan disimpan di URL (`?tab=kehadiran&view=ucapan`) agar tetap saat dimuat ulang. Bar tab bawah tetap
   4 tab.
@@ -236,9 +239,11 @@ apps/web/src/features/wish/
 ├── api/  queries/ (useWishes, useWishesInfinite, useWishSummary, useUpdateWish, useDeleteWish)
 ├── components/ (WishManager, WishTable, WishCardList, DeleteWishDialog)
 └── index.ts
-apps/web/src/templates/_core/hooks/useWishes.ts
+apps/web/src/templates/_core/hooks/useWishes.ts        # state form + daftar, kirim (simulasi di demo/preview)
+apps/web/src/templates/_core/components/WishForm.tsx   # form ucapan bersama, kelas dari template
 apps/web/src/templates/_core/components/WishList.tsx   # kotak overflow, infinite scroll, kosong, jumlah
 apps/web/src/templates/_core/components/WishText.tsx   # potong 4 baris + Selengkapnya/Tutup
+apps/web/src/templates/_core/components/wishes.css     # tampilan dasar daftar + form, variabel --tpl-wish-*
 apps/web/src/templates/_core/lib/relative-time.ts
 apps/web/src/templates/pernikahan/<10 template>/sections/Ucapan.tsx
 ```

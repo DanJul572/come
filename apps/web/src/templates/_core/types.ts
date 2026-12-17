@@ -4,6 +4,7 @@ import type {
   CategoryByCode,
   CategoryCode,
   ContentOf,
+  PublicWishes,
   SectionEntry,
   ViewContentOf,
 } from "@come/shared";
@@ -50,7 +51,11 @@ export interface ViewContext {
     registered: boolean;
     /** The registered guest's previous RSVP answer, to fill the form again (fitur 09 rule 8). */
     rsvp: { attendance: RsvpAttendance; pax: number } | null;
+    /** The registered guest's own wish, even a hidden one, to fill the form again (fitur 17 rule 5). */
+    wish: { message: string } | null;
   };
+  /** The wishes of the invitation (fitur 17); null when the section is off. */
+  wishes: ViewWishes | null;
   invitation: {
     /** null in demo mode (the demo has no slug). */
     slug: string | null;
@@ -92,4 +97,13 @@ export type AnyTemplateModule = TemplateModule<CategoryCode>;
 /** Background music of the invitation (fitur 06); null = no music. */
 export interface ViewMusic {
   url: string;
+}
+
+/** The first page of wishes, and where the next pages come from (docs/features/17-ucapan.md rule 16). */
+export interface ViewWishes extends PublicWishes {
+  /**
+   * API path of the next pages, relative to /api: the public page or the preview's own
+   * endpoint; null in the demo (fixed samples, no infinite scroll, rule 18).
+   */
+  pagePath: string | null;
 }

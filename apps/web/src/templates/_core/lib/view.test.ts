@@ -5,8 +5,9 @@ import { getGuestDisplayName } from "./view";
 function ctx(mode: ViewContext["mode"], name: string | null): ViewContext {
   return {
     mode,
-    guest: { name, code: null, registered: false, rsvp: null },
+    guest: { name, code: null, registered: false, rsvp: null, wish: null },
     invitation: { slug: null, rsvpOpen: true, rsvpMaxPax: 2 },
+    wishes: null,
   };
 }
 

@@ -653,3 +653,15 @@
     }
   }
 }
+
+/* Ucapan & Doa (docs/features/17-ucapan.md): theme of the shared list and form,
+   _core/components/wishes.css. On the list itself, so a dark section's colours apply. */
+.tpl-neo-city-01 .tpl-wishes,
+.tpl-neo-city-01 .tpl-wish-form {
+  --tpl-wish-line: var(--tpl-line-strong);
+  --tpl-wish-bg: rgb(10 12 29 / 0.8);
+  --tpl-wish-radius: 0.375rem;
+  --tpl-wish-field-radius: 0.375rem;
+  --tpl-wish-accent: var(--tpl-cyan);
+  --tpl-wish-name-color: var(--tpl-cyan);
+}

@@ -5,13 +5,24 @@ export { EventDateTime } from "./components/EventDateTime";
 export { GuestGreeting } from "./components/GuestGreeting";
 export { MapsButton } from "./components/MapsButton";
 export { RsvpHoneypot } from "./components/RsvpHoneypot";
-export { WishSectionPending } from "./components/WishSectionPending";
+export { WishForm, type WishFormClasses } from "./components/WishForm";
+export { WishList } from "./components/WishList";
+export { WishText } from "./components/WishText";
 export { YoutubeEmbed } from "./components/YoutubeEmbed";
 export { OpenInvitationButton, useInvitationOpen } from "./CoverGate";
 export { useCountdown } from "./hooks/useCountdown";
 export type { CountdownParts } from "./hooks/useCountdown";
 export { useCopyToClipboard } from "./hooks/useCopyToClipboard";
 export { useRsvpForm } from "./hooks/useRsvpForm";
+export { useWishes, type WishesState, type WishListState } from "./hooks/useWishes";
 export { formatEventTime, getEventStartTime } from "./lib/event-time";
 export { getGuestDisplayName } from "./lib/view";
-export type { LayoutProps, SectionData, SectionProps, TemplateModule, ViewContent, ViewContext } from "./types";
+export type {
+  LayoutProps,
+  SectionData,
+  SectionProps,
+  TemplateModule,
+  ViewContent,
+  ViewContext,
+  ViewWishes,
+} from "./types";

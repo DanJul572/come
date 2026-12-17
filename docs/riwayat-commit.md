@@ -6,6 +6,30 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Ucapan & doa tahap 2: tampilan di template
+
+**Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 2)
+
+**Garis besar**
+- **Section `Ucapan`** di ke-10 template (`sections/Ucapan.tsx`), menggantikan `WishSectionPending` (dihapus). Isinya: judul, teks pengantar, form, lalu jumlah dan kotak daftar. Judul, kelas form, label, dan input mengikuti section RSVP template itu.
+- **`_core` web:**
+  - `hooks/useWishes.ts`: state form dan daftar. Tamu terdaftar (`?g=`) melihat ucapannya sendiri di form dan tombol "Perbarui Ucapan", tanpa menambah jumlah. Link bebas mengosongkan pesan setelah terkirim. Ucapan yang tersembunyi (`listed: false`) tidak masuk daftar. 403 mengganti form dengan "Ucapan sudah ditutup". Demo dan preview hanya mensimulasikan kiriman.
+  - `components/WishForm.tsx`: form bersama dengan kelas dari template, penghitung "n/500" yang dihitung setelah perapian, dan honeypot sendiri (`RsvpHoneypot` sekarang punya prop `id`).
+  - `components/WishList.tsx`: kotak bergulir sendiri (`--tpl-wish-height`, bawaan 420 px, `overscroll-behavior: contain`, `role="region"` yang bisa difokus). Halaman berikutnya dimuat 20-20 lewat IntersectionObserver di dalam kotak, dengan tombol "Muat lebih banyak" sebagai cadangan, "Gagal memuat. Coba lagi", dan tanpa duplikat.
+  - `components/WishText.tsx`: potong 4 baris; "Selengkapnya"/"Tutup" hanya muncul jika teks benar-benar terpotong (diukur ulang saat lebar berubah).
+  - `lib/relative-time.ts`: "baru saja", "n menit/jam/hari lalu", lalu tanggal WIB mulai 7 hari.
+  - `components/wishes.css`: tampilan dasar. Tiap `theme.css` mengatur variabel `--tpl-wish-*` (garis, latar, sudut, warna aksen dan nama).
+- **ViewContext** membawa `wishes` (dengan `pagePath`: endpoint undangan per slug, endpoint preview per token, `null` di demo) dan `guest.wish`. Route preview meneruskan tokennya ke `InvitationPage`.
+- **Spesifikasi §8–§9** dicatat: form ucapan adalah komponen `_core`, bukan digambar tiap template.
+- **Test:** `relative-time.test.ts`, render ucapan per template di `render.test.ts` (urutan setelah RSVP, form, jumlah, nama di-escape, region, id honeypot unik, tamu terdaftar, ditutup, section mati), dedup daftar, dan `wishesPagePath`.
+- **Dicek di browser** (demo ke-10 template, 375×812 dan 360×640): tanpa scroll ke samping, kotak daftar bergulir sendiri, "Selengkapnya"/"Tutup" berfungsi, kiriman demo muncul paling atas dengan "baru saja" dan jumlah bertambah.
+
+**Masih terbuka**
+- Memuat halaman berikutnya (lebih dari 20 ucapan) baru diuji lewat test, belum di browser, karena demo hanya punya 6 ucapan contoh.
+- Tab Ucapan admin dan pilihan Konfirmasi | Ucapan di portal belum ada (tahap 3).
+
+---
+
 ## `93ed9b7` — Ucapan & doa tahap 1: data dan API
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 1)

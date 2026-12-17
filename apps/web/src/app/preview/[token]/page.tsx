@@ -25,5 +25,12 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
   const { token } = await params;
   const result = await getPreviewInvitation(token);
   if (!result) notFound();
-  return <InvitationPage result={result} mode="preview" freeName={readGuestNameParam((await searchParams).to)} />;
+  return (
+    <InvitationPage
+      result={result}
+      mode="preview"
+      freeName={readGuestNameParam((await searchParams).to)}
+      previewToken={token}
+    />
+  );
 }

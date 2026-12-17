@@ -1,5 +1,5 @@
 import { getTemplateAssetUrl } from "@come/shared";
-import { WishSectionPending, type TemplateModule } from "@/templates/_core";
+import type { TemplateModule } from "@/templates/_core";
 import { Layout } from "./Layout";
 import { Acara } from "./sections/Acara";
 import { Amplop } from "./sections/Amplop";
@@ -12,6 +12,7 @@ import { Mempelai } from "./sections/Mempelai";
 import { Pembuka } from "./sections/Pembuka";
 import { Penutup } from "./sections/Penutup";
 import { Rsvp } from "./sections/Rsvp";
+import { Ucapan } from "./sections/Ucapan";
 import { Video } from "./sections/Video";
 
 /**
@@ -36,7 +37,7 @@ const template: TemplateModule<"pernikahan"> = {
     video: Video,
     love_story: LoveStory,
     rsvp: Rsvp,
-    ucapan: WishSectionPending,
+    ucapan: Ucapan,
     amplop: Amplop,
     live_streaming: LiveStreaming,
     penutup: Penutup,

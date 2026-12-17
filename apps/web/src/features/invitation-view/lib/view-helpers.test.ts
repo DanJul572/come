@@ -1,6 +1,6 @@
 import type { PublicInvitationView } from "@come/shared";
 import { describe, expect, it } from "vitest";
-import { firstParam, resolveGuest } from "./guest";
+import { firstParam, resolveGuest, wishesPagePath } from "./guest";
 import { buildInvitationMetadata } from "./metadata";
 import { resolveSlugRoute, withQuery } from "./slug-route";
 
@@ -30,17 +30,24 @@ const view: PublicInvitationView = {
 describe("resolveGuest (questionnaire 07 A4)", () => {
   it("prefers the registered guest of ?g=, whose name is locked", () => {
     const rsvp = { attendance: "HADIR", pax: 2 } as const;
-    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9", rsvp, wish: null }, "Nama Bebas")).toEqual({
+    expect(resolveGuest({ name: "Pak Ahmad", code: "k7x2p9", rsvp, wish: { message: "Selamat" } }, "Nama Bebas")).toEqual({
       name: "Pak Ahmad",
       code: "k7x2p9",
       registered: true,
       rsvp,
+      wish: { message: "Selamat" },
     });
   });
 
   it("falls back to ?to=, then to nobody", () => {
-    expect(resolveGuest(null, "Nama Bebas")).toEqual({ name: "Nama Bebas", code: null, registered: false, rsvp: null });
-    expect(resolveGuest(null, null)).toEqual({ name: null, code: null, registered: false, rsvp: null });
+    expect(resolveGuest(null, "Nama Bebas")).toEqual({
+      name: "Nama Bebas",
+      code: null,
+      registered: false,
+      rsvp: null,
+      wish: null,
+    });
+    expect(resolveGuest(null, null)).toEqual({ name: null, code: null, registered: false, rsvp: null, wish: null });
   });
 
   it("reads the first value of a repeated parameter", () => {
@@ -99,5 +106,14 @@ describe("buildInvitationMetadata (rule 4, questionnaire 07 C1–C3)", () => {
     expect(metadata.title).toEqual({ absolute: "The Wedding of Budi & Ani" });
     expect(metadata.openGraph).toEqual({ title: "The Wedding of Budi & Ani", url: "/budi-ani", type: "website" });
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe("wishesPagePath (docs/features/17-ucapan.md rules 16 and 18)", () => {
+  it("loads next pages by slug on the public page, by token in the preview, nowhere in the demo", () => {
+    expect(wishesPagePath("public", "budi-ani", null)).toBe("/public/invitations/budi-ani/wishes");
+    expect(wishesPagePath("preview", "budi-ani", "AbC_12-x")).toBe("/public/preview/AbC_12-x/wishes");
+    expect(wishesPagePath("preview", "budi-ani", null)).toBeNull();
+    expect(wishesPagePath("demo", null, null)).toBeNull();
   });
 });
