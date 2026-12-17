@@ -3,6 +3,8 @@ import type { LayoutProps } from "@/templates/_core";
 import "./theme.css";
 
 // Self-hosted by Next.js at build time: no request to Google from the guest's browser.
+// preload: false because every template is in the same server bundle: with preloading on,
+// each invitation page preloaded the fonts of ALL templates (unused, and a browser warning).
 // The CSS variables are only set inside .tpl-elegan-01, like the rest of the theme.
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -10,6 +12,7 @@ const serif = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--tpl-elegan-01-serif",
   display: "swap",
+  preload: false,
 });
 
 const script = Great_Vibes({
@@ -17,6 +20,7 @@ const script = Great_Vibes({
   weight: "400",
   variable: "--tpl-elegan-01-script",
   display: "swap",
+  preload: false,
 });
 
 /** Page wrapper: the scoped theme class, the fonts and the centred mobile column. */
