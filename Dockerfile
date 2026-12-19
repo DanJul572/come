@@ -3,7 +3,7 @@
 # ONE image for the whole app. docker-compose.yml starts it twice with different
 # commands: once as the API (Express) and once as the web (Next.js).
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 
 # ---------- base: Node + pnpm ----------
 FROM node:${NODE_VERSION}-bookworm-slim AS base

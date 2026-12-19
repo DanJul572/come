@@ -6,6 +6,24 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Versi Node naik ke 26
+
+**Tanggal:** 19 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)
+
+**Garis besar**
+- Node 26 (stabil terbaru; v27 masih alpha) menggantikan 24 di `.nvmrc`, `.node-version`, `engines.node` (`^26`), `ARG NODE_VERSION` di `Dockerfile`, dan komentar `engineStrict` di `pnpm-workspace.yaml`.
+- `@types/node` `^26.6.12` di api dan web; `target: "node26"` di `apps/api/tsup.config.ts`.
+- Dokumen: README, `docs/setup/README.md`, dan `docs/setup/01-prasyarat.md`. Prasyarat kini menyebut `npm install -g corepack`, karena sejak Node 25 Corepack tidak lagi ikut terpasang bersama Node, dan dengan nvm Corepack/pnpm terpasang per versi Node.
+- Catatan lama "pnpm 12 gagal jalan di Node 26" (entri `6efc41f`) ternyata karena pnpm/Corepack belum dipasang untuk Node 26 di nvm, bukan karena pnpm-nya.
+- Dicek di Node 26.15.1 + pnpm 12.10.1: `pnpm install`, typecheck, test shared (244) dan web (211), build api dan web lolos.
+
+**Masih terbuka**
+- Test API belum dijalankan di Node 26, karena Docker (database development) tidak menyala saat itu.
+- Prisma 7.10.1 memberi peringatan saat install bahwa resminya hanya mendukung Node sampai 24. Client ter-generate dan build lolos; Prisma yang resmi mendukung Node 26 baru 8.0.0 dan masih RC.
+- Image Docker `node:26` belum dibangun.
+
+---
+
 ## `e13b46e` — Ucapan & doa tahap 3: kelola di admin dan portal
 
 **Tanggal:** 17 Desember 2026 · **Kebutuhan:** [`features/17-ucapan.md`](features/17-ucapan.md) (§10 tahap 3)

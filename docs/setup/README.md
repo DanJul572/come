@@ -5,7 +5,7 @@ bagian yang dibutuhkan saja.
 
 | No | Dokumen | Isi | Kapan dibuka |
 |---|---|---|---|
-| 1 | [01-prasyarat.md](01-prasyarat.md) | Node.js 24, pnpm, Docker, Git | Sekali per mesin |
+| 1 | [01-prasyarat.md](01-prasyarat.md) | Node.js 26, pnpm, Docker, Git | Sekali per mesin |
 | 2 | [02-database.md](02-database.md) | PostgreSQL development (Docker), database test, migrasi | Sekali per mesin, lalu tiap ada migrasi baru |
 | 3 | [03-konfigurasi-env.md](03-konfigurasi-env.md) | Isi `apps/api/.env` dan `apps/web/.env` | Sekali per mesin, lalu tiap ada env baru |
 | 4 | [04-menjalankan-development.md](04-menjalankan-development.md) | `pnpm install`, menjalankan api + web, setelah `git pull` | Setiap hari |
@@ -15,7 +15,7 @@ bagian yang dibutuhkan saja.
 | 8 | [08-deploy-docker.md](08-deploy-docker.md) | Menjalankan di server dengan Docker Compose, Midtrans Production | Saat deploy |
 | 9 | [09-deploy-vps-ubuntu.md](09-deploy-vps-ubuntu.md) | Spesifikasi VPS, instalasi Ubuntu dari nol, Cloudflare Tunnel / ngrok, webhook Midtrans, backup | Saat menyiapkan server baru |
 
-**Ringkas (mesin yang sudah punya Node 24, pnpm, dan Docker):**
+**Ringkas (mesin yang sudah punya Node 26, pnpm, dan Docker):**
 
 ```bash
 pnpm install
