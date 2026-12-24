@@ -5,6 +5,23 @@ Gambaran garis besar setiap commit: apa yang dibuat, di mana letaknya, dan hal y
 Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yang sama.
 
 ---
+## `(hash)` — Script update library (npm-check-updates)
+
+**Tanggal:** 24 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)
+
+**Garis besar**
+- `npm-check-updates` di devDependencies root, dengan tiga script di `package.json` root: `pnpm deps:check` (hanya melihat), `pnpm deps:update` (minor dan patch, lalu install), `pnpm deps:update:major` (termasuk major, lalu install).
+- Script melewati versi yang umurnya belum satu hari (`--cooldown 1`) dan tidak menyentuh versi pnpm di `packageManager`.
+- `deps:update:major` mengecualikan `prisma` dan `@prisma/*`: `prisma` sudah 8.0.1, tetapi `@prisma/client` dan `@prisma/adapter-pg` masih 7.10.1. Hapus pengecualian ini setelah ketiganya punya versi 8.
+- `deps:update` dijalankan. API: `express-rate-limit` 8.7.6, `helmet` 8.3.1, `tsx` 4.23.16. Web: `next` 16.5.3, `lucide-react` 1.96.0, `react-hook-form` 7.94.0, `@hookform/resolvers` 7.0.26, `@tanstack/react-query` 5.108.9, `@types/react` 19.3.4.
+- Dicek setelah update: typecheck, test shared (244), web (211), dan API (337), build api dan web lolos; halaman publik, demo, form pesan, dan login admin terbuka normal di development.
+
+**Masih terbuka**
+- Update major belum dijalankan: `helmet` 9 dan `typescript` 7.
+- Halaman admin setelah login belum dicek di browser, dan image Docker belum dibangun dengan versi baru.
+
+---
+
 
 ## `9d30f39` — Versi Node naik ke 26
 

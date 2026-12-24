@@ -11,6 +11,12 @@
     "dev:web": "pnpm --filter @come/web dev",
     "dev:app": "pnpm --parallel --filter @come/api --filter @come/web dev",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "deps:check": "ncu --workspaces --packageManager pnpm --dep prod,dev,optional --cooldown 1",
+    "deps:update": "pnpm deps:check --target minor --upgrade && pnpm install",
+    "deps:update:major": "pnpm deps:check --reject prisma,@prisma/* --upgrade && pnpm install"
+  },
+  "devDependencies": {
+    "npm-check-updates": "^23.1.1"
   }
 }
