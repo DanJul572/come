@@ -233,6 +233,27 @@ const templateList = [
       "penutup",
     ],
   }),
+  defineTemplate({
+    slug: "langit-biru",
+    name: "Langit Biru",
+    categoryCode: "pernikahan",
+    styles: ["minimalis"],
+    sectionOrder: [
+      "cover",
+      "pembuka",
+      "mempelai",
+      "countdown",
+      "acara",
+      "love_story",
+      "galeri",
+      "video",
+      "live_streaming",
+      "rsvp",
+      "ucapan",
+      "amplop",
+      "penutup",
+    ],
+  }),
 ] as const;
 
 export type Template = (typeof templateList)[number];

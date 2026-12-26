@@ -6,6 +6,23 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
+## `(hash)` — Template Langit Biru (sky blue dan putih)
+
+**Tanggal:** 26 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
+
+**Garis besar**
+- **Template baru `langit-biru`** (`apps/web/src/templates/pernikahan/langit-biru/`): minimalis seperti Hitam Putih, warna sky blue dan putih, font Josefin Sans + Mulish, tanpa ornamen. Terdaftar di registry shared (gaya Minimalis), `templateLoaders`, dan peta pemakaian di `invitation.test.ts`.
+- **Satu gagasan:** bidang langit dan bidang putih bertemu di garis horizon, dan satu lingkaran "matahari" di garis itu menjadi tombol Buka Undangan. Penutup mengulangnya dengan matahari setengah terbenam.
+- **Setiap section punya susunan sendiri**, jadi tidak ada komponen `SectionHeading` bersama: tanggal cover vertikal di tepi kanan, foto mempelai pria menempel di kiri dan wanita di kanan, hitung mundur dengan satu angka hari yang besar, tanggal acara di kolom kiri, love story bergeser kiri-kanan, judul galeri vertikal, dan pilihan RSVP berupa tiga lingkaran.
+- **Cover berfoto:** foto mengisi bidang langit tanpa teks di atasnya, dan nama pindah ke bidang putih. Ukuran nama mengikuti panjang nama panggilan (`nameSizeClass`).
+- **Gambar** `public/templates/langit-biru/thumbnail.jpg` (600×800, cover demo) dan `og-default.jpg` (1200×630) dibuat dengan Chrome headless.
+- **Dicek di browser:** 375×812 (seluruh halaman, termasuk foto, video, live streaming, QRIS, dan kado) dan 360×640, tanpa scroll ke samping, nama panjang, validasi dan sukses RSVP. Typecheck web, test shared (246), web (220), dan API (337) lolos.
+
+**Masih terbuka**
+- Template masuk database dengan harga 0 dan nonaktif; admin perlu mengisi harga dan mengaktifkannya.
+
+---
+
 ## `6b3b757` — Script update library (npm-check-updates)
 
 **Tanggal:** 24 Desember 2026 · **Kebutuhan:** permintaan langsung (tanpa spesifikasi)
