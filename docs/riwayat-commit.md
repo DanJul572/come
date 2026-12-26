@@ -6,7 +6,7 @@ Commit terbaru di atas. Setiap commit baru menambah satu entri dengan format yan
 
 ---
 
-## `(hash)` — Template Langit Biru (sky blue dan putih)
+## `7b9f382` — Template Langit Biru (sky blue dan putih)
 
 **Tanggal:** 26 Desember 2026 · **Kebutuhan:** [`features/03-template.md`](features/03-template.md)
 
